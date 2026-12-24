@@ -56,6 +56,10 @@ public class LoginFormPanel extends JPanel {
         loadRememberedUser();
     }
 
+    public JButton getLoginButton() {
+        return btnLogin;
+    }
+
     private void initForm() {
         JPanel formContainer = new JPanel();
         formContainer.setOpaque(false);

@@ -104,7 +104,7 @@ public class UiModalHelper {
                 }
             });
             Option option = ModalDialog.createOption();
-            option.setBackgroundClickType(Option.BackgroundClickType.BLOCK);
+            option.setBackgroundClickType(Option.BackgroundClickType.CLOSE_MODAL);
             ModalDialog.showModal(parent, border, option);
         });
     }
@@ -124,7 +124,7 @@ public class UiModalHelper {
                 }
             );
             Option option = ModalDialog.createOption();
-            option.setBackgroundClickType(Option.BackgroundClickType.BLOCK);
+            option.setBackgroundClickType(Option.BackgroundClickType.CLOSE_MODAL);
             ModalDialog.showModal(parent, border, option);
         });
     }

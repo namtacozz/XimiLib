@@ -152,21 +152,25 @@ public class StaffHomePanel extends JPanel {
             KpiCard.CardType.TOTAL_BOOKS, "—", "Tổng số đầu sách", "Đang tải…",
             () -> navigate("Kho sách")
         );
+        cardTotalBooks.setToolTipText("Tổng số đầu sách hiện có trong kho thư viện. Nhấn để mở Kho sách.");
 
         cardActiveLoans = new KpiCard(
             KpiCard.CardType.ACTIVE_LOANS, "—", "Sách đang cho mượn", null,
             () -> navigate("Bàn lưu hành")
         );
+        cardActiveLoans.setToolTipText("Số bản sao sách đang được bạn đọc mượn. Nhấn để mở Bàn lưu hành.");
 
         cardMembers = new KpiCard(
             KpiCard.CardType.MEMBERS, "—", "Độc giả thành viên", null,
             () -> navigate("Hồ sơ độc giả & Thẻ")
         );
+        cardMembers.setToolTipText("Tổng số độc giả có tài khoản hoạt động. Nhấn để quản lý Hồ sơ độc giả.");
 
         cardOverdue = new KpiCard(
             KpiCard.CardType.OVERDUE, "—", "Phiếu quá hạn", null,
             () -> navigate("Xử lý trả & bồi hoàn")
         );
+        cardOverdue.setToolTipText("Số phiếu mượn đã quá hạn trả cần nhắc nhở/thu hồi. Nhấn để xử lý trả sách.");
 
         row.add(cardTotalBooks);
         row.add(cardActiveLoans);
@@ -178,9 +182,9 @@ public class StaffHomePanel extends JPanel {
     private JPanel createMiddleSection() {
         JPanel section = new JPanel(new GridBagLayout());
         section.setOpaque(false);
-        section.setPreferredSize(new Dimension(800, 242));
-        section.setMinimumSize(new Dimension(650, 220));
-        section.setMaximumSize(new Dimension(Integer.MAX_VALUE, 246));
+        section.setPreferredSize(new Dimension(800, 268));
+        section.setMinimumSize(new Dimension(650, 240));
+        section.setMaximumSize(new Dimension(Integer.MAX_VALUE, 274));
 
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.fill = GridBagConstraints.BOTH;
@@ -248,6 +252,16 @@ public class StaffHomePanel extends JPanel {
         tblTodo.getColumnModel().getColumn(3).setPreferredWidth(115);
         tblTodo.getColumnModel().getColumn(4).setPreferredWidth(85);
 
+        tblTodo.setDefaultRenderer(Object.class, new DefaultTableCellRenderer() {
+            @Override
+            public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected,
+                                                           boolean hasFocus, int row, int column) {
+                Component c = super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
+                c.setBackground(UITheme.getStripedRowBg(isSelected, row));
+                c.setForeground(UITheme.TEXT_MAIN);
+                return c;
+            }
+        });
         tblTodo.getColumnModel().getColumn(3).setCellRenderer(new PillStatusCellRenderer());
         tblTodo.getColumnModel().getColumn(4).setCellRenderer(new ReturnActionCellRenderer());
 
@@ -282,9 +296,9 @@ public class StaffHomePanel extends JPanel {
         pnlPending.setLayout(new BorderLayout(0, 6));
         pnlPending.setBorder(new EmptyBorder(8, 12, 8, 12));
         pnlPending.setAlignmentX(Component.LEFT_ALIGNMENT);
-        pnlPending.setPreferredSize(new Dimension(300, 142));
-        pnlPending.setMinimumSize(new Dimension(240, 128));
-        pnlPending.setMaximumSize(new Dimension(Integer.MAX_VALUE, 148));
+        pnlPending.setPreferredSize(new Dimension(300, 164));
+        pnlPending.setMinimumSize(new Dimension(240, 148));
+        pnlPending.setMaximumSize(new Dimension(Integer.MAX_VALUE, 170));
 
         pendingHeader = new SectionHeader(
             "Chờ nhận sách (Online)", null, "Xem tất cả >",
@@ -299,7 +313,7 @@ public class StaffHomePanel extends JPanel {
         pnlPendingContainer.add(createStatePlaceholder("Đang tải…", null), "LOADING");
         EmptyStatePanel emptyPending = new EmptyStatePanel(
             Illustrations.STAFF_HOME,
-            46,
+            38,
             "Không có phiếu chờ nhận",
             "Hiện không có bạn đọc nào đặt trước đang chờ lấy sách."
         );
@@ -344,6 +358,7 @@ public class StaffHomePanel extends JPanel {
         btn.setFont(new Font("Segoe UI", Font.BOLD, 11));
         btn.setPreferredSize(new Dimension(0, 26));
         btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        btn.setToolTipText("Mở nhanh chức năng " + text);
         btn.addActionListener(e -> {
             if (action != null) action.run();
         });
@@ -626,7 +641,7 @@ public class StaffHomePanel extends JPanel {
                             scroll.getViewport().setOpaque(false);
                             scroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
 
-                            pnlPendingContainer.add(scroll, "CONTENT");
+                            replaceCardContent(pnlPendingContainer, scroll);
                             pendingCardLayout.show(pnlPendingContainer, "CONTENT");
                         }
                     });
@@ -715,6 +730,7 @@ public class StaffHomePanel extends JPanel {
         btnDeliver.setMinimumSize(new Dimension(88, 26));
         btnDeliver.setCursor(new Cursor(Cursor.HAND_CURSOR));
         btnDeliver.setMargin(new Insets(2, 8, 2, 8));
+        btnDeliver.setToolTipText("Nạp phiếu chờ #" + item.ticketId() + " vào Bàn lưu hành để giao sách");
         btnDeliver.addActionListener(e -> navigate("Bàn lưu hành (Desk):" + item.ticketId()));
         pnlButton.add(btnDeliver);
 
@@ -767,7 +783,7 @@ public class StaffHomePanel extends JPanel {
                                 smoothScrollCarousel(e.getWheelRotation() * 120);
                             });
 
-                            pnlNewBooksContainer.add(scrollNewBooks, "CONTENT");
+                            replaceCardContent(pnlNewBooksContainer, scrollNewBooks);
                             newBooksCardLayout.show(pnlNewBooksContainer, "CONTENT");
                         }
                     });
@@ -806,6 +822,16 @@ public class StaffHomePanel extends JPanel {
     private void registerEventObserver() {
         stockListener = event -> SwingUtilities.invokeLater(this::loadAllDataAsync);
         DomainEventPublisher.subscribe(BookStockChangedEvent.class, stockListener);
+    }
+
+    private void replaceCardContent(JPanel container, Component content) {
+        for (Component c : container.getComponents()) {
+            if (c instanceof JScrollPane) {
+                container.remove(c);
+            }
+        }
+        container.add(content, "CONTENT");
+        container.revalidate();
     }
 
     private void navigate(String route) {
@@ -921,7 +947,8 @@ public class StaffHomePanel extends JPanel {
             };
             lbl.setFont(UITheme.FONT_BADGE);
             lbl.setForeground(fg);
-            lbl.setOpaque(false);
+            lbl.setOpaque(true);
+            lbl.setBackground(UITheme.getStripedRowBg(isSelected, row));
             return lbl;
         }
     }
@@ -931,7 +958,8 @@ public class StaffHomePanel extends JPanel {
         public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected,
                                                        boolean hasFocus, int row, int column) {
             JPanel pnl = new JPanel(new GridBagLayout());
-            pnl.setOpaque(false);
+            pnl.setOpaque(true);
+            pnl.setBackground(UITheme.getStripedRowBg(isSelected, row));
 
             JLabel btn = new JLabel("Trả sách", SwingConstants.CENTER) {
                 @Override

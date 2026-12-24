@@ -12,10 +12,10 @@ echo "==================================================="
 echo "  XIMILIB - THIẾT LẬP MÔI TRƯỜNG DỰ ÁN PBL3"
 echo "==================================================="
 
-# 1. Kiểm tra Java 25 LTS
+# 1. Kiểm tra Java 21 LTS
 if ! command -v java >/dev/null 2>&1; then
     echo "[LỖI] Không tìm thấy Java trên hệ thống!"
-    echo "Vui lòng cài đặt OpenJDK 25 LTS và thêm vào biến môi trường PATH."
+    echo "Vui lòng cài đặt OpenJDK 21 LTS và thêm vào biến môi trường PATH."
     exit 1
 fi
 

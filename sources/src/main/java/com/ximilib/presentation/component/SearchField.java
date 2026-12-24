@@ -26,6 +26,12 @@ public class SearchField extends JTextField {
         Icon searchIcon = IconFactory.createSearchIcon(UITheme.TEXT_MUTED, 16);
         putClientProperty("JTextField.leadingIcon", searchIcon);
 
+        registerKeyboardAction(
+            e -> setText(""),
+            KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_ESCAPE, 0),
+            JComponent.WHEN_FOCUSED
+        );
+
         if (isFlatLaf) {
 
             setBorder(new UITheme.RoundedBorder(UITheme.BORDER, 20));

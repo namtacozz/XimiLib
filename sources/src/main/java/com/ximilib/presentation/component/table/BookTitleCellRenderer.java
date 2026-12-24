@@ -107,13 +107,10 @@ public class BookTitleCellRenderer extends JPanel implements TableCellRenderer {
             }
         }
 
-        BookSummaryDto b = tableModel.getBookAt(row);
+        int modelRow = (table != null) ? table.convertRowIndexToModel(row) : row;
+        BookSummaryDto b = tableModel.getBookAt(modelRow);
         boolean isChecked = (b != null && selectedBookIds.contains(b.getBookId()));
-        if (isChecked || isSelected) {
-            setBackground(UITheme.ROW_SELECTED);
-        } else {
-            setBackground(UITheme.CARD_BG);
-        }
+        setBackground(UITheme.getStripedRowBg(isChecked || isSelected, row));
         return this;
     }
 }

@@ -2,10 +2,13 @@ package com.ximilib.presentation.view;
 
 import com.ximilib.application.dto.UserAccountDto;
 import com.ximilib.application.service.AuthenticationService;
+import com.ximilib.infrastructure.config.AppContainer;
+import com.ximilib.presentation.component.EmptyStatePanel;
+import com.ximilib.presentation.component.PasswordPolicyChecklist;
 import com.ximilib.presentation.component.SearchField;
 import com.ximilib.presentation.util.IconFactory;
+import com.ximilib.presentation.util.Illustrations;
 import com.ximilib.presentation.util.UITheme;
-import com.ximilib.infrastructure.config.AppContainer;
 import com.ximilib.presentation.util.UiModalHelper;
 import raven.modal.component.SimpleModalBorder;
 
@@ -17,13 +20,15 @@ import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
 
-public class UserRoleManagementView extends JPanel {
+public class UserRoleManagementView extends BaseViewPanel {
 
     private final AuthenticationService authService;
     private final UserTableModel tableModel = new UserTableModel();
     private JTable userTable;
     private SearchField txtSearch;
     private JComboBox<String> cmbRoleFilter;
+    private CardLayout tableCardLayout;
+    private JPanel tableCardPanel;
 
     private JLabel lblTotalUsers;
     private JLabel lblTotalAdmins;
@@ -36,11 +41,6 @@ public class UserRoleManagementView extends JPanel {
 
     public UserRoleManagementView(AuthenticationService service) {
         this.authService = service != null ? service : AppContainer.getInstance().getAuthenticationService();
-
-        setOpaque(false);
-        setLayout(new BorderLayout());
-        setBorder(new EmptyBorder(20, 28, 28, 28));
-
         initUI();
         loadUsersAsync();
     }
@@ -66,9 +66,8 @@ public class UserRoleManagementView extends JPanel {
         titleBox.setOpaque(false);
         titleBox.setLayout(new BoxLayout(titleBox, BoxLayout.Y_AXIS));
 
-        JLabel lblBreadcrumb = new JLabel("Trang chủ / Quản lý tài khoản & Phân quyền");
-        lblBreadcrumb.setFont(UITheme.FONT_SMALL);
-        lblBreadcrumb.setForeground(UITheme.TEXT_MUTED);
+        JPanel lblBreadcrumb = createBreadcrumbBar("Trang chủ", "Quản lý tài khoản & Phân quyền", null);
+        lblBreadcrumb.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         JLabel lblTitle = new JLabel("Quản Lý Tài Khoản & Phân Quyền Hệ Thống (RBAC)");
         lblTitle.setFont(UITheme.FONT_TITLE_LARGE);
@@ -96,13 +95,11 @@ public class UserRoleManagementView extends JPanel {
         btnRefresh.setBorder(new UITheme.RoundedBorder(UITheme.BORDER, 8));
         btnRefresh.addActionListener(e -> loadUsersAsync());
 
-        JButton btnAddStaff = new JButton(IconFactory.createAddUserIcon(Color.WHITE, 16));
-        btnAddStaff.setPreferredSize(new Dimension(38, 38));
-        btnAddStaff.setBackground(UITheme.PRIMARY);
+        JButton btnAddStaff = UITheme.createPillButton("+ Thêm nhân viên", UITheme.PRIMARY, Color.WHITE);
+        btnAddStaff.setIcon(IconFactory.createAddUserIcon(Color.WHITE, 16));
+        btnAddStaff.setPreferredSize(new Dimension(188, 38));
+        btnAddStaff.setMargin(new Insets(6, 12, 6, 12));
         btnAddStaff.setToolTipText("Cấp tài khoản nhân viên mới");
-        btnAddStaff.setFocusPainted(false);
-        btnAddStaff.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btnAddStaff.setBorder(new UITheme.RoundedBorder(UITheme.PRIMARY, 8));
         btnAddStaff.addActionListener(e -> showCreateStaffModal());
 
         actions.add(btnRefresh);
@@ -131,7 +128,8 @@ public class UserRoleManagementView extends JPanel {
         return kpiRow;
     }
 
-    private JPanel createMiniKpiCard(String label, JLabel valLabel, Color accentColor) {
+    @Override
+    protected JPanel createMiniKpiCard(String label, JLabel valLabel, Color accentColor) {
         JPanel card = new JPanel(new BorderLayout(0, 4)) {
             @Override
             protected void paintComponent(Graphics g) {
@@ -185,7 +183,7 @@ public class UserRoleManagementView extends JPanel {
 
         txtSearch = new SearchField("Tìm kiếm theo tên đăng nhập, họ tên, email, SĐT...");
         txtSearch.setPreferredSize(new Dimension(340, 36));
-        txtSearch.addActionListener(e -> loadUsersAsync());
+        bindDebouncedSearch(txtSearch, 300, this::loadUsersAsync);
 
         cmbRoleFilter = new JComboBox<>(new String[]{"Tất cả vai trò", "ADMIN (Quản trị viên)", "LIBRARIAN (Thủ thư)", "READER (Độc giả)"});
         cmbRoleFilter.setFont(UITheme.FONT_REGULAR);
@@ -199,16 +197,8 @@ public class UserRoleManagementView extends JPanel {
         card.add(toolbar, BorderLayout.NORTH);
 
         userTable = new JTable(tableModel);
-        userTable.setRowHeight(46);
-        userTable.setShowHorizontalLines(true);
-        userTable.setShowVerticalLines(false);
-        userTable.setGridColor(UITheme.BORDER);
         userTable.setFont(UITheme.FONT_REGULAR);
-        userTable.setBackground(UITheme.CARD_BG);
-        userTable.getTableHeader().setFont(UITheme.FONT_BOLD);
-        userTable.getTableHeader().setPreferredSize(new Dimension(0, 38));
-        userTable.getTableHeader().setBackground(UITheme.TINT);
-        userTable.getTableHeader().setForeground(UITheme.TEXT_MUTED);
+        JScrollPane scroll = styleStandardTable(userTable, 46, 6);
 
         userTable.getColumnModel().getColumn(0).setPreferredWidth(120);
         userTable.getColumnModel().getColumn(1).setPreferredWidth(130);
@@ -225,11 +215,18 @@ public class UserRoleManagementView extends JPanel {
         userTable.getColumnModel().getColumn(6).setCellRenderer(cellEditor);
         userTable.getColumnModel().getColumn(6).setCellEditor(cellEditor);
 
-        JScrollPane scroll = new JScrollPane(userTable);
-        scroll.setBorder(BorderFactory.createLineBorder(UITheme.BORDER, 1));
-        scroll.getViewport().setBackground(UITheme.CARD_BG);
+        tableCardLayout = new CardLayout();
+        tableCardPanel = new JPanel(tableCardLayout);
+        tableCardPanel.setOpaque(false);
+        tableCardPanel.add(scroll, "TABLE");
+        tableCardPanel.add(new EmptyStatePanel(
+            Illustrations.EMPTY_SEARCH,
+            110,
+            "Không tìm thấy tài khoản nào",
+            "Thử thay đổi từ khóa hoặc chọn vai trò khác."
+        ), "EMPTY");
 
-        card.add(scroll, BorderLayout.CENTER);
+        card.add(tableCardPanel, BorderLayout.CENTER);
         return card;
     }
 
@@ -257,6 +254,9 @@ public class UserRoleManagementView extends JPanel {
                 try {
                     List<UserAccountDto> list = get();
                     tableModel.setUsers(list);
+                    if (tableCardLayout != null && tableCardPanel != null) {
+                        tableCardLayout.show(tableCardPanel, list.isEmpty() ? "EMPTY" : "TABLE");
+                    }
 
                     int total = list.size();
                     long admins = 0;
@@ -285,8 +285,12 @@ public class UserRoleManagementView extends JPanel {
     }
 
     private void showCreateStaffModal() {
-        JPanel form = new JPanel(new GridLayout(6, 2, 10, 10));
-        form.setPreferredSize(new Dimension(420, 260));
+        JPanel wrap = new JPanel();
+        wrap.setLayout(new BoxLayout(wrap, BoxLayout.Y_AXIS));
+        wrap.setPreferredSize(new Dimension(440, 345));
+
+        JPanel form = new JPanel(new GridLayout(6, 2, 10, 8));
+        form.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         JTextField txtUser = new JTextField();
         JPasswordField txtPass = new JPasswordField();
@@ -294,6 +298,21 @@ public class UserRoleManagementView extends JPanel {
         JTextField txtEmail = new JTextField();
         JTextField txtPhone = new JTextField();
         JComboBox<String> cmbRole = new JComboBox<>(new String[]{"Thủ Thư (LIBRARIAN)", "Quản Trị Viên (ADMIN)"});
+
+        txtUser.putClientProperty("JTextField.placeholderText", "VD: thuthu.lan");
+        txtPass.putClientProperty("JTextField.placeholderText", "Tối thiểu 8 ký tự, chữ hoa, số");
+        txtName.putClientProperty("JTextField.placeholderText", "Họ và tên đầy đủ");
+
+        PasswordPolicyChecklist checklist = new PasswordPolicyChecklist();
+        checklist.setAlignmentX(Component.LEFT_ALIGNMENT);
+        txtPass.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+            @Override public void insertUpdate(javax.swing.event.DocumentEvent e) { checklist.updatePassword(new String(txtPass.getPassword())); }
+            @Override public void removeUpdate(javax.swing.event.DocumentEvent e) { checklist.updatePassword(new String(txtPass.getPassword())); }
+            @Override public void changedUpdate(javax.swing.event.DocumentEvent e) { checklist.updatePassword(new String(txtPass.getPassword())); }
+        });
+
+        JLabel lblErr = UITheme.createInlineErrorLabel();
+        lblErr.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         form.add(new JLabel("Tên đăng nhập:"));
         form.add(txtUser);
@@ -308,11 +327,17 @@ public class UserRoleManagementView extends JPanel {
         form.add(new JLabel("Vai trò phân quyền:"));
         form.add(cmbRole);
 
+        wrap.add(form);
+        wrap.add(Box.createVerticalStrut(6));
+        wrap.add(checklist);
+        wrap.add(Box.createVerticalStrut(4));
+        wrap.add(lblErr);
+
         UiModalHelper.showCustomModal(
             this,
             "CREATE_STAFF_MODAL",
             "Cấp Tài Khoản Nhân Viên Thư Viện Mới",
-            form,
+            wrap,
             SimpleModalBorder.OK_CANCEL_OPTION,
             (controller, action) -> {
                 if (action == SimpleModalBorder.OK_OPTION) {
@@ -323,8 +348,16 @@ public class UserRoleManagementView extends JPanel {
                     String phone = txtPhone.getText().trim();
                     String role = (cmbRole.getSelectedIndex() == 0) ? "LIBRARIAN" : "ADMIN";
 
+                    UITheme.setFieldError(txtUser, lblErr, null);
+                    UITheme.setFieldError(txtPass, null, null);
+                    UITheme.setFieldError(txtName, null, null);
                     if (username.isEmpty() || rawPass.isEmpty() || name.isEmpty()) {
-                        UiModalHelper.showToastWarning(this, "Vui lòng nhập đầy đủ Tên đăng nhập, Mật khẩu và Họ tên!");
+                        UITheme.setFieldError(username.isEmpty() ? txtUser : (rawPass.isEmpty() ? txtPass : txtName),
+                            lblErr, "Vui lòng nhập đầy đủ Tên đăng nhập, Mật khẩu và Họ tên.");
+                        return;
+                    }
+                    if (!checklist.isAllSatisfied()) {
+                        UITheme.setFieldError(txtPass, lblErr, "Mật khẩu chưa đáp ứng đủ 4 tiêu chuẩn bảo mật.");
                         return;
                     }
 
@@ -334,7 +367,7 @@ public class UserRoleManagementView extends JPanel {
                         UiModalHelper.showToastSuccess(this, "Cấp tài khoản nhân viên thành công!");
                         loadUsersAsync();
                     } catch (Exception ex) {
-                        UiModalHelper.showToastError(this, ex.getMessage());
+                        UITheme.setFieldError(null, lblErr, ex.getMessage());
                     }
                 } else if (action == SimpleModalBorder.CANCEL_OPTION || action == SimpleModalBorder.CLOSE_OPTION) {
                     controller.close();
@@ -401,10 +434,31 @@ public class UserRoleManagementView extends JPanel {
 
     private void handleResetPassword(UserAccountDto user) {
         JPasswordField txtNewPass = new JPasswordField();
-        JPanel p = new JPanel(new BorderLayout(8, 8));
-        p.setPreferredSize(new Dimension(300, 60));
-        p.add(new JLabel("Nhập mật khẩu mới cho [" + user.getUsername() + "]:"), BorderLayout.NORTH);
-        p.add(txtNewPass, BorderLayout.CENTER);
+        txtNewPass.putClientProperty("JTextField.placeholderText", "Nhập mật khẩu mới...");
+        PasswordPolicyChecklist checklist = new PasswordPolicyChecklist();
+        txtNewPass.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+            @Override public void insertUpdate(javax.swing.event.DocumentEvent e) { checklist.updatePassword(new String(txtNewPass.getPassword())); }
+            @Override public void removeUpdate(javax.swing.event.DocumentEvent e) { checklist.updatePassword(new String(txtNewPass.getPassword())); }
+            @Override public void changedUpdate(javax.swing.event.DocumentEvent e) { checklist.updatePassword(new String(txtNewPass.getPassword())); }
+        });
+        JLabel lblErr = UITheme.createInlineErrorLabel();
+
+        JPanel p = new JPanel();
+        p.setLayout(new BoxLayout(p, BoxLayout.Y_AXIS));
+        p.setPreferredSize(new Dimension(350, 145));
+        JLabel lbl = new JLabel("Nhập mật khẩu mới cho [" + user.getUsername() + "]:");
+        lbl.setAlignmentX(Component.LEFT_ALIGNMENT);
+        txtNewPass.setAlignmentX(Component.LEFT_ALIGNMENT);
+        txtNewPass.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
+        checklist.setAlignmentX(Component.LEFT_ALIGNMENT);
+        lblErr.setAlignmentX(Component.LEFT_ALIGNMENT);
+        p.add(lbl);
+        p.add(Box.createVerticalStrut(6));
+        p.add(txtNewPass);
+        p.add(Box.createVerticalStrut(6));
+        p.add(checklist);
+        p.add(Box.createVerticalStrut(4));
+        p.add(lblErr);
 
         UiModalHelper.showCustomModal(
             this,
@@ -415,8 +469,8 @@ public class UserRoleManagementView extends JPanel {
             (controller, action) -> {
                 if (action == SimpleModalBorder.OK_OPTION) {
                     String pass = new String(txtNewPass.getPassword()).trim();
-                    if (pass.length() < 6) {
-                        UiModalHelper.showToastWarning(this, "Mật khẩu mới phải có ít nhất 6 ký tự!");
+                    if (!checklist.isAllSatisfied()) {
+                        UITheme.setFieldError(txtNewPass, lblErr, "Mật khẩu mới chưa đáp ứng đủ 4 tiêu chuẩn bảo mật.");
                         return;
                     }
                     try {
@@ -424,7 +478,7 @@ public class UserRoleManagementView extends JPanel {
                         controller.close();
                         UiModalHelper.showToastSuccess(this, "Đặt lại mật khẩu thành công!");
                     } catch (Exception ex) {
-                        UiModalHelper.showToastError(this, ex.getMessage());
+                        UITheme.setFieldError(txtNewPass, lblErr, ex.getMessage());
                     }
                 } else if (action == SimpleModalBorder.CANCEL_OPTION || action == SimpleModalBorder.CLOSE_OPTION) {
                     controller.close();
@@ -476,6 +530,7 @@ public class UserRoleManagementView extends JPanel {
         @Override
         public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int col) {
             JLabel lbl = (JLabel) super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, col);
+            lbl.setBackground(UITheme.getStripedRowBg(isSelected, row));
             lbl.setHorizontalAlignment(SwingConstants.CENTER);
             String text = (value != null) ? value.toString() : "";
             if (text.contains("Quản trị") || text.contains("ADMIN")) {
@@ -494,6 +549,7 @@ public class UserRoleManagementView extends JPanel {
         @Override
         public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int col) {
             JLabel lbl = (JLabel) super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, col);
+            lbl.setBackground(UITheme.getStripedRowBg(isSelected, row));
             lbl.setHorizontalAlignment(SwingConstants.CENTER);
             String text = (value != null) ? value.toString() : "";
             if ("Hoạt động".equalsIgnoreCase(text)) {
@@ -562,6 +618,8 @@ public class UserRoleManagementView extends JPanel {
 
         @Override
         public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int col) {
+            panel.setOpaque(true);
+            panel.setBackground(UITheme.getStripedRowBg(isSelected, row));
             if (value instanceof UserAccountDto u) {
                 currentUser = u;
                 updateButtonStates(u);

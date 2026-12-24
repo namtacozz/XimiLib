@@ -2,7 +2,7 @@
 
 > **Tài liệu phục vụ buổi Demo & Vấn đáp hệ thống**  
 > Hệ thống: **XimiLib - Desktop Library Management System (Thư viện làng Xì Mi)**  
-> Kiến trúc: **Clean Architecture (Java 25 + FlatLaf Swing + MySQL Pure JDBC)**
+> Kiến trúc: **Clean Architecture (Java 21 + FlatLaf Swing + MySQL Pure JDBC)**
 
 ---
 

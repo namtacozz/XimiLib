@@ -370,7 +370,7 @@ public interface PaymentGateway {
 ## 7. Coding Standards & Thực hành Kỹ thuật
 ### 7.1 Quy ước Đặt tên (Student Low-Code Style)
 - **Lớp (Class/Interface):** Đặt theo `PascalCase` danh từ (`BookService`, `BookRepositoryImpl`, `UserSession`, `MainDashboardFrame`).
-- **Hàm (Method):** Đặt theo `PascalCase` động từ + danh từ theo chuẩn sinh viên đồ án (`GetBookInfo()`, `FindUserByEmail()`, `CalculateOverdueFine()`, `IsCardExpired()`). Giữ nguyên các hàm override bắt buộc của JDK/Swing/FlatLaf/JUnit (`run`, `actionPerformed`, `paintComponent`, `equals`, `toString`).
+- **Hàm (Method):** Đặt theo `camelCase` động từ + danh từ chuẩn Java (`getBookInfo()`, `findUserByEmail()`, `calculateOverdueFine()`, `isCardExpired()`). Giữ nguyên các hàm override bắt buộc của JDK/Swing/FlatLaf/JUnit (`run`, `actionPerformed`, `paintComponent`, `equals`, `toString`).
 - **Biến & Thuộc tính (Variable/Field):** Đặt theo `camelCase` mô tả rõ mục đích (`bookTitle`, `overdueDays`, `finePerDay`, `readerCardId`). Biến boolean bắt đầu bằng `is/has/can`.
 - **Hằng số (Constants):** Đặt theo `UPPER_SNAKE_CASE` khai báo tập trung một nơi (`MAX_BORROW_COUNT`, `BORROW_DAYS`, `FINE_PER_DAY`).
 - **Database Mapping:** Giữ nguyên tên bảng/cột MySQL trong câu SQL; ánh xạ sang định danh tiếng Anh ở Java (`Masach` -> `bookId`, `Maphieumuon` -> `loanId`, `Tienphat` -> `fineAmount`, `Tensach` -> `title`). Chuỗi SQL đặt trong hằng số tên rõ nghĩa.
@@ -410,7 +410,7 @@ Cơ chế này đảm bảo:
 2. Độc lập hạ tầng: Repositories chỉ tập trung vào câu lệnh SQL đơn lẻ, hoàn toàn không dính líu đến logic quản lý vòng đời giao dịch.
 
 ### 7.4 Quy định Logging
-- Sử dụng chuẩn `SLF4J` kết hợp `Logback`.
+- Sử dụng `AuditLogger` tập trung ghi song song ra `logs/audit.log` và bảng `auditlog` (DEV-04), kết hợp console log chuẩn cho thông báo vòng đời ứng dụng.
 - Mọi lỗi nghiệp vụ ghi log mức `WARN`. Lỗi hệ thống, ngắt kết nối DB ghi log mức `ERROR` kèm đầy đủ stacktrace.
 - Cấm in log mật khẩu, mã OTP hoặc token cá nhân dạng bản rõ.
 

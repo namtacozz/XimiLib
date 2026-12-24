@@ -30,7 +30,7 @@ import java.util.*;
 import java.util.List;
 import javax.swing.*;
 
-public class BookCatalogView extends JPanel {
+public class BookCatalogView extends BaseViewPanel {
 
     private final BookCatalogService bookCatalogService;
     private final User currentUser;
@@ -52,6 +52,7 @@ public class BookCatalogView extends JPanel {
     private List<BookSummaryDto> lastLoadedBooks = new ArrayList<>();
 
     private javax.swing.Timer searchDebounceTimer;
+    private SwingWorker<PagedResult<BookSummaryDto>, Void> currentLoadWorker;
     private int currentPage = 1;
     private int pageSize = 50;
     private final Set<String> selectedBookIds = new HashSet<>();
@@ -66,10 +67,6 @@ public class BookCatalogView extends JPanel {
         this.currentUser = (user != null) ? user : new User("ND002", "librarian", "123456", "Thủ Thư", "lib@ximilib.vn", "0905", "Thủ Thư");
 
         this.canManage = (this.currentUser != null) && (this.currentUser.isAdmin() || this.currentUser.isLibrarian());
-
-        setOpaque(false);
-        setLayout(new BorderLayout());
-        setBorder(BorderFactory.createEmptyBorder(20, 28, 28, 28));
 
         initUI();
         registerStockObserver();
@@ -195,6 +192,9 @@ public class BookCatalogView extends JPanel {
         lblSub.setForeground(UITheme.TEXT_MUTED);
         lblSub.setAlignmentX(Component.LEFT_ALIGNMENT);
 
+        JPanel crumb = createBreadcrumbBar("Trang chủ", "Kho Sách", null);
+        crumb.setAlignmentX(Component.LEFT_ALIGNMENT);
+        titleBox.add(crumb);
         titleBox.add(lblTitle);
         titleBox.add(Box.createVerticalStrut(4));
         titleBox.add(lblSub);
@@ -204,9 +204,13 @@ public class BookCatalogView extends JPanel {
         if (canManage) {
             JButton btnAddBook = UITheme.createPillButton("+ Thêm Sách Mới", UITheme.PRIMARY, Color.WHITE);
             btnAddBook.setFont(UITheme.FONT_BOLD);
-            btnAddBook.setPreferredSize(new Dimension(150, 38));
+            btnAddBook.setPreferredSize(new Dimension(155, 38));
+            btnAddBook.setToolTipText("Thêm một đầu sách mới vào kho thư viện");
             btnAddBook.addActionListener(e -> BookFormModalPanel.show(this, null, this::loadDataAsync));
-            panel.add(btnAddBook, BorderLayout.EAST);
+            JPanel btnWrap = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 8));
+            btnWrap.setOpaque(false);
+            btnWrap.add(btnAddBook);
+            panel.add(btnWrap, BorderLayout.EAST);
         }
 
         return panel;
@@ -243,6 +247,7 @@ public class BookCatalogView extends JPanel {
         tableScroll.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, UITheme.BORDER));
         tableScroll.getViewport().setBackground(UITheme.CARD_BG);
         tableScroll.setOpaque(false);
+        tableScroll.setPreferredSize(new Dimension(0, 0));
 
         gridPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 16, 16)) {
             @Override
@@ -260,11 +265,14 @@ public class BookCatalogView extends JPanel {
                 return new Dimension(targetWidth, totalHeight);
             }
         };
-        gridPanel.setOpaque(false);
+        gridPanel.setOpaque(true);
+        gridPanel.setBackground(UITheme.CARD_BG);
         JScrollPane gridScroll = new JScrollPane(gridPanel);
         gridScroll.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, UITheme.BORDER));
         gridScroll.getViewport().setBackground(UITheme.CARD_BG);
-        gridScroll.setOpaque(false);
+        gridScroll.getViewport().setOpaque(true);
+        gridScroll.setOpaque(true);
+        gridScroll.setPreferredSize(new Dimension(0, 0));
         gridScroll.getVerticalScrollBar().setUnitIncrement(16);
         gridScroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
         gridScroll.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED);
@@ -274,6 +282,7 @@ public class BookCatalogView extends JPanel {
 
         JPanel centerPanel = new JPanel(new CardLayout());
         centerPanel.setOpaque(false);
+        centerPanel.setPreferredSize(new Dimension(0, 0));
         centerPanel.add(tableScroll, "TABLE");
         centerPanel.add(gridScroll, "GRID");
         centerPanel.add(loadingOverlay, "LOADING");
@@ -317,17 +326,19 @@ public class BookCatalogView extends JPanel {
 
         btnBulkDelete = UITheme.createPillButton("Xóa đã chọn", UITheme.DANGER_BG, UITheme.DANGER_TEXT);
         btnBulkDelete.setFont(UITheme.FONT_BADGE);
+        btnBulkDelete.setToolTipText("Xóa mềm các đầu sách đang được tích chọn");
         btnBulkDelete.setVisible(false);
         btnBulkDelete.addActionListener(e -> handleBulkDelete());
         if (canManage) {
             leftBox.add(btnBulkDelete);
         }
 
-        JPanel rightBox = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        JPanel rightBox = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         rightBox.setOpaque(false);
 
         txtSearch = new SearchField("Tìm theo tên sách, tác giả, mã sách...");
-        txtSearch.setPreferredSize(new Dimension(280, 36));
+        txtSearch.setPreferredSize(new Dimension(220, 36));
+        txtSearch.setToolTipText("Nhập từ khóa tên sách, tác giả hoặc mã sách (Ctrl+F)");
         txtSearch.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
             @Override public void insertUpdate(javax.swing.event.DocumentEvent e) { triggerDebounceSearch(); }
             @Override public void removeUpdate(javax.swing.event.DocumentEvent e) { triggerDebounceSearch(); }
@@ -338,7 +349,8 @@ public class BookCatalogView extends JPanel {
         cmbCategory.setFont(UITheme.FONT_REGULAR);
         cmbCategory.setBackground(UITheme.CARD_BG);
         cmbCategory.setForeground(UITheme.TEXT_MAIN);
-        cmbCategory.setPreferredSize(new Dimension(160, 36));
+        cmbCategory.setPreferredSize(new Dimension(145, 36));
+        cmbCategory.setToolTipText("Lọc sách theo thể loại");
         cmbCategory.putClientProperty("JComponent.roundRect", true);
         cmbCategory.addItem(new CategoryItem(null, "Tất cả thể loại"));
 
@@ -355,7 +367,8 @@ public class BookCatalogView extends JPanel {
         cmbAvailability.setFont(UITheme.FONT_REGULAR);
         cmbAvailability.setBackground(UITheme.CARD_BG);
         cmbAvailability.setForeground(UITheme.TEXT_MAIN);
-        cmbAvailability.setPreferredSize(new Dimension(145, 36));
+        cmbAvailability.setPreferredSize(new Dimension(135, 36));
+        cmbAvailability.setToolTipText("Lọc theo tình trạng còn sách hoặc hết sách");
         cmbAvailability.putClientProperty("JComponent.roundRect", true);
         cmbAvailability.addItem(new AvailabilityItem(BookSearchCriteria.AvailabilityFilter.ALL, "Tất cả tình trạng"));
         cmbAvailability.addItem(new AvailabilityItem(BookSearchCriteria.AvailabilityFilter.AVAILABLE_ONLY, "Còn sách"));
@@ -374,29 +387,21 @@ public class BookCatalogView extends JPanel {
             protected void paintComponent(Graphics g) {
                 Graphics2D g2 = (Graphics2D) g.create();
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                if (getModel().isRollover()) {
-                    g2.setColor(UITheme.TINT_LIGHT);
-                    g2.fillRoundRect(0, 0, getWidth(), getHeight(), 8, 8);
-                } else {
-                    g2.setColor(UITheme.CARD_BG);
-                    g2.fillRoundRect(0, 0, getWidth(), getHeight(), 8, 8);
-                }
+                g2.setColor(getModel().isRollover() ? UITheme.TINT_LIGHT : UITheme.CARD_BG);
+                g2.fillRoundRect(0, 0, getWidth(), getHeight(), 8, 8);
                 g2.setColor(UITheme.BORDER);
                 g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 8, 8);
                 g2.dispose();
                 super.paintComponent(g);
             }
         };
-        btnViewToggle.setIcon("GRID".equalsIgnoreCase(UserSession.getCatalogViewMode())
-            ? IconFactory.createListIcon(UITheme.ON_TINT, 16)
-            : IconFactory.createGridIcon(UITheme.ON_TINT, 16));
         btnViewToggle.setPreferredSize(new Dimension(36, 36));
         btnViewToggle.setContentAreaFilled(false);
         btnViewToggle.setBorderPainted(false);
         btnViewToggle.setFocusPainted(false);
         btnViewToggle.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btnViewToggle.setToolTipText("Chuyển đổi giữa chế độ xem danh sách và lưới ảnh bìa");
-        btnViewToggle.addActionListener(e -> toggleViewMode());
+        updateViewToggleAppearance();
+        btnViewToggle.addActionListener(e -> setViewMode(!"GRID".equalsIgnoreCase(UserSession.getCatalogViewMode())));
         rightBox.add(btnViewToggle);
 
         toolbar.add(leftBox, BorderLayout.WEST);
@@ -444,6 +449,29 @@ public class BookCatalogView extends JPanel {
 
         configureColumns();
 
+        javax.swing.table.TableRowSorter<BookTableModel> sorter = new javax.swing.table.TableRowSorter<>(tableModel);
+        sorter.setSortable(0, false);
+        sorter.setSortable(7, false);
+        sorter.setComparator(1, (o1, o2) -> {
+            String t1 = (o1 instanceof BookSummaryDto b1 && b1.getTitle() != null) ? b1.getTitle() : "";
+            String t2 = (o2 instanceof BookSummaryDto b2 && b2.getTitle() != null) ? b2.getTitle() : "";
+            return t1.compareToIgnoreCase(t2);
+        });
+        sorter.setComparator(6, (o1, o2) -> Integer.compare(parseLeadingInt(String.valueOf(o1)), parseLeadingInt(String.valueOf(o2))));
+        bookTable.setRowSorter(sorter);
+
+        bookTable.addMouseMotionListener(new java.awt.event.MouseMotionAdapter() {
+            @Override
+            public void mouseMoved(java.awt.event.MouseEvent e) {
+                int r = bookTable.rowAtPoint(e.getPoint());
+                Object prev = bookTable.getClientProperty("hoveredRow");
+                if (!Objects.equals(prev, r)) {
+                    bookTable.putClientProperty("hoveredRow", r);
+                    bookTable.repaint();
+                }
+            }
+        });
+
         bookTable.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) {
                 bookTable.repaint();
@@ -451,6 +479,12 @@ public class BookCatalogView extends JPanel {
         });
 
         bookTable.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseExited(java.awt.event.MouseEvent e) {
+                bookTable.putClientProperty("hoveredRow", -1);
+                bookTable.repaint();
+            }
+
             @Override
             public void mouseClicked(java.awt.event.MouseEvent e) {
                 int viewCol = bookTable.columnAtPoint(e.getPoint());
@@ -518,20 +552,29 @@ public class BookCatalogView extends JPanel {
         final int targetPage = currentPage;
         final int targetPageSize = pageSize;
 
-        SwingWorker<PagedResult<BookSummaryDto>, Void> worker = new SwingWorker<>() {
+        if (currentLoadWorker != null && !currentLoadWorker.isDone()) {
+            currentLoadWorker.cancel(true);
+        }
+
+        currentLoadWorker = new SwingWorker<>() {
             @Override
             protected PagedResult<BookSummaryDto> doInBackground() {
                 try {
                     Thread.sleep(70);
-                } catch (InterruptedException ignored) {}
+                } catch (InterruptedException ignored) {
+                    return null;
+                }
                 return bookCatalogService.searchBooks(criteria, targetPage, targetPageSize);
             }
 
             @Override
             protected void done() {
+                if (isCancelled()) return;
                 try {
                     PagedResult<BookSummaryDto> result = get();
-                    SwingUtilities.invokeLater(() -> updateUIWithResult(result));
+                    if (result != null) {
+                        SwingUtilities.invokeLater(() -> updateUIWithResult(result));
+                    }
                 } catch (Exception e) {
                     Throwable cause = (e.getCause() != null) ? e.getCause() : e;
                     SwingUtilities.invokeLater(() -> {
@@ -542,7 +585,7 @@ public class BookCatalogView extends JPanel {
                 }
             }
         };
-        worker.execute();
+        currentLoadWorker.execute();
     }
 
     private void updateUIWithResult(PagedResult<BookSummaryDto> result) {
@@ -566,16 +609,37 @@ public class BookCatalogView extends JPanel {
         showCardView(UserSession.getCatalogViewMode());
     }
 
-    private void toggleViewMode() {
-        if ("GRID".equalsIgnoreCase(UserSession.getCatalogViewMode())) {
-            UserSession.setCatalogViewMode("TABLE");
-            btnViewToggle.setIcon(IconFactory.createGridIcon(UITheme.ON_TINT, 16));
-            showCardView("TABLE");
-        } else {
+    private void setViewMode(boolean isGrid) {
+        if (isGrid) {
             UserSession.setCatalogViewMode("GRID");
-            btnViewToggle.setIcon(IconFactory.createListIcon(UITheme.ON_TINT, 16));
             renderGridView(lastLoadedBooks);
             showCardView("GRID");
+        } else {
+            UserSession.setCatalogViewMode("TABLE");
+            showCardView("TABLE");
+        }
+        updateViewToggleAppearance();
+    }
+
+    private void updateViewToggleAppearance() {
+        if (btnViewToggle == null) return;
+        boolean isGrid = "GRID".equalsIgnoreCase(UserSession.getCatalogViewMode());
+        btnViewToggle.setIcon(isGrid
+            ? IconFactory.createListIcon(UITheme.ON_TINT, 16)
+            : IconFactory.createGridIcon(UITheme.ON_TINT, 16));
+        btnViewToggle.setToolTipText(isGrid
+            ? "Đang xem dạng Lưới ảnh bìa — Nhấn để chuyển sang Bảng danh sách"
+            : "Đang xem dạng Bảng danh sách — Nhấn để chuyển sang Lưới ảnh bìa");
+    }
+
+    private int parseLeadingInt(String text) {
+        if (text == null) return 0;
+        int slash = text.indexOf('/');
+        String part = (slash >= 0 ? text.substring(0, slash) : text).trim();
+        try {
+            return Integer.parseInt(part);
+        } catch (NumberFormatException ex) {
+            return 0;
         }
     }
 
@@ -599,8 +663,13 @@ public class BookCatalogView extends JPanel {
     }
 
     private void showCardView(String viewName) {
-        CardLayout cl = (CardLayout) ((JPanel) tableContainer.getComponent(0)).getLayout();
-        cl.show((JPanel) tableContainer.getComponent(0), viewName);
+        JPanel centerPanel = (JPanel) tableContainer.getComponent(0);
+        CardLayout cl = (CardLayout) centerPanel.getLayout();
+        cl.show(centerPanel, viewName);
+        centerPanel.revalidate();
+        centerPanel.repaint();
+        tableContainer.revalidate();
+        tableContainer.repaint();
     }
 
     private JPanel createLoadingPanel() {

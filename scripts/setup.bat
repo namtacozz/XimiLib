@@ -7,11 +7,11 @@ echo ===================================================
 echo   XIMILIB - THIET LAP MOI TRUONG DU AN PBL3
 echo ===================================================
 
-rem 1. Kiem tra Java 25 LTS
+rem 1. Kiem tra Java 21 LTS
 where java >nul 2>nul
 if %errorlevel% neq 0 (
     echo [LOI] Khong tim thay Java tren he thong!
-    echo Vui long cai dat OpenJDK 25 LTS va them vao bien moi truong PATH.
+    echo Vui long cai dat OpenJDK 21 LTS va them vao bien moi truong PATH.
     exit /b 1
 )
 

@@ -1,25 +1,31 @@
 package com.ximilib.presentation.view;
 
 import com.ximilib.application.service.BookCatalogService;
-import com.ximilib.presentation.util.IconFactory;
-import com.ximilib.presentation.util.UITheme;
 import com.ximilib.infrastructure.config.AppContainer;
+import com.ximilib.presentation.component.EmptyStatePanel;
+import com.ximilib.presentation.component.SearchField;
+import com.ximilib.presentation.util.IconFactory;
+import com.ximilib.presentation.util.Illustrations;
+import com.ximilib.presentation.util.UITheme;
 import com.ximilib.presentation.util.UiModalHelper;
 
 import javax.swing.*;
-import javax.swing.border.EmptyBorder;
 import javax.swing.table.AbstractTableModel;
-import javax.swing.table.DefaultTableCellRenderer;
 import java.awt.*;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-public class CategoryManagementView extends JPanel {
+public class CategoryManagementView extends BaseViewPanel {
 
     private final BookCatalogService bookCatalogService;
     private final CategoryTableModel tableModel = new CategoryTableModel();
+    private final Map<Integer, String> allCategories = new LinkedHashMap<>();
     private JTable categoryTable;
+    private SearchField txtSearch;
+    private CardLayout tableCardLayout;
+    private JPanel tableCardPanel;
 
     public CategoryManagementView() {
         this(AppContainer.getInstance().getBookCatalogService());
@@ -27,44 +33,29 @@ public class CategoryManagementView extends JPanel {
 
     public CategoryManagementView(BookCatalogService service) {
         this.bookCatalogService = service != null ? service : AppContainer.getInstance().getBookCatalogService();
-
-        setOpaque(false);
-        setLayout(new BorderLayout());
-        setBorder(BorderFactory.createEmptyBorder(20, 28, 28, 28));
-
         initUI();
         loadCategoriesAsync();
     }
 
     private void initUI() {
-        JPanel headerPanel = new JPanel(new BorderLayout());
-        headerPanel.setOpaque(false);
+        JPanel rightBox = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        rightBox.setOpaque(false);
 
-        JPanel titleBox = new JPanel();
-        titleBox.setOpaque(false);
-        titleBox.setLayout(new BoxLayout(titleBox, BoxLayout.Y_AXIS));
-
-        JLabel lblTitle = new JLabel("Quản lý thể loại sách");
-        lblTitle.setFont(UITheme.FONT_TITLE_LARGE);
-        lblTitle.setForeground(UITheme.TEXT_MAIN);
-
-        JLabel lblSub = new JLabel("Danh mục các phân loại sách phục vụ việc sắp xếp và tra cứu trong kho");
-        lblSub.setFont(UITheme.FONT_SMALL);
-        lblSub.setForeground(UITheme.TEXT_MUTED);
-
-        titleBox.add(lblTitle);
-        titleBox.add(Box.createVerticalStrut(4));
-        titleBox.add(lblSub);
+        txtSearch = new SearchField("Lọc nhanh thể loại...");
+        txtSearch.setPreferredSize(new Dimension(220, 36));
+        bindDebouncedSearch(txtSearch, 200, this::applyFilter);
 
         JButton btnAdd = UITheme.createPillButton("+ Thêm thể loại", UITheme.PRIMARY, Color.WHITE);
         btnAdd.setFont(UITheme.FONT_BOLD);
-        btnAdd.setPreferredSize(new Dimension(150, 38));
+        btnAdd.setPreferredSize(new Dimension(150, 36));
+        btnAdd.setToolTipText("Thêm thể loại sách mới vào danh mục");
         btnAdd.addActionListener(e -> showAddCategoryDialog());
 
-        headerPanel.add(titleBox, BorderLayout.WEST);
-        headerPanel.add(btnAdd, BorderLayout.EAST);
+        rightBox.add(txtSearch);
+        rightBox.add(btnAdd);
 
-        add(headerPanel, BorderLayout.NORTH);
+        add(createHeader("Trang chủ", "Quản lý thể loại sách",
+            "Danh mục các phân loại sách phục vụ việc sắp xếp và tra cứu trong kho", rightBox), BorderLayout.NORTH);
 
         JPanel card = new JPanel(new BorderLayout()) {
             @Override
@@ -84,16 +75,8 @@ public class CategoryManagementView extends JPanel {
         card.setBorder(BorderFactory.createEmptyBorder(16, 20, 16, 20));
 
         categoryTable = new JTable(tableModel);
-        categoryTable.setRowHeight(44);
-        categoryTable.setShowHorizontalLines(true);
-        categoryTable.setShowVerticalLines(false);
-        categoryTable.setGridColor(UITheme.BORDER);
-        categoryTable.setBackground(UITheme.CARD_BG);
         categoryTable.setFont(UITheme.FONT_REGULAR);
-        categoryTable.getTableHeader().setPreferredSize(new Dimension(0, 38));
-        categoryTable.getTableHeader().setFont(UITheme.FONT_BOLD);
-        categoryTable.getTableHeader().setBackground(UITheme.PRIMARY_TINT);
-        categoryTable.getTableHeader().setForeground(UITheme.TEXT_MUTED);
+        JScrollPane scroll = styleStandardTable(categoryTable, 44, 2);
 
         categoryTable.getColumnModel().getColumn(0).setPreferredWidth(80);
         categoryTable.getColumnModel().getColumn(0).setMaxWidth(100);
@@ -105,11 +88,18 @@ public class CategoryManagementView extends JPanel {
         categoryTable.getColumnModel().getColumn(2).setCellRenderer(actionCell);
         categoryTable.getColumnModel().getColumn(2).setCellEditor(actionCell);
 
-        JScrollPane scroll = new JScrollPane(categoryTable);
-        scroll.setBorder(null);
-        scroll.getViewport().setBackground(UITheme.CARD_BG);
+        tableCardLayout = new CardLayout();
+        tableCardPanel = new JPanel(tableCardLayout);
+        tableCardPanel.setOpaque(false);
+        tableCardPanel.add(scroll, "TABLE");
+        tableCardPanel.add(new EmptyStatePanel(
+            Illustrations.EMPTY_SEARCH,
+            110,
+            "Chưa có thể loại phù hợp",
+            "Nhấn '+ Thêm thể loại' hoặc xóa bộ lọc để xem danh sách."
+        ), "EMPTY");
 
-        card.add(scroll, BorderLayout.CENTER);
+        card.add(tableCardPanel, BorderLayout.CENTER);
 
         JPanel main = new JPanel(new BorderLayout());
         main.setOpaque(false);
@@ -130,7 +120,9 @@ public class CategoryManagementView extends JPanel {
             protected void done() {
                 try {
                     Map<Integer, String> map = get();
-                    SwingUtilities.invokeLater(() -> tableModel.setCategories(map));
+                    allCategories.clear();
+                    if (map != null) allCategories.putAll(map);
+                    SwingUtilities.invokeLater(() -> applyFilter());
                 } catch (Exception ex) {
                     UiModalHelper.showToastError(CategoryManagementView.this, "Lỗi tải thể loại: " + ex.getMessage());
                 }
@@ -139,63 +131,71 @@ public class CategoryManagementView extends JPanel {
         worker.execute();
     }
 
-    private void showAddCategoryDialog() {
-        JTextField txtName = new JTextField();
-        txtName.setFont(UITheme.FONT_REGULAR);
-        txtName.setPreferredSize(new Dimension(280, 36));
-
-        JPanel p = new JPanel(new BorderLayout(8, 8));
-        p.setPreferredSize(new Dimension(300, 60));
-        p.add(new JLabel("Tên thể loại mới:"), BorderLayout.NORTH);
-        p.add(txtName, BorderLayout.CENTER);
-
-        UiModalHelper.showCustomModal(
-            this,
-            "ADD_CAT",
-            "Thêm thể loại sách",
-            p,
-            raven.modal.component.SimpleModalBorder.OK_CANCEL_OPTION,
-            (controller, action) -> {
-                if (action == raven.modal.component.SimpleModalBorder.OK_OPTION) {
-                    String name = txtName.getText().trim();
-                    if (!name.isEmpty()) {
-                        controller.close();
-                        bookCatalogService.addCategory(name, "");
-                        loadCategoriesAsync();
-                        UiModalHelper.showToastSuccess(this, "Đã thêm thể loại: " + name);
-                    }
-                } else if (action == raven.modal.component.SimpleModalBorder.CANCEL_OPTION || action == raven.modal.component.SimpleModalBorder.CLOSE_OPTION) {
-                    controller.close();
-                }
+    private void applyFilter() {
+        String kw = (txtSearch != null) ? txtSearch.getText().trim().toLowerCase() : "";
+        Map<Integer, String> filtered = new LinkedHashMap<>();
+        for (Map.Entry<Integer, String> entry : allCategories.entrySet()) {
+            if (kw.isEmpty() || entry.getValue().toLowerCase().contains(kw)) {
+                filtered.put(entry.getKey(), entry.getValue());
             }
-        );
+        }
+        tableModel.setCategories(filtered);
+        if (tableCardLayout != null && tableCardPanel != null) {
+            tableCardLayout.show(tableCardPanel, filtered.isEmpty() ? "EMPTY" : "TABLE");
+        }
+    }
+
+    private void showAddCategoryDialog() {
+        showCategoryFormModal(null, "");
     }
 
     private void showEditCategoryDialog(int id, String currentName) {
-        JTextField txtName = new JTextField(currentName);
+        showCategoryFormModal(id, currentName);
+    }
+
+    private void showCategoryFormModal(Integer id, String initialName) {
+        JTextField txtName = new JTextField(initialName);
         txtName.setFont(UITheme.FONT_REGULAR);
-        txtName.setPreferredSize(new Dimension(280, 36));
+        txtName.putClientProperty("JTextField.placeholderText", "Ví dụ: Khoa học máy tính");
+        JLabel lblErr = UITheme.createInlineErrorLabel();
 
-        JPanel p = new JPanel(new BorderLayout(8, 8));
-        p.setPreferredSize(new Dimension(300, 60));
-        p.add(new JLabel("Tên thể loại:"), BorderLayout.NORTH);
-        p.add(txtName, BorderLayout.CENTER);
+        JPanel p = new JPanel();
+        p.setLayout(new BoxLayout(p, BoxLayout.Y_AXIS));
+        p.setPreferredSize(new Dimension(320, 92));
+        JLabel lblTitle = new JLabel("Tên thể loại:");
+        lblTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
+        txtName.setAlignmentX(Component.LEFT_ALIGNMENT);
+        txtName.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
+        lblErr.setAlignmentX(Component.LEFT_ALIGNMENT);
+        p.add(lblTitle);
+        p.add(Box.createVerticalStrut(6));
+        p.add(txtName);
+        p.add(Box.createVerticalStrut(4));
+        p.add(lblErr);
 
+        boolean isEdit = (id != null);
         UiModalHelper.showCustomModal(
             this,
-            "EDIT_CAT",
-            "Sửa thể loại #" + id,
+            isEdit ? "EDIT_CAT" : "ADD_CAT",
+            isEdit ? ("Sửa thể loại #" + id) : "Thêm thể loại sách",
             p,
             raven.modal.component.SimpleModalBorder.OK_CANCEL_OPTION,
             (controller, action) -> {
                 if (action == raven.modal.component.SimpleModalBorder.OK_OPTION) {
                     String name = txtName.getText().trim();
-                    if (!name.isEmpty()) {
-                        controller.close();
-                        bookCatalogService.updateCategory(id, name, "");
-                        loadCategoriesAsync();
-                        UiModalHelper.showToastSuccess(this, "Đã cập nhật thể loại.");
+                    if (name.isEmpty()) {
+                        UITheme.setFieldError(txtName, lblErr, "Tên thể loại không được để trống.");
+                        return;
                     }
+                    controller.close();
+                    if (isEdit) {
+                        bookCatalogService.updateCategory(id, name, "");
+                        UiModalHelper.showToastSuccess(this, "Đã cập nhật thể loại.");
+                    } else {
+                        bookCatalogService.addCategory(name, "");
+                        UiModalHelper.showToastSuccess(this, "Đã thêm thể loại: " + name);
+                    }
+                    loadCategoriesAsync();
                 } else if (action == raven.modal.component.SimpleModalBorder.CANCEL_OPTION || action == raven.modal.component.SimpleModalBorder.CLOSE_OPTION) {
                     controller.close();
                 }
@@ -260,6 +260,8 @@ public class CategoryManagementView extends JPanel {
             panel.setOpaque(false);
             styleButton(btnEdit);
             styleButton(btnDel);
+            btnEdit.setToolTipText("Chỉnh sửa tên thể loại");
+            btnDel.setToolTipText("Xóa thể loại sách này");
 
             btnEdit.addActionListener(e -> {
                 fireEditingStopped();
@@ -281,7 +283,11 @@ public class CategoryManagementView extends JPanel {
             b.setCursor(new Cursor(Cursor.HAND_CURSOR));
         }
 
-        @Override public Component getTableCellRendererComponent(JTable t, Object v, boolean s, boolean f, int r, int c) { return panel; }
+        @Override public Component getTableCellRendererComponent(JTable t, Object v, boolean s, boolean f, int r, int c) {
+            panel.setOpaque(true);
+            panel.setBackground(UITheme.getStripedRowBg(s, r));
+            return panel;
+        }
         @Override public Component getTableCellEditorComponent(JTable t, Object v, boolean s, int r, int c) {
             if (v instanceof CategoryEntry ce) currentEntry = ce;
             return panel;

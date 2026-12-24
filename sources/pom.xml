@@ -6,7 +6,7 @@
 
     <groupId>com.ximilib</groupId>
     <artifactId>ximilib</artifactId>
-    <version>1.0.0</version>
+    <version>1.1.0</version>
     <packaging>jar</packaging>
 
     <name>XimiLib - Hệ Thống Quản Lý Thư Viện</name>

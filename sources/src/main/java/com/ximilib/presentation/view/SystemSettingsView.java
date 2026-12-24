@@ -1,22 +1,26 @@
 package com.ximilib.presentation.view;
 
 import com.ximilib.application.port.SystemSettingsPort;
-import com.ximilib.presentation.util.UITheme;
-import com.ximilib.presentation.util.UserSession;
 import com.ximilib.infrastructure.config.AppContainer;
+import com.ximilib.presentation.util.UITheme;
 import com.ximilib.presentation.util.UiModalHelper;
+import com.ximilib.presentation.util.UserSession;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
-public class SystemSettingsView extends JPanel {
+public class SystemSettingsView extends BaseViewPanel {
 
     private final SystemSettingsPort settingsPort;
     private final DefaultTableModel tableModel;
+    private final Map<String, String> originalValues = new LinkedHashMap<>();
     private JTable settingsTable;
+    private JLabel lblInlineError;
 
     public SystemSettingsView() {
         this(AppContainer.getInstance().getSystemSettingsPort());
@@ -24,10 +28,6 @@ public class SystemSettingsView extends JPanel {
 
     public SystemSettingsView(SystemSettingsPort settingsPort) {
         this.settingsPort = (settingsPort != null) ? settingsPort : AppContainer.getInstance().getSystemSettingsPort();
-
-        setOpaque(false);
-        setLayout(new BorderLayout());
-        setBorder(new EmptyBorder(20, 28, 28, 28));
 
         tableModel = new DefaultTableModel(new String[]{"Mã Tham Số", "Giá Trị Quy Định", "Mô Tả Nghiệp Vụ (SRS)"}, 0) {
             @Override
@@ -46,64 +46,50 @@ public class SystemSettingsView extends JPanel {
     }
 
     private void initUI() {
-        JPanel headerPanel = new JPanel(new BorderLayout());
-        headerPanel.setOpaque(false);
-
-        JPanel titleBox = new JPanel();
-        titleBox.setOpaque(false);
-        titleBox.setLayout(new BoxLayout(titleBox, BoxLayout.Y_AXIS));
-
-        JLabel lblBreadcrumb = new JLabel("Trang chủ / Cài đặt quy định");
-        lblBreadcrumb.setFont(UITheme.FONT_SMALL);
-        lblBreadcrumb.setForeground(UITheme.TEXT_MUTED);
-
-        JLabel lblTitle = new JLabel("Cấu Hình Tham Số Nghiệp Vụ Thư Viện");
-        lblTitle.setFont(UITheme.FONT_TITLE_LARGE);
-        lblTitle.setForeground(UITheme.TEXT_MAIN);
-
-        titleBox.add(lblBreadcrumb);
-        titleBox.add(Box.createVerticalStrut(4));
-        titleBox.add(lblTitle);
-
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         actions.setOpaque(false);
 
-        JButton btnSave = UITheme.createPillButton("Lưu Thay Đổi", UITheme.PRIMARY, Color.WHITE);
-        btnSave.setPreferredSize(new Dimension(130, 36));
-        btnSave.addActionListener(e -> saveSelectedSetting());
+        JButton btnDiscard = UITheme.createPillButton("Hủy Thay Đổi", UITheme.TINT_LIGHT, UITheme.TEXT_MAIN);
+        btnDiscard.setPreferredSize(new Dimension(120, 36));
+        btnDiscard.setToolTipText("Khôi phục các giá trị chưa lưu về ban đầu");
+        btnDiscard.addActionListener(e -> discardChanges());
 
-        JButton btnReload = UITheme.createPillButton("Tải Lại", UITheme.BG_LIGHT, UITheme.TEXT_MAIN);
+        JButton btnReload = UITheme.createPillButton("Tải Lại", UITheme.TINT, UITheme.ON_TINT);
         btnReload.setPreferredSize(new Dimension(90, 36));
+        btnReload.setToolTipText("Tải lại cấu hình quy định từ cơ sở dữ liệu");
         btnReload.addActionListener(e -> loadSettingsAsync());
 
+        JButton btnSave = UITheme.createPillButton("Lưu Thay Đổi", UITheme.PRIMARY, Color.WHITE);
+        btnSave.setPreferredSize(new Dimension(130, 36));
+        btnSave.setToolTipText("Lưu toàn bộ các tham số quy định đã chỉnh sửa");
+        btnSave.addActionListener(e -> saveAllModifiedSettings());
+
+        actions.add(btnDiscard);
         actions.add(btnReload);
         actions.add(btnSave);
 
-        headerPanel.add(titleBox, BorderLayout.WEST);
-        headerPanel.add(actions, BorderLayout.EAST);
-        add(headerPanel, BorderLayout.NORTH);
+        add(createHeader("Trang chủ", "Cấu Hình Tham Số Nghiệp Vụ Thư Viện",
+            "Nhấp đúp vào cột Giá Trị Quy Định để sửa hàng loạt, sau đó nhấn Lưu Thay Đổi", actions), BorderLayout.NORTH);
 
         settingsTable = new JTable(tableModel);
-        settingsTable.setRowHeight(38);
         settingsTable.setFont(UITheme.FONT_REGULAR);
-        settingsTable.getTableHeader().setFont(UITheme.FONT_BOLD);
-        settingsTable.getTableHeader().setBackground(UITheme.BG_LIGHT);
+        JScrollPane scrollPane = styleStandardTable(settingsTable, 38);
 
         settingsTable.getColumnModel().getColumn(0).setPreferredWidth(180);
         settingsTable.getColumnModel().getColumn(1).setPreferredWidth(140);
         settingsTable.getColumnModel().getColumn(2).setPreferredWidth(450);
 
-        JScrollPane scrollPane = new JScrollPane(settingsTable);
-        scrollPane.setBorder(BorderFactory.createCompoundBorder(
-            new EmptyBorder(16, 0, 0, 0),
-            BorderFactory.createLineBorder(UITheme.CARD_BORDER, 1, true)
-        ));
-        scrollPane.getViewport().setBackground(Color.WHITE);
+        JPanel centerWrap = new JPanel(new BorderLayout(0, 8));
+        centerWrap.setOpaque(false);
+        lblInlineError = UITheme.createInlineErrorLabel();
+        centerWrap.add(lblInlineError, BorderLayout.NORTH);
+        centerWrap.add(scrollPane, BorderLayout.CENTER);
 
-        add(scrollPane, BorderLayout.CENTER);
+        add(centerWrap, BorderLayout.CENTER);
     }
 
     private void loadSettingsAsync() {
+        UITheme.setFieldError(null, lblInlineError, null);
         new SwingWorker<List<Object[]>, Void>() {
             @Override
             protected List<Object[]> doInBackground() {
@@ -115,8 +101,10 @@ public class SystemSettingsView extends JPanel {
                 try {
                     List<Object[]> rows = get();
                     tableModel.setRowCount(0);
+                    originalValues.clear();
                     for (Object[] row : rows) {
                         tableModel.addRow(row);
+                        originalValues.put(String.valueOf(row[0]), String.valueOf(row[1]));
                     }
                 } catch (Exception ignored) {
                 }
@@ -124,31 +112,58 @@ public class SystemSettingsView extends JPanel {
         }.execute();
     }
 
-    private void saveSelectedSetting() {
+    private void discardChanges() {
+        if (settingsTable.isEditing()) {
+            settingsTable.getCellEditor().cancelCellEditing();
+        }
+        UITheme.setFieldError(null, lblInlineError, null);
+        for (int r = 0; r < tableModel.getRowCount(); r++) {
+            String key = String.valueOf(tableModel.getValueAt(r, 0));
+            if (originalValues.containsKey(key)) {
+                tableModel.setValueAt(originalValues.get(key), r, 1);
+            }
+        }
+        UiModalHelper.showToastInfo(this, "Đã khôi phục giá trị trước khi chỉnh sửa.");
+    }
+
+    private void saveAllModifiedSettings() {
         if (settingsTable.isEditing()) {
             settingsTable.getCellEditor().stopCellEditing();
         }
+        UITheme.setFieldError(null, lblInlineError, null);
 
-        int row = settingsTable.getSelectedRow();
-        if (row < 0) {
-            UiModalHelper.showToastWarning(this, "Vui lòng chọn một dòng tham số để lưu cập nhật!");
+        Map<String, String> changed = new LinkedHashMap<>();
+        for (int r = 0; r < tableModel.getRowCount(); r++) {
+            String key = String.valueOf(tableModel.getValueAt(r, 0));
+            String val = String.valueOf(tableModel.getValueAt(r, 1)).trim();
+            if (val.isEmpty()) {
+                UITheme.setFieldError(null, lblInlineError, "Giá trị tham số [" + key + "] không được để trống.");
+                return;
+            }
+            if (!val.equals(originalValues.get(key))) {
+                changed.put(key, val);
+            }
+        }
+
+        if (changed.isEmpty()) {
+            UiModalHelper.showToastInfo(this, "Chưa có tham số nào thay đổi.");
             return;
         }
 
-        String key = (String) tableModel.getValueAt(row, 0);
-        String val = (String) tableModel.getValueAt(row, 1);
         String user = (UserSession.getCurrentUser() != null) ? UserSession.getCurrentUser().getId() : "ADMIN";
-
         new SwingWorker<Void, Void>() {
             @Override
             protected Void doInBackground() {
-                settingsPort.updateSetting(key, val, user);
+                for (Map.Entry<String, String> entry : changed.entrySet()) {
+                    settingsPort.updateSetting(entry.getKey(), entry.getValue(), user);
+                    originalValues.put(entry.getKey(), entry.getValue());
+                }
                 return null;
             }
 
             @Override
             protected void done() {
-                UiModalHelper.showToastSuccess(SystemSettingsView.this, "Đã cập nhật tham số [" + key + "] thành công!");
+                UiModalHelper.showToastSuccess(SystemSettingsView.this, "Đã lưu " + changed.size() + " tham số thay đổi!");
             }
         }.execute();
     }

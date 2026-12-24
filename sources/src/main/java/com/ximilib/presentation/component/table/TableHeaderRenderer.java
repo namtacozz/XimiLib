@@ -62,6 +62,41 @@ public class TableHeaderRenderer extends DefaultTableCellRenderer {
             BorderFactory.createEmptyBorder(0, 12, 0, 12)
         ));
         lbl.setOpaque(true);
+        lbl.setIcon(getSortIcon(table, modelCol));
+        lbl.setHorizontalTextPosition(SwingConstants.LEFT);
+        lbl.setIconTextGap(6);
         return lbl;
+    }
+
+    private Icon getSortIcon(JTable table, int modelCol) {
+        if (table == null || table.getRowSorter() == null) return null;
+        for (RowSorter.SortKey key : table.getRowSorter().getSortKeys()) {
+            if (key.getColumn() == modelCol && key.getSortOrder() != SortOrder.UNSORTED) {
+                boolean asc = (key.getSortOrder() == SortOrder.ASCENDING);
+                return new Icon() {
+                    @Override
+                    public void paintIcon(Component c, Graphics g, int x, int y) {
+                        Graphics2D g2 = (Graphics2D) g.create();
+                        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                        g2.setColor(UITheme.PRIMARY);
+                        int[] xs = {x, x + 8, x + 4};
+                        int[] ys = asc ? new int[]{y + 6, y + 6, y + 1} : new int[]{y + 2, y + 2, y + 7};
+                        g2.fillPolygon(xs, ys, 3);
+                        g2.dispose();
+                    }
+
+                    @Override
+                    public int getIconWidth() {
+                        return 9;
+                    }
+
+                    @Override
+                    public int getIconHeight() {
+                        return 9;
+                    }
+                };
+            }
+        }
+        return null;
     }
 }

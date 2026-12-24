@@ -25,6 +25,8 @@ public class UserProfileModalPanel extends GlassPaneChild {
     private JPasswordField txtCurrentPass;
     private JPasswordField txtNewPass;
     private JPasswordField txtConfirmPass;
+    private PasswordPolicyChecklist policyChecklist;
+    private JLabel lblPassError;
 
     public UserProfileModalPanel(JFrame parent, User user) {
         this.parentFrame = parent;
@@ -61,7 +63,7 @@ public class UserProfileModalPanel extends GlassPaneChild {
         container.setOpaque(false);
         container.setLayout(new BoxLayout(container, BoxLayout.Y_AXIS));
         container.setBorder(BorderFactory.createEmptyBorder(16, 22, 16, 22));
-        container.setPreferredSize(new Dimension(450, 520));
+        container.setPreferredSize(new Dimension(460, 585));
 
         JPanel topHeader = new JPanel(new BorderLayout());
         topHeader.setOpaque(false);
@@ -156,6 +158,17 @@ public class UserProfileModalPanel extends GlassPaneChild {
         txtCurrentPass = createPasswordField();
         txtNewPass = createPasswordField();
         txtConfirmPass = createPasswordField();
+        txtCurrentPass.putClientProperty("JTextField.placeholderText", "Mật khẩu đang dùng");
+        txtNewPass.putClientProperty("JTextField.placeholderText", "Tối thiểu 8 ký tự");
+        txtConfirmPass.putClientProperty("JTextField.placeholderText", "Nhập lại mật khẩu mới");
+
+        policyChecklist = new PasswordPolicyChecklist();
+        lblPassError = UITheme.createInlineErrorLabel();
+        txtNewPass.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+            @Override public void insertUpdate(javax.swing.event.DocumentEvent e) { policyChecklist.updatePassword(new String(txtNewPass.getPassword())); }
+            @Override public void removeUpdate(javax.swing.event.DocumentEvent e) { policyChecklist.updatePassword(new String(txtNewPass.getPassword())); }
+            @Override public void changedUpdate(javax.swing.event.DocumentEvent e) { policyChecklist.updatePassword(new String(txtNewPass.getPassword())); }
+        });
 
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(5, 4, 5, 4);
@@ -206,9 +219,22 @@ public class UserProfileModalPanel extends GlassPaneChild {
 
         gbc.gridx = 0; gbc.gridy = 3;
         gbc.gridwidth = 2;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.weightx = 1.0;
+        gbc.insets = new Insets(4, 4, 2, 4);
+        passCard.add(policyChecklist, gbc);
+
+        gbc.gridx = 0; gbc.gridy = 4;
+        gbc.gridwidth = 2;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.insets = new Insets(2, 4, 2, 4);
+        passCard.add(lblPassError, gbc);
+
+        gbc.gridx = 0; gbc.gridy = 5;
+        gbc.gridwidth = 2;
         gbc.fill = GridBagConstraints.NONE;
         gbc.anchor = GridBagConstraints.EAST;
-        gbc.insets = new Insets(12, 4, 4, 4);
+        gbc.insets = new Insets(8, 4, 4, 4);
         JButton btnChangePass = UITheme.createPillButton("Cập Nhật Mật Khẩu", UITheme.TINT, UITheme.ON_TINT);
         btnChangePass.setFont(UITheme.FONT_SMALL);
         btnChangePass.setBorder(BorderFactory.createEmptyBorder(6, 22, 6, 22));
@@ -315,29 +341,33 @@ public class UserProfileModalPanel extends GlassPaneChild {
         String newPass = new String(txtNewPass.getPassword()).trim();
         String confirmPass = new String(txtConfirmPass.getPassword()).trim();
 
+        UITheme.setFieldError(txtCurrentPass, lblPassError, null);
+        UITheme.setFieldError(txtNewPass, null, null);
+        UITheme.setFieldError(txtConfirmPass, null, null);
+
         if (currentPass.isEmpty() || newPass.isEmpty() || confirmPass.isEmpty()) {
-            UiModalHelper.showToastWarning(this, "Vui lòng điền đầy đủ mật khẩu hiện tại và mật khẩu mới!");
+            UITheme.setFieldError(txtCurrentPass, lblPassError, "Vui lòng điền đầy đủ mật khẩu hiện tại và mật khẩu mới.");
             return;
         }
 
         if (currentUser == null) {
-            UiModalHelper.showToastError(this, "Không tìm thấy phiên làm việc của người dùng hiện tại!");
+            UITheme.setFieldError(null, lblPassError, "Không tìm thấy phiên làm việc của người dùng hiện tại.");
             return;
         }
 
         boolean isCurrentMatch = AppContainer.getInstance().getPasswordHasher().matches(currentPass, currentUser.getPassword());
         if (!isCurrentMatch) {
-            UiModalHelper.showToastError(this, "Mật khẩu hiện tại không chính xác! Vui lòng thử lại.");
+            UITheme.setFieldError(txtCurrentPass, lblPassError, "Mật khẩu hiện tại không chính xác.");
             return;
         }
 
         if (!newPass.equals(confirmPass)) {
-            UiModalHelper.showToastError(this, "Mật khẩu xác nhận không khớp với mật khẩu mới!");
+            UITheme.setFieldError(txtConfirmPass, lblPassError, "Mật khẩu xác nhận không khớp.");
             return;
         }
 
         if (!com.ximilib.infrastructure.security.SecurityUtil.validatePasswordStrength(newPass)) {
-            UiModalHelper.showToastWarning(this, "Mật khẩu mới phải từ 8 ký tự, gồm chữ hoa, số và ký tự đặc biệt!");
+            UITheme.setFieldError(txtNewPass, lblPassError, "Mật khẩu mới chưa đáp ứng đủ 4 tiêu chuẩn bảo mật.");
             return;
         }
 
@@ -348,8 +378,9 @@ public class UserProfileModalPanel extends GlassPaneChild {
             txtCurrentPass.setText("");
             txtNewPass.setText("");
             txtConfirmPass.setText("");
+            policyChecklist.updatePassword("");
         } catch (Exception ex) {
-            UiModalHelper.showToastError(this, "Lỗi khi cập nhật mật khẩu: " + ex.getMessage());
+            UITheme.setFieldError(null, lblPassError, "Lỗi khi cập nhật mật khẩu: " + ex.getMessage());
         }
     }
 

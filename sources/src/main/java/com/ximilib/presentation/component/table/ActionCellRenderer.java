@@ -39,9 +39,16 @@ public class ActionCellRenderer extends JPanel implements TableCellRenderer {
     public Component getTableCellRendererComponent(JTable table, Object value,
                                                    boolean isSelected, boolean hasFocus,
                                                    int row, int column) {
-        BookSummaryDto b = tableModel.getBookAt(row);
+        int modelRow = (table != null) ? table.convertRowIndexToModel(row) : row;
+        BookSummaryDto b = tableModel.getBookAt(modelRow);
         boolean isChecked = (b != null && selectedBookIds.contains(b.getBookId()));
-        setBackground((isChecked || isSelected) ? UITheme.ROW_SELECTED : UITheme.CARD_BG);
+        setBackground(UITheme.getStripedRowBg(isChecked || isSelected, row));
+
+        Object hoveredObj = (table != null) ? table.getClientProperty("hoveredRow") : null;
+        boolean isHovered = (hoveredObj instanceof Integer && (Integer) hoveredObj == row);
+        boolean active = isHovered || isSelected || isChecked;
+        btnDelete.setIcon(IconFactory.createTrashIcon(active ? UITheme.DANGER_TEXT : UITheme.PASTEL_MID, 16));
+        btnEdit.setIcon(IconFactory.createEditIcon(active ? UITheme.PRIMARY : UITheme.PASTEL_MID, 16));
         return this;
     }
 }

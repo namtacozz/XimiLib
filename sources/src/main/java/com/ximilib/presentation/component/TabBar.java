@@ -22,12 +22,32 @@ public class TabBar extends JPanel {
 
         setLayout(new FlowLayout(FlowLayout.LEFT, 24, 0));
         setOpaque(false);
+        setFocusable(true);
         setBorder(BorderFactory.createCompoundBorder(
             BorderFactory.createMatteBorder(0, 0, 1, 0, UITheme.BORDER),
             BorderFactory.createEmptyBorder(0, 8, 0, 8)
         ));
 
+        addKeyListener(new java.awt.event.KeyAdapter() {
+            @Override
+            public void keyPressed(java.awt.event.KeyEvent e) {
+                int code = e.getKeyCode();
+                if (code == java.awt.event.KeyEvent.VK_RIGHT && selectedIndex + 1 < tabItems.size()) {
+                    selectAndNotify(selectedIndex + 1);
+                } else if (code == java.awt.event.KeyEvent.VK_LEFT && selectedIndex > 0) {
+                    selectAndNotify(selectedIndex - 1);
+                }
+            }
+        });
+
         initTabs();
+    }
+
+    private void selectAndNotify(int index) {
+        setSelectedIndex(index);
+        if (onTabSelected != null) {
+            onTabSelected.accept(index);
+        }
     }
 
     private void initTabs() {

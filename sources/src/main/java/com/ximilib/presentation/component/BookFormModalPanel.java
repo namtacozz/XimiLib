@@ -25,6 +25,7 @@ public class BookFormModalPanel extends JPanel {
     private JSpinner spnCopies;
     private JFormattedTextField txtImportDate;
     private DatePicker importDatePicker;
+    private JLabel lblInlineError;
 
     public BookFormModalPanel(BookSummaryDto book) {
         this.existingBook = book;
@@ -79,7 +80,7 @@ public class BookFormModalPanel extends JPanel {
         );
         Option option = ModalDialog.createOption();
         option.setBackgroundClickType(Option.BackgroundClickType.BLOCK);
-        option.getLayoutOption().setSize(520, 520);
+        option.getLayoutOption().setSize(520, 560);
         ModalDialog.showModal(parent, border, option, "BOOK_FORM_MODAL");
     }
 
@@ -90,10 +91,13 @@ public class BookFormModalPanel extends JPanel {
         form.setPreferredSize(new Dimension(460, 360));
 
         txtTitle = new JTextField(existingBook != null ? existingBook.getTitle() : "");
+        txtTitle.putClientProperty("JTextField.placeholderText", "VD: Lập trình Java căn bản");
         String initIsbn = (existingBook != null && existingBook.getIsbn() != null && !existingBook.getIsbn().isBlank())
             ? existingBook.getIsbn() : "978-604-";
         txtIsbn = new JTextField(initIsbn);
+        txtIsbn.putClientProperty("JTextField.placeholderText", "VD: 978-604-123456-7");
         txtAuthor = new JTextField(existingBook != null ? existingBook.getAuthor() : "");
+        txtAuthor.putClientProperty("JTextField.placeholderText", "Tên tác giả chính");
 
         java.util.List<String> catList = new java.util.ArrayList<>();
         try {
@@ -132,6 +136,7 @@ public class BookFormModalPanel extends JPanel {
             initPrice = String.valueOf((long) existingBook.getPrice());
         }
         txtPrice = new JTextField(initPrice);
+        txtPrice.putClientProperty("JTextField.placeholderText", "VD: 150000");
 
         int initCopies = (existingBook != null && existingBook.getTotalCopies() > 0) ? existingBook.getTotalCopies() : 3;
         spnCopies = new JSpinner(new SpinnerNumberModel(initCopies, 1, 100, 1));
@@ -174,18 +179,38 @@ public class BookFormModalPanel extends JPanel {
         form.add(new JLabel("Ngày nhập kho:"));
         form.add(txtImportDate);
 
+        lblInlineError = UITheme.createInlineErrorLabel();
+        lblInlineError.setBorder(BorderFactory.createEmptyBorder(0, 16, 8, 16));
+
         add(form, BorderLayout.CENTER);
+        add(lblInlineError, BorderLayout.SOUTH);
     }
 
     public boolean validateForm() {
+        UITheme.setFieldError(txtTitle, lblInlineError, null);
+        UITheme.setFieldError(txtAuthor, null, null);
+        UITheme.setFieldError(txtPrice, null, null);
+
         if (txtTitle.getText().trim().isEmpty()) {
-            UiModalHelper.showToastWarning(this, "Vui lòng nhập tên đầu sách!");
+            UITheme.setFieldError(txtTitle, lblInlineError, "Vui lòng nhập tên đầu sách.");
             txtTitle.requestFocus();
             return false;
         }
         if (txtAuthor.getText().trim().isEmpty()) {
-            UiModalHelper.showToastWarning(this, "Vui lòng nhập tên tác giả!");
+            UITheme.setFieldError(txtAuthor, lblInlineError, "Vui lòng nhập tên tác giả.");
             txtAuthor.requestFocus();
+            return false;
+        }
+        String cleanPrice = txtPrice.getText().trim().replace(".", "").replace(",", "");
+        try {
+            if (Double.parseDouble(cleanPrice) <= 0) {
+                UITheme.setFieldError(txtPrice, lblInlineError, "Giá bìa phải lớn hơn 0 VNĐ.");
+                txtPrice.requestFocus();
+                return false;
+            }
+        } catch (NumberFormatException ex) {
+            UITheme.setFieldError(txtPrice, lblInlineError, "Giá bìa không hợp lệ.");
+            txtPrice.requestFocus();
             return false;
         }
         return true;

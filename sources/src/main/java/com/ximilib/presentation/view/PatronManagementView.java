@@ -2,10 +2,12 @@ package com.ximilib.presentation.view;
 
 import com.ximilib.application.dto.PatronDto;
 import com.ximilib.application.service.AuthenticationService;
+import com.ximilib.infrastructure.config.AppContainer;
+import com.ximilib.presentation.component.EmptyStatePanel;
 import com.ximilib.presentation.component.SearchField;
 import com.ximilib.presentation.util.IconFactory;
+import com.ximilib.presentation.util.Illustrations;
 import com.ximilib.presentation.util.UITheme;
-import com.ximilib.infrastructure.config.AppContainer;
 import com.ximilib.presentation.util.UiModalHelper;
 
 import javax.swing.*;
@@ -14,12 +16,16 @@ import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
 
-public class PatronManagementView extends JPanel {
+public class PatronManagementView extends BaseViewPanel {
 
     private final AuthenticationService authService;
     private final PatronTableModel tableModel = new PatronTableModel();
     private JTable patronTable;
     private SearchField txtSearch;
+    private JComboBox<String> cmbStatusFilter;
+    private CardLayout tableCardLayout;
+    private JPanel tableCardPanel;
+    private final List<PatronDto> allLoadedPatrons = new ArrayList<>();
 
     public PatronManagementView() {
         this(AppContainer.getInstance().getAuthenticationService());
@@ -27,49 +33,27 @@ public class PatronManagementView extends JPanel {
 
     public PatronManagementView(AuthenticationService service) {
         this.authService = service != null ? service : AppContainer.getInstance().getAuthenticationService();
-
-        setOpaque(false);
-        setLayout(new BorderLayout());
-        setBorder(BorderFactory.createEmptyBorder(20, 28, 28, 28));
-
         initUI();
         loadPatronsAsync("");
     }
 
     private void initUI() {
-        JPanel headerPanel = new JPanel(new BorderLayout());
-        headerPanel.setOpaque(false);
-
-        JPanel titleBox = new JPanel();
-        titleBox.setOpaque(false);
-        titleBox.setLayout(new BoxLayout(titleBox, BoxLayout.Y_AXIS));
-
-        JLabel lblTitle = new JLabel("Hồ sơ độc giả & Quản lý thẻ");
-        lblTitle.setFont(UITheme.FONT_TITLE_LARGE);
-        lblTitle.setForeground(UITheme.TEXT_MAIN);
-
-        JLabel lblSub = new JLabel("Danh sách bạn đọc đã đăng ký tài khoản và thông tin thẻ thư viện điện tử");
-        lblSub.setFont(UITheme.FONT_SMALL);
-        lblSub.setForeground(UITheme.TEXT_MUTED);
-
-        titleBox.add(lblTitle);
-        titleBox.add(Box.createVerticalStrut(4));
-        titleBox.add(lblSub);
-
         JPanel searchBox = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         searchBox.setOpaque(false);
         txtSearch = new SearchField("Tìm theo tên, email, số thẻ...");
-        txtSearch.setPreferredSize(new Dimension(280, 36));
-        txtSearch.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
-            @Override public void insertUpdate(javax.swing.event.DocumentEvent e) { loadPatronsAsync(txtSearch.getText().trim()); }
-            @Override public void removeUpdate(javax.swing.event.DocumentEvent e) { loadPatronsAsync(txtSearch.getText().trim()); }
-            @Override public void changedUpdate(javax.swing.event.DocumentEvent e) { loadPatronsAsync(txtSearch.getText().trim()); }
-        });
-        searchBox.add(txtSearch);
+        txtSearch.setPreferredSize(new Dimension(250, 36));
+        bindDebouncedSearch(txtSearch, 300, () -> loadPatronsAsync(txtSearch.getText().trim()));
 
-        headerPanel.add(titleBox, BorderLayout.WEST);
-        headerPanel.add(searchBox, BorderLayout.EAST);
-        add(headerPanel, BorderLayout.NORTH);
+        cmbStatusFilter = new JComboBox<>(new String[]{"Tất cả thẻ", "Hoạt động", "Hết hạn", "Bị khóa", "Chưa cấp"});
+        cmbStatusFilter.setFont(UITheme.FONT_REGULAR);
+        cmbStatusFilter.setPreferredSize(new Dimension(135, 36));
+        cmbStatusFilter.addActionListener(e -> applyStatusFilter());
+
+        searchBox.add(txtSearch);
+        searchBox.add(cmbStatusFilter);
+
+        add(createHeader("Trang chủ", "Hồ sơ độc giả & Quản lý thẻ",
+            "Danh sách bạn đọc đã đăng ký tài khoản và thông tin thẻ thư viện điện tử", searchBox), BorderLayout.NORTH);
 
         JPanel card = new JPanel(new BorderLayout()) {
             @Override
@@ -89,16 +73,8 @@ public class PatronManagementView extends JPanel {
         card.setBorder(BorderFactory.createEmptyBorder(16, 20, 16, 20));
 
         patronTable = new JTable(tableModel);
-        patronTable.setRowHeight(48);
-        patronTable.setShowHorizontalLines(true);
-        patronTable.setShowVerticalLines(false);
-        patronTable.setGridColor(UITheme.BORDER);
-        patronTable.setBackground(UITheme.CARD_BG);
         patronTable.setFont(UITheme.FONT_REGULAR);
-        patronTable.getTableHeader().setPreferredSize(new Dimension(0, 38));
-        patronTable.getTableHeader().setFont(UITheme.FONT_BOLD);
-        patronTable.getTableHeader().setBackground(UITheme.PRIMARY_TINT);
-        patronTable.getTableHeader().setForeground(UITheme.TEXT_MUTED);
+        JScrollPane scroll = styleStandardTable(patronTable, 48, 4);
 
         patronTable.getColumnModel().getColumn(0).setPreferredWidth(220);
         patronTable.getColumnModel().getColumn(1).setPreferredWidth(220);
@@ -107,15 +83,21 @@ public class PatronManagementView extends JPanel {
         patronTable.getColumnModel().getColumn(4).setPreferredWidth(160);
 
         patronTable.getColumnModel().getColumn(3).setCellRenderer(new StatusBadgeRenderer());
-
         patronTable.getColumnModel().getColumn(4).setCellRenderer(new PatronActionRenderer());
         patronTable.getColumnModel().getColumn(4).setCellEditor(new PatronActionEditor());
 
-        JScrollPane scroll = new JScrollPane(patronTable);
-        scroll.setBorder(null);
-        scroll.getViewport().setBackground(UITheme.CARD_BG);
+        tableCardLayout = new CardLayout();
+        tableCardPanel = new JPanel(tableCardLayout);
+        tableCardPanel.setOpaque(false);
+        tableCardPanel.add(scroll, "TABLE");
+        tableCardPanel.add(new EmptyStatePanel(
+            Illustrations.EMPTY_SEARCH,
+            120,
+            "Không tìm thấy bạn đọc phù hợp",
+            "Hãy thử từ khóa khác hoặc đặt lại bộ lọc trạng thái thẻ."
+        ), "EMPTY");
 
-        card.add(scroll, BorderLayout.CENTER);
+        card.add(tableCardPanel, BorderLayout.CENTER);
 
         JPanel main = new JPanel(new BorderLayout());
         main.setOpaque(false);
@@ -136,13 +118,37 @@ public class PatronManagementView extends JPanel {
             protected void done() {
                 try {
                     List<PatronDto> list = get();
-                    SwingUtilities.invokeLater(() -> tableModel.setPatrons(list));
+                    allLoadedPatrons.clear();
+                    if (list != null) allLoadedPatrons.addAll(list);
+                    SwingUtilities.invokeLater(() -> applyStatusFilter());
                 } catch (Exception ex) {
                     UiModalHelper.showToastError(PatronManagementView.this, "Lỗi tải bạn đọc: " + ex.getMessage());
                 }
             }
         };
         worker.execute();
+    }
+
+    private void applyStatusFilter() {
+        int idx = (cmbStatusFilter != null) ? cmbStatusFilter.getSelectedIndex() : 0;
+        if (idx == 0) {
+            tableModel.setPatrons(allLoadedPatrons);
+        } else {
+            List<PatronDto> filtered = new ArrayList<>();
+            for (PatronDto p : allLoadedPatrons) {
+                String st = tableModel.resolveStatusLabel(p);
+                if ((idx == 1 && "Hoạt động".equals(st))
+                        || (idx == 2 && "Hết hạn".equals(st))
+                        || (idx == 3 && "Bị khóa".equals(st))
+                        || (idx == 4 && "Chưa cấp".equals(st))) {
+                    filtered.add(p);
+                }
+            }
+            tableModel.setPatrons(filtered);
+        }
+        if (tableCardLayout != null && tableCardPanel != null) {
+            tableCardLayout.show(tableCardPanel, tableModel.getRowCount() == 0 ? "EMPTY" : "TABLE");
+        }
     }
 
     private void toggleLockCard(PatronDto patron) {
@@ -235,6 +241,14 @@ public class PatronManagementView extends JPanel {
         @Override public String getColumnName(int c) { return cols[c]; }
         @Override public boolean isCellEditable(int r, int c) { return c == 4; }
 
+        public String resolveStatusLabel(PatronDto p) {
+            if ("CHUA_CAP".equalsIgnoreCase(p.getCardStatus())) return "Chưa cấp";
+            if ("HOAT_DONG".equalsIgnoreCase(p.getCardStatus()) || "1".equals(p.getCardStatus())) {
+                return p.isExpired() ? "Hết hạn" : "Hoạt động";
+            }
+            return "Bị khóa";
+        }
+
         @Override
         public Object getValueAt(int r, int c) {
             PatronDto p = patrons.get(r);
@@ -242,13 +256,7 @@ public class PatronManagementView extends JPanel {
                 case 0 -> p.getFullName();
                 case 1 -> p.getEmail();
                 case 2 -> p.getExpiryDate() != null ? p.getExpiryDate() : "-";
-                case 3 -> {
-                    if ("CHUA_CAP".equalsIgnoreCase(p.getCardStatus())) yield "Chưa cấp";
-                    if ("HOAT_DONG".equalsIgnoreCase(p.getCardStatus()) || "1".equals(p.getCardStatus())) {
-                        yield p.isExpired() ? "Hết hạn" : "Hoạt động";
-                    }
-                    yield "Bị khóa";
-                }
+                case 3 -> resolveStatusLabel(p);
                 case 4 -> p;
                 default -> null;
             };
@@ -282,14 +290,20 @@ public class PatronManagementView extends JPanel {
 
         @Override
         public Component getTableCellRendererComponent(JTable t, Object v, boolean s, boolean f, int r, int c) {
+            panel.setOpaque(true);
+            panel.setBackground(UITheme.getStripedRowBg(s, r));
             if (v instanceof PatronDto p) {
                 boolean isLocked = "KHOA".equalsIgnoreCase(p.getCardStatus()) || "0".equals(p.getCardStatus());
+                boolean noCard = "CHUA_CAP".equalsIgnoreCase(p.getCardStatus());
+                btnLock.setEnabled(!noCard);
+                btnExtend.setEnabled(!noCard);
                 btnLock.setIcon(isLocked
                     ? IconFactory.createLockIcon(UITheme.DANGER_TEXT, 16)
                     : IconFactory.createUnlockIcon(UITheme.SUCCESS_TEXT, 16));
                 btnLock.setBackground(isLocked ? UITheme.DANGER_BG : UITheme.SUCCESS_BG);
-                btnLock.setToolTipText(isLocked ? "Thẻ đang bị khóa - Bấm để mở khóa" : "Thẻ đang mở khóa - Bấm để khóa thẻ");
-                btnExtend.setIcon(IconFactory.createClockIcon(UITheme.SUCCESS_TEXT, 16));
+                btnLock.setToolTipText(noCard ? "Chưa cấp thẻ" : (isLocked ? "Thẻ đang bị khóa - Bấm để mở khóa" : "Thẻ đang mở khóa - Bấm để khóa thẻ"));
+                btnExtend.setToolTipText(noCard ? "Chưa cấp thẻ để gia hạn" : "Gia hạn thẻ (+365 ngày)");
+                btnExtend.setIcon(IconFactory.createClockIcon(noCard ? UITheme.TEXT_MUTED : UITheme.SUCCESS_TEXT, 16));
                 btnEdit.setIcon(IconFactory.createEditIcon(UITheme.PRIMARY, 16));
             }
             return panel;
@@ -350,12 +364,14 @@ public class PatronManagementView extends JPanel {
             if (v instanceof PatronDto p) {
                 editingPatron = p;
                 boolean isLocked = "KHOA".equalsIgnoreCase(p.getCardStatus()) || "0".equals(p.getCardStatus());
+                boolean noCard = "CHUA_CAP".equalsIgnoreCase(p.getCardStatus());
+                btnLock.setEnabled(!noCard);
+                btnExtend.setEnabled(!noCard);
                 btnLock.setIcon(isLocked
                     ? IconFactory.createLockIcon(UITheme.DANGER_TEXT, 16)
                     : IconFactory.createUnlockIcon(UITheme.SUCCESS_TEXT, 16));
                 btnLock.setBackground(isLocked ? UITheme.DANGER_BG : UITheme.SUCCESS_BG);
-                btnLock.setToolTipText(isLocked ? "Thẻ đang bị khóa - Bấm để mở khóa" : "Thẻ đang mở khóa - Bấm để khóa thẻ");
-                btnExtend.setIcon(IconFactory.createClockIcon(UITheme.SUCCESS_TEXT, 16));
+                btnExtend.setIcon(IconFactory.createClockIcon(noCard ? UITheme.TEXT_MUTED : UITheme.SUCCESS_TEXT, 16));
                 btnEdit.setIcon(IconFactory.createEditIcon(UITheme.PRIMARY, 16));
             } else {
                 editingPatron = null;
@@ -373,6 +389,7 @@ public class PatronManagementView extends JPanel {
         @Override
         public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int col) {
             JLabel lbl = (JLabel) super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, col);
+            lbl.setBackground(UITheme.getStripedRowBg(isSelected, row));
             lbl.setHorizontalAlignment(SwingConstants.CENTER);
             String val = (value != null) ? value.toString() : "";
             if ("Hoạt động".equalsIgnoreCase(val)) {

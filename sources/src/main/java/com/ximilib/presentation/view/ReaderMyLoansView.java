@@ -1,33 +1,39 @@
 package com.ximilib.presentation.view;
 
 import com.ximilib.application.dto.BorrowTicketDto;
+import com.ximilib.application.dto.CompensationResultDto;
 import com.ximilib.application.service.CirculationService;
 import com.ximilib.domain.model.LoanTicketStatus;
-import com.ximilib.presentation.util.UITheme;
-import com.ximilib.presentation.util.IconFactory;
-import com.ximilib.presentation.util.UserSession;
 import com.ximilib.infrastructure.config.AppContainer;
-import com.ximilib.presentation.util.UiModalHelper;
-import com.ximilib.application.dto.CompensationResultDto;
+import com.ximilib.presentation.component.EmptyStatePanel;
+import com.ximilib.presentation.component.SearchField;
 import com.ximilib.presentation.component.VietQrModalPanel;
-import java.math.BigDecimal;
-import java.text.NumberFormat;
-import java.util.Locale;
+import com.ximilib.presentation.util.IconFactory;
+import com.ximilib.presentation.util.Illustrations;
+import com.ximilib.presentation.util.UITheme;
+import com.ximilib.presentation.util.UiModalHelper;
+import com.ximilib.presentation.util.UserSession;
 
 import javax.swing.*;
 import javax.swing.table.*;
 import java.awt.*;
-import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
+import java.math.BigDecimal;
+import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
-public class ReaderMyLoansView extends JPanel {
+public class ReaderMyLoansView extends BaseViewPanel {
 
     private final CirculationService circulationService;
     private final String currentUserId;
     private final LoanTableModel tableModel = new LoanTableModel();
+    private final List<BorrowTicketDto> allTickets = new ArrayList<>();
     private JTable loanTable;
+    private SearchField txtSearch;
+    private JComboBox<String> cmbStatusFilter;
+    private CardLayout tableCardLayout;
+    private JPanel tableCardPanel;
 
     public ReaderMyLoansView() {
         this(AppContainer.getInstance().getCirculationService(),
@@ -38,33 +44,22 @@ public class ReaderMyLoansView extends JPanel {
         this.circulationService = service != null ? service : AppContainer.getInstance().getCirculationService();
         this.currentUserId = userId != null ? userId : "ND004";
 
-        setOpaque(false);
-        setLayout(new BorderLayout());
-        setBorder(BorderFactory.createEmptyBorder(20, 28, 28, 28));
-
         initUI();
         loadDataAsync();
     }
 
     private void initUI() {
-        JPanel headerPanel = new JPanel(new BorderLayout());
-        headerPanel.setOpaque(false);
+        JPanel rightBox = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        rightBox.setOpaque(false);
 
-        JPanel titleBox = new JPanel();
-        titleBox.setOpaque(false);
-        titleBox.setLayout(new BoxLayout(titleBox, BoxLayout.Y_AXIS));
+        txtSearch = new SearchField("Tìm mã phiếu hoặc tên sách...");
+        txtSearch.setPreferredSize(new Dimension(210, 36));
+        bindDebouncedSearch(txtSearch, 200, this::applyLoanFilter);
 
-        JLabel lblTitle = new JLabel("Phiếu mượn của tôi");
-        lblTitle.setFont(UITheme.FONT_TITLE_LARGE);
-        lblTitle.setForeground(UITheme.TEXT_MAIN);
-
-        JLabel lblSub = new JLabel("Theo dõi thời hạn các cuốn sách đang mượn và thực hiện gia hạn trực tuyến (tối đa 1 lần)");
-        lblSub.setFont(UITheme.FONT_SMALL);
-        lblSub.setForeground(UITheme.TEXT_MUTED);
-
-        titleBox.add(lblTitle);
-        titleBox.add(Box.createVerticalStrut(4));
-        titleBox.add(lblSub);
+        cmbStatusFilter = new JComboBox<>(new String[]{"Tất cả", "Đang mượn", "Quá hạn / Phạt", "Chờ nhận", "Đã trả"});
+        cmbStatusFilter.setFont(UITheme.FONT_REGULAR);
+        cmbStatusFilter.setPreferredSize(new Dimension(135, 36));
+        cmbStatusFilter.addActionListener(e -> applyLoanFilter());
 
         JButton btnRefresh = UITheme.createPillButton("", UITheme.PRIMARY_TINT, UITheme.ON_TINT);
         btnRefresh.setIcon(IconFactory.createRefreshIcon(UITheme.PRIMARY, 16));
@@ -73,9 +68,12 @@ public class ReaderMyLoansView extends JPanel {
         btnRefresh.setMargin(new Insets(0, 0, 0, 0));
         btnRefresh.addActionListener(e -> loadDataAsync());
 
-        headerPanel.add(titleBox, BorderLayout.WEST);
-        headerPanel.add(btnRefresh, BorderLayout.EAST);
-        add(headerPanel, BorderLayout.NORTH);
+        rightBox.add(txtSearch);
+        rightBox.add(cmbStatusFilter);
+        rightBox.add(btnRefresh);
+
+        add(createHeader("Trang chủ", "Phiếu mượn của tôi",
+            "Theo dõi thời hạn các cuốn sách đang mượn và thực hiện gia hạn trực tuyến (tối đa 1 lần)", rightBox), BorderLayout.NORTH);
 
         JPanel card = new JPanel(new BorderLayout()) {
             @Override
@@ -95,16 +93,8 @@ public class ReaderMyLoansView extends JPanel {
         card.setBorder(BorderFactory.createEmptyBorder(16, 20, 16, 20));
 
         loanTable = new JTable(tableModel);
-        loanTable.setRowHeight(48);
-        loanTable.setShowHorizontalLines(true);
-        loanTable.setShowVerticalLines(false);
-        loanTable.setGridColor(UITheme.BORDER);
-        loanTable.setBackground(UITheme.CARD_BG);
         loanTable.setFont(UITheme.FONT_REGULAR);
-        loanTable.getTableHeader().setPreferredSize(new Dimension(0, 38));
-        loanTable.getTableHeader().setFont(UITheme.FONT_BOLD);
-        loanTable.getTableHeader().setBackground(UITheme.PRIMARY_TINT);
-        loanTable.getTableHeader().setForeground(UITheme.TEXT_MUTED);
+        JScrollPane scroll = styleStandardTable(loanTable, 48, 5);
 
         loanTable.getColumnModel().getColumn(0).setPreferredWidth(120);
         loanTable.getColumnModel().getColumn(1).setPreferredWidth(280);
@@ -118,11 +108,18 @@ public class ReaderMyLoansView extends JPanel {
         loanTable.getColumnModel().getColumn(5).setCellRenderer(new ActionRenderer());
         loanTable.getColumnModel().getColumn(5).setCellEditor(new ActionEditor());
 
-        JScrollPane scroll = new JScrollPane(loanTable);
-        scroll.setBorder(null);
-        scroll.getViewport().setBackground(UITheme.CARD_BG);
+        tableCardLayout = new CardLayout();
+        tableCardPanel = new JPanel(tableCardLayout);
+        tableCardPanel.setOpaque(false);
+        tableCardPanel.add(scroll, "TABLE");
+        tableCardPanel.add(new EmptyStatePanel(
+            Illustrations.EMPTY_SEARCH,
+            120,
+            "Không có phiếu mượn phù hợp",
+            "Bạn chưa có phiếu mượn nào ở trạng thái này."
+        ), "EMPTY");
 
-        card.add(scroll, BorderLayout.CENTER);
+        card.add(tableCardPanel, BorderLayout.CENTER);
 
         JPanel main = new JPanel(new BorderLayout());
         main.setOpaque(false);
@@ -143,13 +140,40 @@ public class ReaderMyLoansView extends JPanel {
             protected void done() {
                 try {
                     List<BorrowTicketDto> list = get();
-                    SwingUtilities.invokeLater(() -> tableModel.setTickets(list));
+                    allTickets.clear();
+                    if (list != null) allTickets.addAll(list);
+                    SwingUtilities.invokeLater(() -> applyLoanFilter());
                 } catch (Exception ex) {
                     UiModalHelper.showToastError(ReaderMyLoansView.this, "Lỗi tải phiếu mượn: " + ex.getMessage());
                 }
             }
         };
         worker.execute();
+    }
+
+    private void applyLoanFilter() {
+        String kw = (txtSearch != null) ? txtSearch.getText().trim().toLowerCase() : "";
+        int stIdx = (cmbStatusFilter != null) ? cmbStatusFilter.getSelectedIndex() : 0;
+
+        List<BorrowTicketDto> filtered = new ArrayList<>();
+        for (BorrowTicketDto t : allTickets) {
+            String tid = t.getTicketId() != null ? t.getTicketId().toLowerCase() : "";
+            String title = t.getBookTitle() != null ? t.getBookTitle().toLowerCase() : "";
+            boolean matchKw = kw.isEmpty() || tid.contains(kw) || title.contains(kw);
+            int st = t.getStatus();
+            boolean matchSt = (stIdx == 0)
+                || (stIdx == 1 && st == 1)
+                || (stIdx == 2 && (st == 3 || st == 4))
+                || (stIdx == 3 && st == 0)
+                || (stIdx == 4 && (st == 2 || st == 5));
+            if (matchKw && matchSt) {
+                filtered.add(t);
+            }
+        }
+        tableModel.setTickets(filtered);
+        if (tableCardLayout != null && tableCardPanel != null) {
+            tableCardLayout.show(tableCardPanel, filtered.isEmpty() ? "EMPTY" : "TABLE");
+        }
     }
 
     private void handleRenew(BorrowTicketDto ticket) {
@@ -298,6 +322,8 @@ public class ReaderMyLoansView extends JPanel {
 
         @Override
         public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
+            panel.setOpaque(true);
+            panel.setBackground(UITheme.getStripedRowBg(isSelected, row));
             if (value instanceof BorrowTicketDto t) {
                 int status = t.getStatus();
                 switch (status) {
@@ -428,11 +454,15 @@ public class ReaderMyLoansView extends JPanel {
 
         @Override
         public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
+            panel.setOpaque(true);
+            panel.setBackground(UITheme.getStripedRowBg(isSelected, row));
             panel.removeAll();
             if (value instanceof BorrowTicketDto b) {
                 int status = b.getStatus();
                 if (status == LoanTicketStatus.DANG_MUON.getCode() || status == LoanTicketStatus.QUA_HAN.getCode()) {
-                    btnRenew.setEnabled(status == LoanTicketStatus.DANG_MUON.getCode() && !b.isOverdue());
+                    boolean canRenew = (status == LoanTicketStatus.DANG_MUON.getCode() && !b.isOverdue());
+                    btnRenew.setEnabled(canRenew);
+                    btnRenew.setToolTipText(canRenew ? "Gia hạn mượn sách" : "Không thể gia hạn: phiếu đã quá hạn trả");
                     btnReportLoss.setEnabled(true);
                     panel.add(btnRenew);
                     panel.add(btnReportLoss);

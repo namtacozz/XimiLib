@@ -1,6 +1,7 @@
 package com.ximilib.presentation.component;
 
-import com.ximilib.infrastructure.config.DatabaseConfig;
+import com.ximilib.application.port.PaymentGateway;
+import com.ximilib.infrastructure.config.AppContainer;
 import com.ximilib.presentation.util.QrCodeGenerator;
 import com.ximilib.presentation.util.UITheme;
 import com.ximilib.presentation.util.UiModalHelper;
@@ -11,29 +12,19 @@ import javax.imageio.ImageIO;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.image.BufferedImage;
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
 import java.math.BigDecimal;
 import java.net.HttpURLConnection;
 import java.net.URI;
 import java.net.URL;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.text.NumberFormat;
 import java.util.Locale;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 public class VietQrModalPanel extends JPanel {
 
     private final String fineTicketId;
     private final BigDecimal amount;
     private final Runnable onSuccessCallback;
-
-    private final String bankId;
-    private final String accountNo;
-    private final String accountName;
-    private final String sepayApiToken;
+    private final PaymentGateway paymentGateway = AppContainer.getInstance().getPaymentGateway();
 
     private JLabel qrImageLabel;
     private JLabel lblPollStatus;
@@ -47,23 +38,6 @@ public class VietQrModalPanel extends JPanel {
         this.fineTicketId = fineTicketId;
         this.amount = amount;
         this.onSuccessCallback = onSuccessCallback;
-
-        String cfgBank = "MB";
-        String cfgAcc = "99924052005";
-        String cfgName = "LE VO THANH NAM";
-        String cfgToken = "";
-        try {
-            DatabaseConfig cfg = DatabaseConfig.getInstance();
-            cfgBank = cfg.getSepayBankCode();
-            cfgAcc = cfg.getSepayAccountNo();
-            cfgName = cfg.getSepayAccountName();
-            cfgToken = cfg.getSepayApiToken();
-        } catch (Exception ignored) {}
-
-        this.bankId = cfgBank;
-        this.accountNo = cfgAcc;
-        this.accountName = cfgName;
-        this.sepayApiToken = cfgToken;
 
         setPreferredSize(new Dimension(460, 535));
         setBackground(UITheme.CARD_BG);
@@ -109,7 +83,7 @@ public class VietQrModalPanel extends JPanel {
             BorderFactory.createEmptyBorder(8, 8, 8, 8)
         ));
 
-        String payload = "VIETQR:" + bankId + "|" + accountNo + "|" + (amount != null ? amount.longValue() : 0) + "|XML" + fineTicketId;
+        String payload = "VIETQR:" + paymentGateway.getBankCode() + "|" + paymentGateway.getAccountNo() + "|" + (amount != null ? amount.longValue() : 0) + "|XML" + fineTicketId;
         BufferedImage initialQr = generateQrImage(payload, 240);
 
         qrImageLabel = new JLabel(new ImageIcon(initialQr), SwingConstants.CENTER);
@@ -124,12 +98,12 @@ public class VietQrModalPanel extends JPanel {
         detailsPanel.setOpaque(false);
         detailsPanel.setBorder(BorderFactory.createEmptyBorder(4, 4, 4, 4));
 
-        detailsPanel.add(createRow("Ngân hàng:", bankId + " Bank"));
-        detailsPanel.add(createRow("Số tài khoản:", accountNo + " (" + accountName + ")"));
+        detailsPanel.add(createRow("Ngân hàng:", paymentGateway.getBankCode() + " Bank"));
+        detailsPanel.add(createRow("Số tài khoản:", paymentGateway.getAccountNo() + " (" + paymentGateway.getAccountName() + ")"));
         detailsPanel.add(createRow("Nội dung CK:", "XML" + fineTicketId));
         detailsPanel.add(createRow("Cổng SePay:", "Napas247 Tự Động"));
 
-        String initPollText = sepayApiToken.isBlank()
+        String initPollText = !paymentGateway.isAutoVerifyEnabled()
             ? "Chế độ quầy: Thủ thư đối soát và xác nhận thu tiền."
             : "Đang chờ xác nhận giao dịch tự động từ SePay...";
         lblPollStatus = new JLabel(initPollText, SwingConstants.CENTER);
@@ -208,16 +182,7 @@ public class VietQrModalPanel extends JPanel {
             @Override
             protected ImageIcon doInBackground() {
                 try {
-                    String content = "XML" + fineTicketId;
-                    String encodedContent = URLEncoder.encode(content, StandardCharsets.UTF_8);
-                    String encodedName = URLEncoder.encode(accountName, StandardCharsets.UTF_8);
-                    long amountLong = amount != null ? amount.longValue() : 0;
-
-                    String qrUrl = String.format(
-                        "https://img.vietqr.io/image/%s-%s-compact2.png?amount=%d&addInfo=%s&accountName=%s",
-                        bankId, accountNo, amountLong, encodedContent, encodedName
-                    );
-
+                    String qrUrl = paymentGateway.buildQrImageUrl("XML" + fineTicketId, amount);
                     URL url = URI.create(qrUrl).toURL();
                     HttpURLConnection conn = (HttpURLConnection) url.openConnection();
                     conn.setInstanceFollowRedirects(true);
@@ -266,7 +231,7 @@ public class VietQrModalPanel extends JPanel {
     }
 
     private void startPaymentPolling() {
-        if (sepayApiToken == null || sepayApiToken.isBlank()) {
+        if (!paymentGateway.isAutoVerifyEnabled()) {
             return;
         }
         pollTimer = new Timer(3000, e -> checkSepayTransactionAsync());
@@ -297,7 +262,7 @@ public class VietQrModalPanel extends JPanel {
         new SwingWorker<Boolean, Void>() {
             @Override
             protected Boolean doInBackground() {
-                return verifyTransactionWithSepay();
+                return paymentGateway.verifyPayment("XML" + fineTicketId, amount);
             }
 
             @Override
@@ -317,53 +282,6 @@ public class VietQrModalPanel extends JPanel {
                 } catch (Exception ignored) {}
             }
         }.execute();
-    }
-
-    private boolean verifyTransactionWithSepay() {
-        try {
-            URL url = URI.create("https://my.sepay.vn/userapi/transactions/list?limit=20").toURL();
-            HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-            conn.setRequestMethod("GET");
-            conn.setConnectTimeout(4000);
-            conn.setReadTimeout(4000);
-            conn.setRequestProperty("Authorization", "Bearer " + sepayApiToken);
-            conn.setRequestProperty("Content-Type", "application/json");
-            if (conn.getResponseCode() != 200) {
-                return false;
-            }
-            StringBuilder sb = new StringBuilder();
-            try (BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8))) {
-                String line;
-                while ((line = br.readLine()) != null) {
-                    sb.append(line);
-                }
-            }
-            return matchesPaymentCodeAndAmount(sb.toString(), "XML" + fineTicketId, amount);
-        } catch (Exception ignored) {
-            return false;
-        }
-    }
-
-    private static boolean matchesPaymentCodeAndAmount(String json, String paymentCode, BigDecimal expectedAmount) {
-        if (json == null || json.isBlank()) {
-            return false;
-        }
-        Pattern codePattern = Pattern.compile("(?<![A-Za-z0-9])" + Pattern.quote(paymentCode) + "(?![A-Za-z0-9])");
-        String[] blocks = json.split("\\{");
-        for (String block : blocks) {
-            if (!codePattern.matcher(block).find()) {
-                continue;
-            }
-            Matcher amtMatcher = Pattern.compile("\"amount_in\"\\s*:\\s*\"?([0-9]+(?:\\.[0-9]+)?)\"?").matcher(block);
-            if (amtMatcher.find()) {
-                BigDecimal txAmount = new BigDecimal(amtMatcher.group(1));
-                BigDecimal target = expectedAmount != null ? expectedAmount : BigDecimal.ZERO;
-                if (txAmount.compareTo(target) >= 0) {
-                    return true;
-                }
-            }
-        }
-        return false;
     }
 
     public static void show(Component parent, String fineTicketId, BigDecimal amount, Runnable onConfirmed) {
@@ -396,7 +314,7 @@ public class VietQrModalPanel extends JPanel {
                         if (onConfirmed != null) {
                             onConfirmed.run();
                         }
-                    } else if (qrPanel.sepayApiToken.isBlank()) {
+                    } else if (!qrPanel.paymentGateway.isAutoVerifyEnabled()) {
                         UiModalHelper.showToastWarning(qrPanel, "Chưa cấu hình SePay API Token. Vui lòng thanh toán trực tiếp tại quầy thủ thư.");
                     } else {
                         UiModalHelper.showToastWarning(qrPanel, "Chưa nhận được giao dịch chuyển khoản khớp mã XML" + fineTicketId + ".");

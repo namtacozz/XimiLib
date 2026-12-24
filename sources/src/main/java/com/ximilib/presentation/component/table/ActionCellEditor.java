@@ -57,7 +57,8 @@ public class ActionCellEditor extends AbstractCellEditor implements TableCellEdi
     @Override
     public Component getTableCellEditorComponent(JTable table, Object value,
                                                  boolean isSelected, int row, int column) {
-        this.currentBook = (value instanceof BookSummaryDto b) ? b : tableModel.getBookAt(row);
+        int modelRow = (table != null) ? table.convertRowIndexToModel(row) : row;
+        this.currentBook = (value instanceof BookSummaryDto b) ? b : tableModel.getBookAt(modelRow);
         panel.setBackground(UITheme.ROW_SELECTED);
         return panel;
     }

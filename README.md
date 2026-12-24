@@ -12,7 +12,7 @@
 |:---:|---|:---:|---|
 | 1 | **Nguyễn Việt Nhật** | **Tech Lead** | Kiến trúc hệ thống Clean Architecture, Phân quyền RBAC, Code Review & Điều phối dự án. |
 | 2 | **Lê Võ Thành Nam** | **Backend (BE)** | Xử lý nghiệp vụ Mượn - Trả, FSM, Tích hợp cổng thanh toán VietQR (SePay API). |
-| 3 | **Phan Vũ Xuân Kiên** | **Frontend & DB (FE/DB)** | Thiết kế CSDL 23 bảng MySQL, Xây dựng giao diện Desktop FlatLaf, Digital Card. |
+| 3 | **Phan Vũ Xuân Kiên** | **Frontend & DB (FE/DB)** | Thiết kế CSDL 24 bảng MySQL, Xây dựng giao diện Desktop FlatLaf, Digital Card. |
 
 ---
 
@@ -113,7 +113,7 @@ XimiLib/                                        # [ROOT] Thư mục gốc dự �
 │
 ├── docs/                                       # TÀI LIỆU KỸ THUẬT DỰ ÁN
 │   ├── ARCHITECTURE.md                         # Clean Architecture, DI Wiring, Observer đa máy, SePay
-│   ├── DATABASE_SCHEMA.md                      # Lược đồ 23 bảng, Mermaid ERD, Pessimistic Lock, Indexes
+│   ├── DATABASE_SCHEMA.md                      # Lược đồ 24 bảng, Mermaid ERD, Pessimistic Lock, Indexes
 │   ├── BUSINESS_RULES.md                       # Máy trạng thái FSM, Công thức phạt & bồi thường (BR-01..BR-14)
 │   ├── PROJECT_STATUS.md                       # Ma trận F-01..F-12 MoSCoW, DoD, Các cột mốc dự án
 │   ├── TRACEABILITY.md                         # Ma trận truy vết YC-01..YC-14, UC 3.2.1..3.2.9, Deviation Register
@@ -126,11 +126,11 @@ XimiLib/                                        # [ROOT] Thư mục gốc dự �
 │       └── pbl_workspace.html                  # Công cụ quản lý tiến độ & ERD tương tác của nhóm
 │
 ├── db/                                         # QUẢN TRỊ CƠ SỞ DỮ LIỆU MYSQL 8.0+
-│   ├── schema.sql                              # Script DDL 20 bảng, khóa ngoại và chỉ mục chính thức
+│   ├── schema.sql                              # Script DDL 20 bảng gốc (+4 bảng trong migrations V2, V5 = 24 bảng)
 │   ├── migrations/                             # Các bản migration phiên bản hóa (V1 -> V5)
 │   └── seed/                                   # Dữ liệu mẫu (221 đầu sách, bản sao, phiếu mượn demo)
 │
-├── sources/                                    # MÃ NGUỒN DỰ ÁN MAVEN (Java 25 LTS)
+├── sources/                                    # MÃ NGUỒN DỰ ÁN MAVEN (Java 21 LTS)
 │   ├── pom.xml                                 # Cấu hình Maven dependencies & Assembly plugin
 │   └── src/
 │       ├── main/java/com/ximilib/              # Mã nguồn các tầng (domain, application, infra, presentation)
@@ -152,7 +152,7 @@ XimiLib/                                        # [ROOT] Thư mục gốc dự �
 Toàn bộ quy chuẩn phát triển và ràng buộc kiến trúc được quy định tập trung:
 
 - **Kiến trúc phần mềm:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — Clean Architecture, Pure DI Container, SePay Gateway, Observer đa máy.
-- **Lược đồ cơ sở dữ liệu:** [docs/DATABASE_SCHEMA.md](docs/DATABASE_SCHEMA.md) — Ma trận 23 bảng, Mermaid ERD, Từ điển dữ liệu, Khóa bi quan.
+- **Lược đồ cơ sở dữ liệu:** [docs/DATABASE_SCHEMA.md](docs/DATABASE_SCHEMA.md) — Ma trận 24 bảng, Mermaid ERD, Từ điển dữ liệu, Khóa bi quan.
 - **Quy tắc nghiệp vụ:** [docs/BUSINESS_RULES.md](docs/BUSINESS_RULES.md) — Máy trạng thái FSM Phiếu mượn/Cuốn sách, Công thức phạt & bồi thường (BR-01..BR-14).
 - **Tiến độ dự án:** [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) — Ma trận tính năng F-01..F-12, DoD, Các cột mốc dự án.
 - **Ma trận truy vết & Sai lệch:** [docs/TRACEABILITY.md](docs/TRACEABILITY.md) — Ánh xạ YC-01..YC-14, UC 3.2.1..3.2.9 và Deviation Register DEV-01..DEV-10.

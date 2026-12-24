@@ -9,9 +9,11 @@ import com.ximilib.domain.model.LibraryPolicy;
 import com.ximilib.domain.model.LoanType;
 import com.ximilib.domain.repository.CirculationRepository.BookCopyInfo;
 import com.ximilib.domain.repository.CirculationRepository.UserCardInfo;
-import com.ximilib.presentation.component.SearchField;
-import com.ximilib.presentation.util.UITheme;
 import com.ximilib.domain.model.User;
+import com.ximilib.presentation.component.EmptyStatePanel;
+import com.ximilib.presentation.component.SearchField;
+import com.ximilib.presentation.util.Illustrations;
+import com.ximilib.presentation.util.UITheme;
 import com.ximilib.presentation.util.UiModalHelper;
 
 import javax.swing.*;
@@ -25,7 +27,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
-public class ReaderBorrowRegistrationView extends JPanel {
+public class ReaderBorrowRegistrationView extends BaseViewPanel {
 
     private final CirculationService circulationService;
     private final BookCatalogService bookCatalogService;
@@ -40,7 +42,8 @@ public class ReaderBorrowRegistrationView extends JPanel {
     private SearchField txtBookSearch;
     private DefaultListModel<BookSummaryDto> bookListModel;
     private JList<BookSummaryDto> bookList;
-    private javax.swing.Timer searchTimer;
+    private CardLayout listCardLayout;
+    private JPanel listCardPanel;
 
     private JLabel lblCover;
     private JLabel lblBookTitle;
@@ -53,6 +56,7 @@ public class ReaderBorrowRegistrationView extends JPanel {
     private JToggleButton btnTaiCho;
     private JLabel lblDueDatePreview;
     private JTextField txtNotes;
+    private JLabel lblInlineWarning;
     private JButton btnConfirmBorrow;
 
     private BookSummaryDto selectedBook;
@@ -68,7 +72,6 @@ public class ReaderBorrowRegistrationView extends JPanel {
         this.onSuccessNavigate = onSuccessNavigate;
 
         setLayout(new BorderLayout(0, 10));
-        setOpaque(false);
         setBorder(new EmptyBorder(10, 20, 14, 20));
 
         initUI();
@@ -180,18 +183,7 @@ public class ReaderBorrowRegistrationView extends JPanel {
 
         txtBookSearch = new SearchField("Nhập tên sách, tác giả hoặc thể loại...");
         txtBookSearch.setPreferredSize(new Dimension(300, 36));
-        txtBookSearch.addKeyListener(new java.awt.event.KeyAdapter() {
-            @Override
-            public void keyReleased(java.awt.event.KeyEvent e) {
-                if (searchTimer != null && searchTimer.isRunning()) {
-                    searchTimer.restart();
-                } else {
-                    searchTimer = new javax.swing.Timer(300, evt -> searchBooksAsync(txtBookSearch.getText().trim()));
-                    searchTimer.setRepeats(false);
-                    searchTimer.start();
-                }
-            }
-        });
+        bindDebouncedSearch(txtBookSearch, 300, () -> searchBooksAsync(txtBookSearch.getText().trim()));
 
         topBox.add(lblTitle, BorderLayout.NORTH);
         topBox.add(txtBookSearch, BorderLayout.SOUTH);
@@ -216,8 +208,19 @@ public class ReaderBorrowRegistrationView extends JPanel {
         scrollList.setBorder(BorderFactory.createLineBorder(UITheme.CARD_BORDER, 1));
         scrollList.getVerticalScrollBar().setUnitIncrement(14);
 
+        listCardLayout = new CardLayout();
+        listCardPanel = new JPanel(listCardLayout);
+        listCardPanel.setOpaque(false);
+        listCardPanel.add(scrollList, "LIST");
+        listCardPanel.add(new EmptyStatePanel(
+            Illustrations.EMPTY_SEARCH,
+            110,
+            "Không tìm thấy sách phù hợp",
+            "Thử nhập tên sách hoặc tác giả khác."
+        ), "EMPTY");
+
         panel.add(topBox, BorderLayout.NORTH);
-        panel.add(scrollList, BorderLayout.CENTER);
+        panel.add(listCardPanel, BorderLayout.CENTER);
         return panel;
     }
 
@@ -321,12 +324,14 @@ public class ReaderBorrowRegistrationView extends JPanel {
 
         btnVeNha = new JToggleButton("Về nhà (14 ngày)");
         btnTaiCho = new JToggleButton("Tại chỗ (Trong ngày)");
+        btnVeNha.setToolTipText("Đăng ký mượn mang về nhà trong 14 ngày");
+        btnTaiCho.setToolTipText("Đăng ký đọc tại chỗ và trả trước 17:00 cùng ngày");
         btnVeNha.setFont(UITheme.FONT_BOLD);
         btnTaiCho.setFont(UITheme.FONT_BOLD);
         btnVeNha.setFocusPainted(false);
         btnTaiCho.setFocusPainted(false);
-        btnVeNha.setPreferredSize(new Dimension(150, 32));
-        btnTaiCho.setPreferredSize(new Dimension(150, 32));
+        btnVeNha.setPreferredSize(new Dimension(155, 32));
+        btnTaiCho.setPreferredSize(new Dimension(175, 32));
         btnVeNha.putClientProperty("JComponent.roundRect", true);
         btnTaiCho.putClientProperty("JComponent.roundRect", true);
         btnVeNha.setSelected(true);
@@ -367,6 +372,7 @@ public class ReaderBorrowRegistrationView extends JPanel {
         txtNotes.setPreferredSize(new Dimension(300, 30));
         txtNotes.setAlignmentX(Component.LEFT_ALIGNMENT);
         txtNotes.putClientProperty("JComponent.roundRect", true);
+        txtNotes.putClientProperty("JTextField.placeholderText", "VD: Nhận sách vào buổi chiều...");
 
         body.add(lblNotes);
         body.add(Box.createVerticalStrut(3));
@@ -375,13 +381,17 @@ public class ReaderBorrowRegistrationView extends JPanel {
 
         panel.add(body, BorderLayout.CENTER);
 
-        JPanel bottomWrap = new JPanel(new BorderLayout());
+        JPanel bottomWrap = new JPanel(new BorderLayout(0, 6));
         bottomWrap.setOpaque(false);
         bottomWrap.setBorder(new EmptyBorder(8, 0, 0, 0));
+
+        lblInlineWarning = UITheme.createInlineErrorLabel();
+        bottomWrap.add(lblInlineWarning, BorderLayout.NORTH);
 
         btnConfirmBorrow = UITheme.createPillButton("XÁC NHẬN ĐĂNG KÝ MƯỢN", UITheme.PRIMARY, Color.WHITE);
         btnConfirmBorrow.setFont(new Font("Segoe UI", Font.BOLD, 13));
         btnConfirmBorrow.setPreferredSize(new Dimension(Integer.MAX_VALUE, 40));
+        btnConfirmBorrow.setToolTipText("Gửi yêu cầu đăng ký mượn hoặc đặt trước sách");
         btnConfirmBorrow.addActionListener(e -> handleConfirmBorrow());
 
         bottomWrap.add(btnConfirmBorrow, BorderLayout.CENTER);
@@ -466,6 +476,14 @@ public class ReaderBorrowRegistrationView extends JPanel {
                         }
                     }
                     lblActiveLoansCount.setText("Đang mượn: " + homeLoans + "/3 cuốn về nhà");
+                    if (userCard == null || !userCard.cardActive() || userCard.cardExpired()) {
+                        UITheme.setFieldError(null, lblInlineWarning, "Thẻ thư viện chưa kích hoạt, bị khóa hoặc đã hết hạn.");
+                        btnConfirmBorrow.setEnabled(false);
+                    } else if (homeLoans >= 3) {
+                        UITheme.setFieldError(null, lblInlineWarning, "Bạn đã đạt hạn mức tối đa 3 cuốn mượn về nhà.");
+                    } else {
+                        UITheme.setFieldError(null, lblInlineWarning, null);
+                    }
                 } catch (Exception ex) {
                     lblCardStatus.setText("Lỗi kiểm tra thẻ");
                 }
@@ -493,6 +511,9 @@ public class ReaderBorrowRegistrationView extends JPanel {
                     }
                     if (selectedBook == null && !list.isEmpty()) {
                         bookList.setSelectedIndex(0);
+                    }
+                    if (listCardLayout != null && listCardPanel != null) {
+                        listCardLayout.show(listCardPanel, list.isEmpty() ? "EMPTY" : "LIST");
                     }
                 } catch (Exception e) {
 
@@ -532,7 +553,7 @@ public class ReaderBorrowRegistrationView extends JPanel {
                         for (BookCopyInfo cp : copies) {
                             cmbAvailableCopies.addItem(cp.copyId());
                         }
-                        lblBookLocation.setText("Vị trí kệ: " + copies.get(0).shelfLocation() + " (Còn " + copies.size() + " cuốn sẵn sàng)");
+                        lblBookLocation.setText("<html>Vị trí kệ: " + copies.get(0).shelfLocation() + " (Còn " + copies.size() + " cuốn sẵn sàng)</html>");
                         lblBookLocation.setForeground(new Color(13, 148, 136));
                         btnConfirmBorrow.setEnabled(true);
                         btnConfirmBorrow.setText("XÁC NHẬN ĐĂNG KÝ MƯỢN");

@@ -158,6 +158,7 @@ public class SidebarPanel extends JPanel {
                 super.paintComponent(g);
             }
         };
+        btn.setToolTipText("Chuyển đến " + title);
 
         btn.setFont(UITheme.FONT_REGULAR.deriveFont(Font.BOLD, 13f));
         btn.setForeground(isActive ? Color.WHITE : UITheme.TEXT_MAIN);

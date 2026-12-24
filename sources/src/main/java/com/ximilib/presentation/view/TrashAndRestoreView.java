@@ -3,13 +3,13 @@ package com.ximilib.presentation.view;
 import com.ximilib.application.dto.BookSummaryDto;
 import com.ximilib.application.service.BookCatalogService;
 import com.ximilib.domain.event.BookStockChangedEvent;
-import com.ximilib.domain.event.DomainEventListener;
 import com.ximilib.domain.event.DomainEventPublisher;
-import com.ximilib.presentation.util.IconFactory;
-import com.ximilib.presentation.util.UITheme;
 import com.ximilib.infrastructure.config.AppContainer;
 import com.ximilib.presentation.component.EmptyStatePanel;
+import com.ximilib.presentation.component.SearchField;
+import com.ximilib.presentation.util.IconFactory;
 import com.ximilib.presentation.util.Illustrations;
+import com.ximilib.presentation.util.UITheme;
 import com.ximilib.presentation.util.UiModalHelper;
 
 import javax.swing.*;
@@ -20,14 +20,16 @@ import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
 
-public class TrashAndRestoreView extends JPanel {
+public class TrashAndRestoreView extends BaseViewPanel {
 
     private final BookCatalogService bookCatalogService;
     private final TrashTableModel tableModel = new TrashTableModel();
+    private final List<BookSummaryDto> allDeletedBooks = new ArrayList<>();
     private final CardLayout cardLayout = new CardLayout();
     private JPanel centerCardPanel;
     private JTable trashTable;
     private JLabel lblStatus;
+    private SearchField txtSearch;
 
     public TrashAndRestoreView() {
         this(AppContainer.getInstance().getBookCatalogService());
@@ -35,10 +37,6 @@ public class TrashAndRestoreView extends JPanel {
 
     public TrashAndRestoreView(BookCatalogService service) {
         this.bookCatalogService = service != null ? service : AppContainer.getInstance().getBookCatalogService();
-
-        setOpaque(false);
-        setLayout(new BorderLayout());
-        setBorder(BorderFactory.createEmptyBorder(20, 28, 28, 28));
 
         initUI();
         loadTrashDataAsync();
@@ -77,9 +75,18 @@ public class TrashAndRestoreView extends JPanel {
         lblStatus.setFont(UITheme.FONT_SMALL);
         lblStatus.setForeground(UITheme.TEXT_MUTED);
 
+        JPanel crumb = createBreadcrumbBar("Trang chủ", "Thùng rác & Khôi phục", null);
+        crumb.setAlignmentX(Component.LEFT_ALIGNMENT);
+        titleBox.add(crumb);
         titleBox.add(lblTitle);
         titleBox.add(Box.createVerticalStrut(4));
         titleBox.add(lblStatus);
+
+        JPanel rightBox = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        rightBox.setOpaque(false);
+        txtSearch = new SearchField("Tìm sách đã xóa...");
+        txtSearch.setPreferredSize(new Dimension(220, 38));
+        bindDebouncedSearch(txtSearch, 200, this::applyTrashFilter);
 
         JButton btnRefresh = new JButton(IconFactory.createRefreshIcon(UITheme.ON_TINT, 16));
         btnRefresh.setPreferredSize(new Dimension(38, 38));
@@ -90,8 +97,11 @@ public class TrashAndRestoreView extends JPanel {
         btnRefresh.setToolTipText("Làm mới danh sách thùng rác");
         btnRefresh.addActionListener(e -> loadTrashDataAsync());
 
+        rightBox.add(txtSearch);
+        rightBox.add(btnRefresh);
+
         headerPanel.add(titleBox, BorderLayout.WEST);
-        headerPanel.add(btnRefresh, BorderLayout.EAST);
+        headerPanel.add(rightBox, BorderLayout.EAST);
         add(headerPanel, BorderLayout.NORTH);
 
         JPanel card = new JPanel(new BorderLayout()) {
@@ -112,16 +122,8 @@ public class TrashAndRestoreView extends JPanel {
         card.setBorder(BorderFactory.createEmptyBorder(16, 20, 16, 20));
 
         trashTable = new JTable(tableModel);
-        trashTable.setRowHeight(48);
-        trashTable.setShowHorizontalLines(true);
-        trashTable.setShowVerticalLines(false);
-        trashTable.setGridColor(UITheme.BORDER);
-        trashTable.setBackground(UITheme.CARD_BG);
         trashTable.setFont(UITheme.FONT_REGULAR);
-        trashTable.getTableHeader().setPreferredSize(new Dimension(0, 38));
-        trashTable.getTableHeader().setFont(UITheme.FONT_BOLD);
-        trashTable.getTableHeader().setBackground(UITheme.PRIMARY_TINT);
-        trashTable.getTableHeader().setForeground(UITheme.TEXT_MUTED);
+        JScrollPane scroll = styleStandardTable(trashTable, 48, 3);
 
         trashTable.getColumnModel().getColumn(0).setPreferredWidth(380);
         trashTable.getColumnModel().getColumn(1).setPreferredWidth(220);
@@ -131,10 +133,6 @@ public class TrashAndRestoreView extends JPanel {
         ActionCell cell = new ActionCell();
         trashTable.getColumnModel().getColumn(3).setCellRenderer(cell);
         trashTable.getColumnModel().getColumn(3).setCellEditor(cell);
-
-        JScrollPane scroll = new JScrollPane(trashTable);
-        scroll.setBorder(null);
-        scroll.getViewport().setBackground(UITheme.CARD_BG);
 
         centerCardPanel = new JPanel(cardLayout);
         centerCardPanel.setOpaque(false);
@@ -167,22 +165,35 @@ public class TrashAndRestoreView extends JPanel {
             protected void done() {
                 try {
                     List<BookSummaryDto> list = get();
-                    SwingUtilities.invokeLater(() -> {
-                        tableModel.setBooks(list);
-                        if (list == null || list.isEmpty()) {
-                            cardLayout.show(centerCardPanel, "EMPTY");
-                            lblStatus.setText("Thùng rác hiện đang trống.");
-                        } else {
-                            cardLayout.show(centerCardPanel, "TABLE");
-                            lblStatus.setText("Tổng cộng có " + list.size() + " đầu sách trong thùng rác.");
-                        }
-                    });
+                    allDeletedBooks.clear();
+                    if (list != null) allDeletedBooks.addAll(list);
+                    SwingUtilities.invokeLater(() -> applyTrashFilter());
                 } catch (Exception ex) {
                     UiModalHelper.showToastError(TrashAndRestoreView.this, "Lỗi tải thùng rác: " + ex.getMessage());
                 }
             }
         };
         worker.execute();
+    }
+
+    private void applyTrashFilter() {
+        String kw = (txtSearch != null) ? txtSearch.getText().trim().toLowerCase() : "";
+        List<BookSummaryDto> filtered = new ArrayList<>();
+        for (BookSummaryDto b : allDeletedBooks) {
+            String title = b.getTitle() != null ? b.getTitle().toLowerCase() : "";
+            String author = b.getAuthor() != null ? b.getAuthor().toLowerCase() : "";
+            if (kw.isEmpty() || title.contains(kw) || author.contains(kw)) {
+                filtered.add(b);
+            }
+        }
+        tableModel.setBooks(filtered);
+        if (filtered.isEmpty()) {
+            cardLayout.show(centerCardPanel, "EMPTY");
+            lblStatus.setText(allDeletedBooks.isEmpty() ? "Thùng rác hiện đang trống." : "Không tìm thấy sách khớp từ khóa.");
+        } else {
+            cardLayout.show(centerCardPanel, "TABLE");
+            lblStatus.setText("Tổng cộng có " + filtered.size() + " đầu sách trong thùng rác.");
+        }
     }
 
     private void handleRestore(BookSummaryDto book) {
@@ -242,7 +253,11 @@ public class TrashAndRestoreView extends JPanel {
             panel.add(btnRestore);
         }
 
-        @Override public Component getTableCellRendererComponent(JTable t, Object v, boolean s, boolean f, int r, int c) { return panel; }
+        @Override public Component getTableCellRendererComponent(JTable t, Object v, boolean s, boolean f, int r, int c) {
+            panel.setOpaque(true);
+            panel.setBackground(UITheme.getStripedRowBg(s, r));
+            return panel;
+        }
         @Override public Component getTableCellEditorComponent(JTable t, Object v, boolean s, int r, int c) {
             if (v instanceof BookSummaryDto b) currentBook = b;
             return panel;

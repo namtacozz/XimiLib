@@ -1,28 +1,45 @@
 package com.ximilib.presentation.view;
 
 import com.ximilib.application.port.FeedbackPort;
-import com.ximilib.presentation.util.UITheme;
-import com.ximilib.presentation.util.UserSession;
 import com.ximilib.infrastructure.config.AppContainer;
-import com.ximilib.infrastructure.logging.AuditLogger;
+import com.ximilib.presentation.component.EmptyStatePanel;
+import com.ximilib.presentation.component.SearchField;
+import com.ximilib.presentation.component.SectionCard;
+import com.ximilib.presentation.util.Illustrations;
+import com.ximilib.presentation.util.UITheme;
 import com.ximilib.presentation.util.UiModalHelper;
+import com.ximilib.presentation.util.UserSession;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
+import java.util.ArrayList;
 import java.util.List;
 
-public class FeedbackManagementView extends JPanel {
+public class FeedbackManagementView extends BaseViewPanel {
 
     private final FeedbackPort feedbackPort;
     private final boolean isReader;
 
     private JTextField txtTitle;
     private JTextArea txtContent;
+    private JLabel lblReaderError;
+    private JButton btnSubmit;
 
     private DefaultTableModel tableModel;
     private JTable feedbackTable;
+    private SearchField txtStaffSearch;
+    private JComboBox<String> cmbStatusFilter;
+    private final List<Object[]> allFeedbacks = new ArrayList<>();
+    private CardLayout staffCardLayout;
+    private JPanel staffTableContainer;
+
+    private JLabel lblDetailTitle;
+    private JLabel lblDetailMeta;
+    private JTextArea txtDetailContent;
+    private JButton btnProcess;
+    private Integer selectedFeedbackId;
 
     public FeedbackManagementView() {
         this(AppContainer.getInstance().getFeedbackPort(),
@@ -32,11 +49,6 @@ public class FeedbackManagementView extends JPanel {
     public FeedbackManagementView(FeedbackPort feedbackPort, boolean isReader) {
         this.feedbackPort = (feedbackPort != null) ? feedbackPort : AppContainer.getInstance().getFeedbackPort();
         this.isReader = isReader;
-
-        setOpaque(false);
-        setLayout(new BorderLayout());
-        setBorder(new EmptyBorder(20, 28, 28, 28));
-
         initUI();
     }
 
@@ -46,27 +58,7 @@ public class FeedbackManagementView extends JPanel {
     }
 
     private void initUI() {
-        JPanel headerPanel = new JPanel(new BorderLayout());
-        headerPanel.setOpaque(false);
-
-        JPanel titleBox = new JPanel();
-        titleBox.setOpaque(false);
-        titleBox.setLayout(new BoxLayout(titleBox, BoxLayout.Y_AXIS));
-
-        JLabel lblBreadcrumb = new JLabel("Trang chủ / Góp ý & Phản hồi (F-10)");
-        lblBreadcrumb.setFont(UITheme.FONT_SMALL);
-        lblBreadcrumb.setForeground(UITheme.TEXT_MUTED);
-
-        JLabel lblTitle = new JLabel("Hộp Thư Góp Ý & Đánh Giá Dịch Vụ");
-        lblTitle.setFont(UITheme.FONT_TITLE_LARGE);
-        lblTitle.setForeground(UITheme.TEXT_MAIN);
-
-        titleBox.add(lblBreadcrumb);
-        titleBox.add(Box.createVerticalStrut(4));
-        titleBox.add(lblTitle);
-        headerPanel.add(titleBox, BorderLayout.WEST);
-        add(headerPanel, BorderLayout.NORTH);
-
+        add(createHeader("Trang chủ", "Hộp Thư Góp Ý & Đánh Giá Dịch Vụ", "Ghi nhận và xử lý phản hồi của bạn đọc nhanh chóng", null), BorderLayout.NORTH);
         if (isReader) {
             add(createReaderFeedbackPanel(), BorderLayout.CENTER);
         } else {
@@ -76,60 +68,94 @@ public class FeedbackManagementView extends JPanel {
     }
 
     private JPanel createReaderFeedbackPanel() {
-        JPanel panel = new JPanel();
-        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
-        panel.setBackground(Color.WHITE);
-        panel.setBorder(BorderFactory.createCompoundBorder(
-            new EmptyBorder(16, 0, 0, 0),
-            BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(UITheme.CARD_BORDER, 1, true),
-                new EmptyBorder(20, 24, 20, 24)
-            )
-        ));
+        SectionCard card = new SectionCard(24);
+        card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
 
         JLabel lblDesc = new JLabel("Mọi ý kiến đóng góp của bạn đọc giúp Thư viện làng Xì Mi nâng cao chất lượng phục vụ:");
         lblDesc.setFont(UITheme.FONT_REGULAR);
         lblDesc.setForeground(UITheme.TEXT_MUTED);
-        panel.add(lblDesc);
-        panel.add(Box.createVerticalStrut(16));
+        lblDesc.setAlignmentX(Component.LEFT_ALIGNMENT);
+        card.add(lblDesc);
+        card.add(Box.createVerticalStrut(16));
 
         JLabel lblT = new JLabel("Tiêu đề góp ý:");
         lblT.setFont(UITheme.FONT_BOLD);
-        panel.add(lblT);
-        panel.add(Box.createVerticalStrut(6));
+        lblT.setAlignmentX(Component.LEFT_ALIGNMENT);
+        card.add(lblT);
+        card.add(Box.createVerticalStrut(6));
 
         txtTitle = new JTextField();
         txtTitle.setFont(UITheme.FONT_REGULAR);
         txtTitle.setMaximumSize(new Dimension(Integer.MAX_VALUE, 38));
-        panel.add(txtTitle);
-        panel.add(Box.createVerticalStrut(14));
+        txtTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
+        txtTitle.putClientProperty("JTextField.placeholderText", "Ví dụ: Đề xuất bổ sung sách chuyên ngành...");
+        card.add(txtTitle);
+        card.add(Box.createVerticalStrut(14));
 
         JLabel lblC = new JLabel("Nội dung chi tiết:");
         lblC.setFont(UITheme.FONT_BOLD);
-        panel.add(lblC);
-        panel.add(Box.createVerticalStrut(6));
+        lblC.setAlignmentX(Component.LEFT_ALIGNMENT);
+        card.add(lblC);
+        card.add(Box.createVerticalStrut(6));
 
         txtContent = new JTextArea(6, 20);
         txtContent.setFont(UITheme.FONT_REGULAR);
         txtContent.setLineWrap(true);
         txtContent.setWrapStyleWord(true);
+        txtContent.putClientProperty("JTextField.placeholderText", "Mô tả chi tiết ý kiến hoặc sự cố bạn gặp phải...");
         JScrollPane scroll = new JScrollPane(txtContent);
-        scroll.setMaximumSize(new Dimension(Integer.MAX_VALUE, 160));
-        panel.add(scroll);
-        panel.add(Box.createVerticalStrut(20));
+        scroll.setMaximumSize(new Dimension(Integer.MAX_VALUE, 170));
+        scroll.setAlignmentX(Component.LEFT_ALIGNMENT);
+        card.add(scroll);
+        card.add(Box.createVerticalStrut(8));
 
-        JButton btnSubmit = UITheme.createPillButton("Gửi Góp Ý Đến Ban Quản Lý", UITheme.PRIMARY, Color.WHITE);
-        btnSubmit.setPreferredSize(new Dimension(220, 38));
+        lblReaderError = UITheme.createInlineErrorLabel();
+        lblReaderError.setAlignmentX(Component.LEFT_ALIGNMENT);
+        card.add(lblReaderError);
+        card.add(Box.createVerticalStrut(14));
+
+        btnSubmit = UITheme.createPillButton("Gửi Góp Ý Đến Ban Quản Lý", UITheme.PRIMARY, Color.WHITE);
+        btnSubmit.setPreferredSize(new Dimension(230, 38));
+        btnSubmit.setToolTipText("Gửi phản hồi của bạn tới ban quản lý thư viện");
+        btnSubmit.setAlignmentX(Component.LEFT_ALIGNMENT);
         btnSubmit.addActionListener(e -> submitReaderFeedback());
-        panel.add(btnSubmit);
+        card.add(btnSubmit);
 
-        return panel;
+        JPanel wrap = new JPanel(new BorderLayout());
+        wrap.setOpaque(false);
+        wrap.add(card, BorderLayout.NORTH);
+        return wrap;
     }
 
     private JPanel createStaffFeedbackPanel() {
         JPanel panel = new JPanel(new BorderLayout(0, 12));
         panel.setOpaque(false);
-        panel.setBorder(new EmptyBorder(16, 0, 0, 0));
+
+        JPanel toolbar = new JPanel(new BorderLayout(10, 0));
+        toolbar.setOpaque(false);
+
+        JPanel leftFilter = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        leftFilter.setOpaque(false);
+        txtStaffSearch = new SearchField("Tìm tiêu đề, bạn đọc, nội dung...");
+        txtStaffSearch.setPreferredSize(new Dimension(280, 36));
+        bindDebouncedSearch(txtStaffSearch, 250, this::applyStaffFilter);
+
+        cmbStatusFilter = new JComboBox<>(new String[]{"Tất cả trạng thái", "Chưa xử lý", "Đã xử lý"});
+        cmbStatusFilter.setFont(UITheme.FONT_REGULAR);
+        cmbStatusFilter.setPreferredSize(new Dimension(155, 36));
+        cmbStatusFilter.addActionListener(e -> applyStaffFilter());
+
+        leftFilter.add(txtStaffSearch);
+        leftFilter.add(cmbStatusFilter);
+
+        JButton btnReload = UITheme.createPillButton("Làm Mới", UITheme.TINT, UITheme.ON_TINT);
+        btnReload.setPreferredSize(new Dimension(100, 36));
+        btnReload.setToolTipText("Tải lại danh sách góp ý từ máy chủ");
+        btnReload.addActionListener(e -> loadFeedbacksAsync());
+
+        toolbar.add(leftFilter, BorderLayout.WEST);
+        toolbar.add(btnReload, BorderLayout.EAST);
+        panel.add(toolbar, BorderLayout.NORTH);
 
         tableModel = new DefaultTableModel(new String[]{"Mã", "Bạn Đọc", "Tiêu Đề", "Nội Dung", "Thời Gian", "Trạng Thái"}, 0) {
             @Override
@@ -139,37 +165,76 @@ public class FeedbackManagementView extends JPanel {
         };
 
         feedbackTable = new JTable(tableModel);
-        feedbackTable.setRowHeight(36);
         feedbackTable.setFont(UITheme.FONT_REGULAR);
-        feedbackTable.getTableHeader().setFont(UITheme.FONT_BOLD);
-        feedbackTable.getTableHeader().setBackground(UITheme.BG_LIGHT);
+        feedbackTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        feedbackTable.getColumnModel().getColumn(0).setPreferredWidth(45);
+        feedbackTable.getColumnModel().getColumn(1).setPreferredWidth(115);
+        feedbackTable.getColumnModel().getColumn(2).setPreferredWidth(160);
+        feedbackTable.getColumnModel().getColumn(3).setPreferredWidth(230);
+        feedbackTable.getColumnModel().getColumn(4).setPreferredWidth(120);
+        feedbackTable.getColumnModel().getColumn(5).setPreferredWidth(100);
+        feedbackTable.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                updateSelectedDetail();
+            }
+        });
 
-        feedbackTable.getColumnModel().getColumn(0).setPreferredWidth(50);
-        feedbackTable.getColumnModel().getColumn(1).setPreferredWidth(120);
-        feedbackTable.getColumnModel().getColumn(2).setPreferredWidth(180);
-        feedbackTable.getColumnModel().getColumn(3).setPreferredWidth(320);
-        feedbackTable.getColumnModel().getColumn(4).setPreferredWidth(130);
-        feedbackTable.getColumnModel().getColumn(5).setPreferredWidth(110);
+        JScrollPane scroll = styleStandardTable(feedbackTable, 38);
+        staffCardLayout = new CardLayout();
+        staffTableContainer = new JPanel(staffCardLayout);
+        staffTableContainer.setOpaque(false);
+        staffTableContainer.add(scroll, "TABLE");
+        staffTableContainer.add(new EmptyStatePanel(
+            Illustrations.EMPTY_SEARCH,
+            110,
+            "Không có góp ý phù hợp",
+            "Thử xóa từ khóa tìm kiếm hoặc chọn trạng thái khác."
+        ), "EMPTY");
 
-        JScrollPane scroll = new JScrollPane(feedbackTable);
-        scroll.setBorder(BorderFactory.createLineBorder(UITheme.CARD_BORDER, 1, true));
-        scroll.getViewport().setBackground(Color.WHITE);
-        panel.add(scroll, BorderLayout.CENTER);
+        SectionCard detailCard = SectionCard.whiteCard(new BorderLayout(0, 12), 18);
+        detailCard.setPreferredSize(new Dimension(330, 0));
 
-        JPanel bottomActions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
-        bottomActions.setOpaque(false);
+        JPanel detailHeader = new JPanel();
+        detailHeader.setOpaque(false);
+        detailHeader.setLayout(new BoxLayout(detailHeader, BoxLayout.Y_AXIS));
 
-        JButton btnProcess = UITheme.createPillButton("Đánh Dấu Đã Xử Lý", UITheme.PRIMARY, Color.WHITE);
-        btnProcess.setPreferredSize(new Dimension(160, 36));
+        lblDetailTitle = new JLabel("Chọn một góp ý để xem chi tiết");
+        lblDetailTitle.setFont(UITheme.FONT_TITLE);
+        lblDetailTitle.setForeground(UITheme.TEXT_MAIN);
+
+        lblDetailMeta = new JLabel("Bấm vào dòng bất kỳ trong bảng bên trái");
+        lblDetailMeta.setFont(UITheme.FONT_SMALL);
+        lblDetailMeta.setForeground(UITheme.TEXT_MUTED);
+
+        detailHeader.add(lblDetailTitle);
+        detailHeader.add(Box.createVerticalStrut(4));
+        detailHeader.add(lblDetailMeta);
+        detailCard.add(detailHeader, BorderLayout.NORTH);
+
+        txtDetailContent = new JTextArea();
+        txtDetailContent.setEditable(false);
+        txtDetailContent.setLineWrap(true);
+        txtDetailContent.setWrapStyleWord(true);
+        txtDetailContent.setFont(UITheme.FONT_REGULAR);
+        txtDetailContent.setBackground(UITheme.PAGE_BG);
+        txtDetailContent.setBorder(new EmptyBorder(10, 12, 10, 12));
+        JScrollPane detailScroll = new JScrollPane(txtDetailContent);
+        detailScroll.setBorder(BorderFactory.createLineBorder(UITheme.CARD_BORDER, 1));
+        detailCard.add(detailScroll, BorderLayout.CENTER);
+
+        btnProcess = UITheme.createPillButton("Đánh Dấu Đã Xử Lý", UITheme.PRIMARY, Color.WHITE);
+        btnProcess.setPreferredSize(new Dimension(180, 38));
+        btnProcess.setToolTipText("Xác nhận đã tiếp nhận và xử lý góp ý đang chọn");
+        btnProcess.setEnabled(false);
         btnProcess.addActionListener(e -> markAsProcessed());
+        detailCard.add(btnProcess, BorderLayout.SOUTH);
 
-        JButton btnReload = UITheme.createPillButton("Làm Mới", UITheme.BG_LIGHT, UITheme.TEXT_MAIN);
-        btnReload.setPreferredSize(new Dimension(90, 36));
-        btnReload.addActionListener(e -> loadFeedbacksAsync());
-
-        bottomActions.add(btnReload);
-        bottomActions.add(btnProcess);
-        panel.add(bottomActions, BorderLayout.SOUTH);
+        JSplitPane split = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, staffTableContainer, detailCard);
+        split.setResizeWeight(0.66);
+        split.setDividerSize(10);
+        split.setBorder(null);
+        split.setOpaque(false);
+        panel.add(split, BorderLayout.CENTER);
 
         return panel;
     }
@@ -177,12 +242,20 @@ public class FeedbackManagementView extends JPanel {
     private void submitReaderFeedback() {
         String title = txtTitle.getText().trim();
         String content = txtContent.getText().trim();
-        if (title.isEmpty() || content.isEmpty()) {
-            UiModalHelper.showToastWarning(this, "Vui lòng điền đầy đủ tiêu đề và nội dung góp ý!");
+        UITheme.setFieldError(txtTitle, lblReaderError, null);
+        UITheme.setFieldError(txtContent, null, null);
+        if (title.isEmpty()) {
+            UITheme.setFieldError(txtTitle, lblReaderError, "Vui lòng nhập tiêu đề góp ý.");
+            return;
+        }
+        if (content.isEmpty()) {
+            UITheme.setFieldError(txtContent, lblReaderError, "Vui lòng nhập nội dung chi tiết góp ý.");
             return;
         }
 
         String userId = (UserSession.getCurrentUser() != null) ? UserSession.getCurrentUser().getId() : "ND004";
+        btnSubmit.setEnabled(false);
+        btnSubmit.setText("Đang gửi...");
 
         new SwingWorker<Void, Void>() {
             @Override
@@ -193,6 +266,8 @@ public class FeedbackManagementView extends JPanel {
 
             @Override
             protected void done() {
+                btnSubmit.setEnabled(true);
+                btnSubmit.setText("Gửi Góp Ý Đến Ban Quản Lý");
                 txtTitle.setText("");
                 txtContent.setText("");
                 UiModalHelper.showToastSuccess(FeedbackManagementView.this, "Cảm ơn bạn đã gửi phản hồi! Thư viện sẽ sớm tiếp nhận.");
@@ -210,25 +285,73 @@ public class FeedbackManagementView extends JPanel {
             @Override
             protected void done() {
                 try {
+                    allFeedbacks.clear();
                     List<Object[]> rows = get();
-                    tableModel.setRowCount(0);
-                    for (Object[] r : rows) {
-                        tableModel.addRow(r);
+                    if (rows != null) {
+                        allFeedbacks.addAll(rows);
                     }
+                    applyStaffFilter();
                 } catch (Exception ignored) {
                 }
             }
         }.execute();
     }
 
+    private void applyStaffFilter() {
+        if (tableModel == null) return;
+        String kw = (txtStaffSearch != null) ? txtStaffSearch.getText().trim().toLowerCase() : "";
+        int statusIdx = (cmbStatusFilter != null) ? cmbStatusFilter.getSelectedIndex() : 0;
+
+        tableModel.setRowCount(0);
+        for (Object[] r : allFeedbacks) {
+            String reader = String.valueOf(r[1]).toLowerCase();
+            String title = String.valueOf(r[2]).toLowerCase();
+            String content = String.valueOf(r[3]).toLowerCase();
+            String status = String.valueOf(r[5]).toLowerCase();
+
+            boolean matchKw = kw.isEmpty() || reader.contains(kw) || title.contains(kw) || content.contains(kw);
+            boolean isDone = status.contains("đã xử lý");
+            boolean matchStatus = (statusIdx == 0) || (statusIdx == 1 && !isDone) || (statusIdx == 2 && isDone);
+            if (matchKw && matchStatus) {
+                tableModel.addRow(r);
+            }
+        }
+        staffCardLayout.show(staffTableContainer, tableModel.getRowCount() == 0 ? "EMPTY" : "TABLE");
+        selectedFeedbackId = null;
+        if (btnProcess != null) btnProcess.setEnabled(false);
+    }
+
+    private void updateSelectedDetail() {
+        int viewRow = feedbackTable.getSelectedRow();
+        if (viewRow < 0) {
+            selectedFeedbackId = null;
+            btnProcess.setEnabled(false);
+            return;
+        }
+        int row = feedbackTable.convertRowIndexToModel(viewRow);
+        selectedFeedbackId = (Integer) tableModel.getValueAt(row, 0);
+        String reader = String.valueOf(tableModel.getValueAt(row, 1));
+        String title = String.valueOf(tableModel.getValueAt(row, 2));
+        String content = String.valueOf(tableModel.getValueAt(row, 3));
+        String time = String.valueOf(tableModel.getValueAt(row, 4));
+        String status = String.valueOf(tableModel.getValueAt(row, 5));
+
+        lblDetailTitle.setText("<html><div style='width:270px;'>" + title + "</div></html>");
+        String displayTime = time.replace('T', ' ');
+        if (displayTime.length() > 16) displayTime = displayTime.substring(0, 16);
+        lblDetailMeta.setText("#" + selectedFeedbackId + " • " + reader + " • " + displayTime + " • " + status);
+        txtDetailContent.setText(content);
+        txtDetailContent.setCaretPosition(0);
+        btnProcess.setEnabled(!status.toLowerCase().contains("đã xử lý"));
+    }
+
     private void markAsProcessed() {
-        int row = feedbackTable.getSelectedRow();
-        if (row < 0) {
+        if (selectedFeedbackId == null) {
             UiModalHelper.showToastWarning(this, "Vui lòng chọn dòng góp ý cần xử lý!");
             return;
         }
 
-        int id = (Integer) tableModel.getValueAt(row, 0);
+        final int id = selectedFeedbackId;
         new SwingWorker<Void, Void>() {
             @Override
             protected Void doInBackground() {

@@ -1,6 +1,7 @@
 package com.ximilib.infrastructure.config;
 
 import com.ximilib.application.port.PasswordHasher;
+import com.ximilib.application.port.PaymentGateway;
 import com.ximilib.application.service.AuthenticationService;
 import com.ximilib.application.service.BookCatalogService;
 import com.ximilib.application.service.CirculationService;
@@ -12,6 +13,8 @@ import com.ximilib.application.service.impl.DashboardServiceImpl;
 import com.ximilib.domain.repository.BookRepository;
 import com.ximilib.domain.repository.CirculationRepository;
 import com.ximilib.domain.repository.UserRepository;
+import com.ximilib.domain.service.FineCalculationService;
+import com.ximilib.infrastructure.gateway.SePayPaymentGateway;
 import com.ximilib.infrastructure.persistence.connection.DatabaseConnectionManager;
 import com.ximilib.infrastructure.persistence.impl.BookRepositoryImpl;
 import com.ximilib.infrastructure.persistence.impl.CirculationRepositoryImpl;
@@ -37,6 +40,7 @@ public class AppContainer {
     private final com.ximilib.application.port.ReportPort reportPort;
     private final com.ximilib.application.port.ReportExporter reportExporter;
     private final com.ximilib.application.port.SystemSettingsPort systemSettingsPort;
+    private final PaymentGateway paymentGateway;
 
     private AppContainer() {
         this.connectionManager = new DatabaseConnectionManager();
@@ -50,7 +54,7 @@ public class AppContainer {
         CirculationRepositoryImpl circRepo = new CirculationRepositoryImpl(connectionManager);
         this.circulationRepository = circRepo;
         com.ximilib.application.port.TransactionCoordinator txCoordinator = new com.ximilib.infrastructure.persistence.connection.JdbcTransactionCoordinator(connectionManager);
-        this.circulationService = new CirculationServiceImpl(circulationRepository, null, txCoordinator);
+        this.circulationService = new CirculationServiceImpl(circulationRepository, new FineCalculationService(), txCoordinator);
         DashboardRepositoryImpl dashRepo = new DashboardRepositoryImpl(connectionManager);
         this.dashboardService = new DashboardServiceImpl(dashRepo);
         this.bookCommentPort = new com.ximilib.infrastructure.persistence.impl.BookCommentRepositoryImpl(connectionManager);
@@ -58,6 +62,7 @@ public class AppContainer {
         this.reportPort = new com.ximilib.infrastructure.persistence.impl.ReportRepositoryImpl(connectionManager);
         this.reportExporter = new com.ximilib.infrastructure.reporting.ExcelReportExporter();
         this.systemSettingsPort = new com.ximilib.infrastructure.persistence.impl.SystemSettingsRepositoryImpl(connectionManager);
+        this.paymentGateway = new SePayPaymentGateway();
         try {
             com.ximilib.domain.model.LibraryPolicy.reloadFromSettings(this.systemSettingsPort.getAllSettings());
         } catch (Exception ignored) {}
@@ -124,5 +129,9 @@ public class AppContainer {
 
     public com.ximilib.application.port.SystemSettingsPort getSystemSettingsPort() {
         return systemSettingsPort;
+    }
+
+    public PaymentGateway getPaymentGateway() {
+        return paymentGateway;
     }
 }

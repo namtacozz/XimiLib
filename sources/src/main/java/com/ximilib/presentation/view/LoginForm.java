@@ -18,9 +18,6 @@ import java.awt.event.WindowEvent;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 
-/**
- * Cửa sổ đăng nhập chính của XimiLib (gộp LoginForm + LoginView).
- */
 public class LoginForm extends JFrame {
 
     private BrandPanel brandPanel;
@@ -68,6 +65,9 @@ public class LoginForm extends JFrame {
 
         centerContainer.add(card);
         add(centerContainer, BorderLayout.CENTER);
+        if (loginFormPanel != null && loginFormPanel.getLoginButton() != null) {
+            getRootPane().setDefaultButton(loginFormPanel.getLoginButton());
+        }
     }
 
     public BrandPanel getBrandPanel() {

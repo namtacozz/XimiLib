@@ -39,9 +39,10 @@ public class DefaultTextRenderer extends DefaultTableCellRenderer {
         lbl.setForeground(fgColor != null ? fgColor : UITheme.TEXT_MUTED);
         lbl.setBorder(new EmptyBorder(0, 12, 0, 12));
 
-        BookSummaryDto b = tableModel.getBookAt(row);
+        int modelRow = (table != null) ? table.convertRowIndexToModel(row) : row;
+        BookSummaryDto b = tableModel.getBookAt(modelRow);
         boolean isChecked = (b != null && selectedBookIds.contains(b.getBookId()));
-        lbl.setBackground((isChecked || isSelected) ? UITheme.ROW_SELECTED : UITheme.CARD_BG);
+        lbl.setBackground(UITheme.getStripedRowBg(isChecked || isSelected, row));
         return lbl;
     }
 }

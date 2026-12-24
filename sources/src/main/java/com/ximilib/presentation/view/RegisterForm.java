@@ -48,9 +48,9 @@ public class RegisterForm extends JFrame {
         setTitle("XimiLib - Đăng Ký Tài Khoản Bạn Đọc Thư Viện");
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setSize(680, 770);
-        setMinimumSize(new Dimension(640, 720));
+        setMinimumSize(new Dimension(640, 620));
         setLocationRelativeTo(null);
-        setResizable(false);
+        setResizable(true);
         getContentPane().setBackground(UITheme.BG_LIGHT);
 
         AppLogo.applyWindowIcons(this);
@@ -172,7 +172,11 @@ public class RegisterForm extends JFrame {
         card.add(loginLinkRow);
 
         root.add(card);
-        add(root);
+        JScrollPane scroll = new JScrollPane(root);
+        scroll.setBorder(null);
+        scroll.getVerticalScrollBar().setUnitIncrement(16);
+        add(scroll);
+        getRootPane().setDefaultButton(btnRegister);
     }
 
     private void initInputFields() {
@@ -230,7 +234,7 @@ public class RegisterForm extends JFrame {
         txtPhone.addFocusListener(new FocusAdapter() {
             @Override
             public void focusLost(FocusEvent e) {
-                String ph = txtPhone.getText().trim();
+                String ph = normalizeNumeric(txtPhone.getText());
                 if (!ph.isEmpty() && !ph.matches("^0\\d{9}$")) {
                     markError(txtPhone, "Số điện thoại phải gồm 10 chữ số (bắt đầu bằng 0)!");
                 }
@@ -240,7 +244,7 @@ public class RegisterForm extends JFrame {
         txtCccd.addFocusListener(new FocusAdapter() {
             @Override
             public void focusLost(FocusEvent e) {
-                String c = txtCccd.getText().trim();
+                String c = normalizeNumeric(txtCccd.getText());
                 if (!c.isEmpty() && !c.matches("^(\\d{9}|\\d{12})$")) {
                     markError(txtCccd, "Số CCCD/CMND phải gồm đúng 9 hoặc 12 chữ số!");
                 }
@@ -262,6 +266,7 @@ public class RegisterForm extends JFrame {
     private JPanel createSectionHeader(String title) {
         JPanel p = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
         p.setOpaque(false);
+        p.setAlignmentX(Component.CENTER_ALIGNMENT);
         p.setMaximumSize(new Dimension(Integer.MAX_VALUE, 20));
         JLabel lbl = new JLabel(title.toUpperCase());
         lbl.setFont(new Font("Segoe UI", Font.BOLD, 11));
@@ -329,10 +334,14 @@ public class RegisterForm extends JFrame {
         lblError.setText(" ");
     }
 
+    private String normalizeNumeric(String raw) {
+        if (raw == null) return "";
+        return raw.replaceAll("[\\s.-]", "").trim();
+    }
+
     private void markError(JComponent comp, String message) {
         if (comp != null) {
             comp.putClientProperty(FlatClientProperties.OUTLINE, FlatClientProperties.OUTLINE_ERROR);
-            comp.requestFocusInWindow();
         }
         lblError.setText(message);
     }
@@ -353,10 +362,10 @@ public class RegisterForm extends JFrame {
     private void handleRegister() {
         lblError.setText(" ");
         String fullName = txtFullName.getText().trim();
-        String cccd = txtCccd.getText().trim();
+        String cccd = normalizeNumeric(txtCccd.getText());
         String address = txtAddress.getText().trim();
         String email = txtEmail.getText().trim();
-        String phone = txtPhone.getText().trim();
+        String phone = normalizeNumeric(txtPhone.getText());
         String username = txtUsername.getText().trim();
         String pass = new String(txtPassword.getPassword()).trim();
         String confirm = new String(txtConfirmPassword.getPassword()).trim();

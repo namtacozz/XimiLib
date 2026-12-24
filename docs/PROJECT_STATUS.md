@@ -39,7 +39,7 @@ Dự án phân cấp tính năng theo chuẩn độ ưu tiên MoSCoW (Must / Sho
 Dự án được xây dựng và hoàn thiện qua 4 cột mốc chính bám sát tiến độ học tập:
 
 ### Cột mốc 1: Khảo sát & Thiết kế Cơ sở Dữ liệu (Hoàn thành)
-- Phân tích yêu cầu bài toán quản lý thư viện, chuẩn hóa 23 bảng CSDL MySQL đạt chuẩn BCNF / 3NF.
+- Phân tích yêu cầu bài toán quản lý thư viện, chuẩn hóa 24 bảng CSDL MySQL đạt chuẩn BCNF / 3NF.
 - Xây dựng các tệp kịch bản nạp schema và seed dữ liệu mẫu phong phú (221 đầu sách, 663 bản sao vật lý, 62 tác giả, 11 thể loại).
 
 ### Cột mốc 2: Hiện thực Kiến trúc Clean Architecture & Nghiệp vụ Lõi (Hoàn thành)

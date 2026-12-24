@@ -20,11 +20,17 @@ public class PaginationBar extends JPanel {
 
     private final JPanel pagesPanel;
     private final JComboBox<String> cmbPageSize;
+    private final JLabel lblSummary;
+    private boolean updating = false;
 
     public PaginationBar() {
         setOpaque(false);
         setLayout(new BorderLayout());
         setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
+
+        lblSummary = new JLabel(" ");
+        lblSummary.setFont(UITheme.FONT_SMALL);
+        lblSummary.setForeground(UITheme.TEXT_MUTED);
 
         pagesPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 6, 0));
         pagesPanel.setOpaque(false);
@@ -38,10 +44,12 @@ public class PaginationBar extends JPanel {
         cmbPageSize.setForeground(UITheme.TEXT_MAIN);
         cmbPageSize.setBackground(UITheme.CARD_BG);
         cmbPageSize.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        cmbPageSize.setToolTipText("Chọn số lượng mục hiển thị trên mỗi trang");
         cmbPageSize.putClientProperty("JComponent.roundRect", true);
         cmbPageSize.setPreferredSize(new Dimension(110, 32));
 
         cmbPageSize.addActionListener(e -> {
+            if (updating) return;
             String selected = (String) cmbPageSize.getSelectedItem();
             if (selected != null && onPageSizeChange != null) {
                 int size = 10;
@@ -54,6 +62,7 @@ public class PaginationBar extends JPanel {
 
         rightPanel.add(cmbPageSize);
 
+        add(lblSummary, BorderLayout.WEST);
         add(pagesPanel, BorderLayout.CENTER);
         add(rightPanel, BorderLayout.EAST);
 
@@ -78,14 +87,24 @@ public class PaginationBar extends JPanel {
         this.pageSize = pageSize;
         this.totalElements = totalElements;
 
+        if (totalElements <= 0) {
+            lblSummary.setText("Không có kết quả");
+        } else {
+            int from = (this.currentPage - 1) * this.pageSize + 1;
+            int to = Math.min(this.currentPage * this.pageSize, totalElements);
+            lblSummary.setText("Hiển thị " + from + "–" + to + " / " + totalElements + " mục");
+        }
+
         String expectedItem = pageSize + " / trang";
         if (!expectedItem.equals(cmbPageSize.getSelectedItem())) {
+            updating = true;
             for (int i = 0; i < cmbPageSize.getItemCount(); i++) {
                 if (cmbPageSize.getItemAt(i).equals(expectedItem)) {
                     cmbPageSize.setSelectedIndex(i);
                     break;
                 }
             }
+            updating = false;
         }
 
         rebuildPageButtons();
@@ -96,6 +115,7 @@ public class PaginationBar extends JPanel {
 
         JButton btnPrev = createNavButton(IconFactory.createChevronLeftIcon(
             currentPage > 1 ? UITheme.TEXT_MAIN : UITheme.TEXT_MUTED, 16), currentPage > 1);
+        btnPrev.setToolTipText("Trang trước");
         btnPrev.addActionListener(e -> {
             if (currentPage > 1 && onPageChange != null) {
                 onPageChange.accept(currentPage - 1);
@@ -117,6 +137,7 @@ public class PaginationBar extends JPanel {
             final int pageTarget = p;
             boolean isActive = (p == currentPage);
             JButton btnPage = createPageNumberButton(String.valueOf(p), isActive);
+            btnPage.setToolTipText("Chuyển đến trang " + p);
             btnPage.addActionListener(e -> {
                 if (pageTarget != currentPage && onPageChange != null) {
                     onPageChange.accept(pageTarget);
@@ -128,6 +149,7 @@ public class PaginationBar extends JPanel {
 
         JButton btnNext = createNavButton(IconFactory.createChevronRightIcon(
             currentPage < totalPages ? UITheme.TEXT_MAIN : UITheme.TEXT_MUTED, 16), currentPage < totalPages);
+        btnNext.setToolTipText("Trang sau");
         btnNext.addActionListener(e -> {
             if (currentPage < totalPages && onPageChange != null) {
                 onPageChange.accept(currentPage + 1);

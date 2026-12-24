@@ -5458,12 +5458,12 @@ Dựa theo đánh giá ng dùng</p>
   <!-- APPLICATION LOGIC & PRESERVED DATA -->
   <!-- ========================================================================= -->
   <script>
-    const STORAGE_KEY = 'XIMILIB_PBL_WORKSPACE_V1';
+    const STORAGE_KEY = 'XIMILIB_PBL_WORKSPACE_V2';
 
     const DEFAULT_MEMBERS = [
-      { name: "Lê Võ Thành Nam", role: "BLL / BE", desc: "Business Logic Layer & Nghiệp vụ cốt lõi" },
-      { name: "Phan Vũ Xuân Kiên", role: "GUI / DB", desc: "Presentation Layer (Java Desktop) & CSDL MySQL" },
-      { name: "Nguyễn Việt Nhật", role: "TechLead / DAL", desc: "Tech Lead, Kiến trúc 3 tầng & Data Access Layer" }
+      { name: "Lê Võ Thành Nam", role: "Backend (BE)", desc: "Tầng nghiệp vụ (domain, application), mượn trả, tính phạt, VietQR & đặc tả SRS" },
+      { name: "Phan Vũ Xuân Kiên", role: "Frontend / DB", desc: "Giao diện Java Swing FlatLaf (presentation) & thiết kế CSDL MySQL" },
+      { name: "Nguyễn Việt Nhật", role: "Tech Lead / DAL", desc: "Kiến trúc Clean Architecture, tầng truy xuất JDBC, kiểm thử JUnit 5 & đóng gói" }
     ];
 
     const COMMON_DATA_TYPES = [
@@ -5476,22 +5476,22 @@ Dựa theo đánh giá ng dùng</p>
   "project": {
     "title": "XimiLib - Phần Mềm Quản Lý Thư Viện (Java Desktop)",
     "shortTitle": "XimiLib",
-    "description": "Hệ thống quản lý thư viện hiện đại bằng Java Desktop (3 tầng GUI - BLL - DAL): quản lý sách, độc giả, thẻ thư viện, xử lý quá hạn và báo cáo thống kê kết nối MySQL.",
+    "description": "Hệ thống quản lý thư viện Java 21 Desktop (Swing FlatLaf 3.5.4) theo kiến trúc Clean Architecture 4 tầng kết nối MySQL 8.0 qua JDBC thuần: quản lý sách, độc giả, thẻ thư viện, mượn trả, phạt và bồi thường, thanh toán VietQR SePay và thống kê xuất Excel.",
     "team": [
       {
         "name": "Lê Võ Thành Nam",
-        "role": "BLL / BE",
-        "desc": "Business Logic Layer & Nghiệp vụ cốt lõi"
+        "role": "Backend (BE)",
+        "desc": "Tầng nghiệp vụ (domain, application), mượn trả, tính phạt, VietQR & đặc tả SRS"
       },
       {
         "name": "Phan Vũ Xuân Kiên",
-        "role": "GUI / DB",
-        "desc": "Presentation Layer (Java Desktop) & CSDL MySQL"
+        "role": "Frontend / DB",
+        "desc": "Giao diện Java Swing FlatLaf (presentation) & thiết kế CSDL MySQL"
       },
       {
         "name": "Nguyễn Việt Nhật",
-        "role": "TechLead / DAL",
-        "desc": "Tech Lead, Kiến trúc 3 tầng & Data Access Layer"
+        "role": "Tech Lead / DAL",
+        "desc": "Kiến trúc Clean Architecture, tầng truy xuất JDBC, kiểm thử JUnit 5 & đóng gói"
       }
     ],
     "deadline": "2026-11-25",
@@ -5503,32 +5503,32 @@ Dựa theo đánh giá ng dùng</p>
       },
       {
         "id": 2,
-        "name": "2. Thiết kế CSDL & Sơ đồ ERD (MySQL)",
+        "name": "2. Thiết kế CSDL 24 bảng & Sơ đồ ERD (MySQL)",
         "done": true
       },
       {
         "id": 3,
-        "name": "3. Thiết kế GUI Prototype & Phân tích Kiến trúc 3 tầng",
+        "name": "3. Thiết kế Giao diện FlatLaf & Kiến trúc Clean Architecture",
         "done": true
       },
       {
         "id": 4,
-        "name": "4. Lập trình Core Logic BLL & DAL (Java)",
-        "done": false
+        "name": "4. Lập trình Core Logic Domain, Application & JDBC Infrastructure",
+        "done": true
       },
       {
         "id": 5,
-        "name": "5. Lập trình GUI Desktop & Ghép nối BLL-DAL",
-        "done": false
+        "name": "5. Lập trình Giao diện Swing FlatLaf & Ghép nối Toàn hệ thống",
+        "done": true
       },
       {
         "id": 6,
-        "name": "6. Kiểm thử Test Cases & Nghiệm thu",
-        "done": false
+        "name": "6. Kiểm thử 45 Unit Tests JUnit 5, Nghiệm thu & Đóng gói .JAR",
+        "done": true
       },
       {
         "id": 7,
-        "name": "7. Viết Báo Cáo Word & Slide Bảo Vệ",
+        "name": "7. Viết Báo Cáo Word, Slide Bảo Vệ & Tổng duyệt Phản biện",
         "done": false
       }
     ]
@@ -5547,133 +5547,133 @@ Dựa theo đánh giá ng dùng</p>
       "name": "Tài liệu Đặc tả yêu cầu phần mềm (SRS IEEE Std 830)",
       "type": "docx",
       "uploader": "Lê Võ Thành Nam",
-      "url": "plans/Đặc-tả.docx",
-      "desc": "Đặc tả chi tiết 9 ca sử dụng (Use Cases), quy tắc mượn/trả, thuật toán phạt trễ 2.000đ/ngày, mất sách 200% và chỉ tiêu phi chức năng."
+      "url": "Dac_Ta_SRS_XimiLib.docx",
+      "desc": "Đặc tả chi tiết 9 ca sử dụng (Use Cases), quy tắc mượn/trả, phạt trễ 2.000đ/ngày, bồi thường mất sách 200% + 20.000đ phí kỹ thuật và yêu cầu phi chức năng."
     },
     {
       "id": "doc-midterm",
       "name": "Báo cáo Tiến độ Giữa kỳ Đồ án PBL (Nhóm 1)",
       "type": "docx",
       "uploader": "Lê Võ Thành Nam",
-      "url": "plans/BaoCao_TienDo_GiuaKi_PBL_Nhom1.docx",
-      "desc": "Báo cáo tiến độ Tuần 1 đến Tuần 8, tổng hợp phân công nhân sự và kết quả đạt được nộp GV TS. Mai Văn Hà."
+      "url": "BaoCao_TienDo_GiuaKi_PBL_Nhom1.docx",
+      "desc": "Báo cáo tiến độ Tuần 1 đến Tuần 8 nộp GV TS. Mai Văn Hà."
+    },
+    {
+      "id": "doc-week15",
+      "name": "Báo cáo Tiến độ Đồ án PBL đến Tuần 15 (Nhóm 1)",
+      "type": "docx",
+      "uploader": "Nguyễn Việt Nhật",
+      "url": "BaoCao_TienDo_Tuan15_PBL_Nhom1.docx",
+      "desc": "Báo cáo tiến độ tổng hợp 32/37 đầu việc (86,5%) đến Tuần 15, đối chiếu đầy đủ kiến trúc Clean Architecture, 24 bảng CSDL, 45 JUnit 5 tests và bản đóng gói dist/XimiLib.jar."
     },
     {
       "id": "doc-arch",
       "name": "Tổng quan Kiến trúc & Design Patterns Hệ Thống",
       "type": "docx",
       "uploader": "Nguyễn Việt Nhật",
-      "url": "plans/Tổng-quan-Kiến-trúc-Mẫu-thiết-kế-Phầm-mềm.docx",
-      "desc": "Tài liệu thiết kế kiến trúc 3 tầng: Dependency Injection (DI), Repository Pattern, Observer, Clean Architecture và RBAC."
-    },
-    {
-      "id": "doc-usecase",
-      "name": "Sơ đồ Ca sử dụng Tổng quan (Use Case Diagram)",
-      "type": "image",
-      "uploader": "Nguyễn Việt Nhật",
-      "url": "plans/assets/usecase.jpg",
-      "desc": "Sơ đồ tương tác giữa 3 nhóm tác nhân: Quản trị viên (Admin), Thủ thư (Librarian) và Độc giả (Reader)."
+      "url": "Tong_Quan_Kien_Truc_Patterns.docx",
+      "desc": "Tài liệu thiết kế Clean Architecture 4 tầng, Pure DI (AppContainer), Repository Pattern, Observer và phân quyền RBAC."
     }
   ],
   "ideas": [
     {
       "id": "id-1788938936469",
       "title": "Quản lý sách (Thủ thư, Admin)",
-      "desc": "Thêm, sửa, xóa, tìm kiếm",
+      "desc": "Thêm, sửa, xóa mềm (IsDeleted), tìm kiếm đa tiêu chí, quản lý thể loại & thùng rác",
       "category": "must",
-      "assignee": "",
+      "assignee": "Phan Vũ Xuân Kiên",
       "tag": "Feature",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "id-1788939050683",
       "title": "Mượn trả sách",
-      "desc": "Đăng ký mượn, đặt chỗ, thông báo quá hạn, trả phạt",
+      "desc": "Mượn tại quầy & đặt mượn trực tuyến (giữ 24h), gia hạn (+7 ngày), thông báo quá hạn, báo mất 2 bước & tính phạt",
       "category": "must",
-      "assignee": "",
+      "assignee": "Lê Võ Thành Nam",
       "tag": "Feature",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "id-1788939211963",
-      "title": "Tài khoản",
-      "desc": "Admin: Tất cả\nThủ thư: Quản lý sách, mượn trả, tài khoản KH, xuất sổ kế toán\nNgười dùng: Mượn trả sách",
+      "title": "Tài khoản & Phân quyền RBAC",
+      "desc": "Admin: Toàn quyền & cấu hình động\nThủ thư: Quản lý sách, mượn trả, thẻ độc giả, báo cáo Excel\nĐộc giả: Tra cứu, đặt mượn, bình luận",
       "category": "must",
-      "assignee": "",
+      "assignee": "Nguyễn Việt Nhật",
       "tag": "Feature",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "id-1788939755065",
-      "title": "Thẻ",
-      "desc": "Tạo mới, sửa, xóa",
+      "title": "Thẻ thư viện & Thẻ số QR",
+      "desc": "Tự động cấp mã LIB-YYYY-XXXXX (365 ngày), khóa/mở thẻ, gia hạn thẻ, hiển thị QR",
       "category": "must",
-      "assignee": "",
+      "assignee": "Phan Vũ Xuân Kiên",
       "tag": "Feature",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "id-1788939604328",
-      "title": "Thanh toán Online VietQR",
-      "desc": "",
+      "title": "Thanh toán Online VietQR (SePay)",
+      "desc": "Sinh mã VietQR Napas247 động kèm mã XML{Maphieuphat} và đối soát giao dịch tự động qua SePay API",
       "category": "should",
-      "assignee": "",
+      "assignee": "Lê Võ Thành Nam",
       "tag": "Feature",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "id-1788939817615",
-      "title": "Log",
-      "desc": "",
+      "title": "Nhật ký kiểm toán (Audit Log)",
+      "desc": "Ghi song song vào tệp logs/audit.log và bảng auditlog (Migration V5)",
       "category": "should",
-      "assignee": "",
+      "assignee": "Lê Võ Thành Nam",
       "tag": "Feature",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "id-1788939424922",
-      "title": "Gợi ý sách",
-      "desc": "NLP\nGợi ý sách cho KH dựa theo dữ liệu sách đã mượn",
+      "title": "Gợi ý sách theo thể loại",
+      "desc": "Hiển thị sách mới nhập, sách nổi bật và gợi ý sách cùng thể loại khi tra cứu không có kết quả",
       "category": "nice",
-      "assignee": "",
+      "assignee": "Phan Vũ Xuân Kiên",
       "tag": "Feature",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "id-1788939246195",
-      "title": "Chat box",
-      "desc": "Giao tiếp với admin, KH khác,",
-      "category": "nice",
-      "assignee": "",
+      "title": "Chat box (Tạm hoãn theo DEV-09)",
+      "desc": "Thay bằng khu vực Bình luận & Thảo luận sách cộng đồng (UC 3.2.8, bảng binhluan)",
+      "category": "scrapped",
+      "assignee": "Nguyễn Việt Nhật",
       "tag": "Feature",
       "status": "todo"
     },
     {
       "id": "id-1788939941457",
-      "title": "BXH sách",
-      "desc": "Top sách theo tuần, tháng, năm, hạng mục\nDựa theo đánh giá ng dùng",
+      "title": "BXH sách & Báo cáo thống kê",
+      "desc": "Top 10 sách mượn nhiều, 4 loại báo cáo, biểu đồ xu hướng Java2D, xuất Excel .xlsx & in ấn PDF",
       "category": "nice",
-      "assignee": "",
+      "assignee": "Phan Vũ Xuân Kiên",
       "tag": "Feature",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "id-1788939320618",
-      "title": "Góp ý/ Đánh giá",
-      "desc": "Trạng thái của sách (không có trên kệ, hư hỏng)",
+      "title": "Góp ý & Phản hồi thư viện",
+      "desc": "Tiếp nhận và quản lý góp ý của độc giả trong bảng gopy (FeedbackManagementView)",
       "category": "nice",
-      "assignee": "",
+      "assignee": "Phan Vũ Xuân Kiên",
       "tag": "Feature",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "id-1788939355418",
-      "title": "Đánh giá sách",
-      "desc": "Đánh giá chất lượng, đưa ra bình luận về sách đã đọc của KH",
+      "title": "Đánh giá & Bình luận sách",
+      "desc": "Đánh giá 1-5 sao và bình luận sách trực tiếp trên BookDetailModalPanel (bảng binhluan)",
       "category": "nice",
-      "assignee": "",
+      "assignee": "Lê Võ Thành Nam",
       "tag": "Feature",
-      "status": "todo"
+      "status": "done"
     }
   ],
   "weeks": [
@@ -5683,7 +5683,7 @@ Dựa theo đánh giá ng dùng</p>
     },
     {
       "id": 2,
-      "title": "Tuần 2: Đọc và nghiên cứu "
+      "title": "Tuần 2: Đọc và nghiên cứu"
     },
     {
       "id": 3,
@@ -5691,55 +5691,55 @@ Dựa theo đánh giá ng dùng</p>
     },
     {
       "id": 4,
-      "title": "Tuần 4: Nghỉ Lễ"
+      "title": "Tuần 4: Khởi tạo dự án & Đặc tả SRS"
     },
     {
       "id": 5,
-      "title": "Tuần 5: Chốt lại danh sách tính năng"
+      "title": "Tuần 5: Chốt danh sách tính năng & Use-Case"
     },
     {
       "id": 6,
-      "title": "Tuần 6: Phân tích cơ sở dữ liệu, vẽ biểu đồ ERD, vẽ biểu đồ kiến trúc hệ thống"
+      "title": "Tuần 6: Phân tích CSDL (ERD), Kiến trúc hệ thống & Test-case"
     },
     {
       "id": 7,
-      "title": "Tuần 7: Dự bị"
+      "title": "Tuần 7: Tuần dự bị & Duyệt lại tính năng"
     },
     {
       "id": 8,
-      "title": "Tuần 8: Hoàn thiện CSDL, chuẩn bị báo cáo bản demo"
+      "title": "Tuần 8: Hoàn thiện CSDL & Báo cáo tiến độ giữa kỳ"
     },
     {
       "id": 9,
-      "title": "Tuần 9: Thi Giữa kì"
+      "title": "Tuần 9: Báo cáo giữa kỳ với Giảng viên"
     },
     {
       "id": 10,
-      "title": "Tuần 10: Khởi tạo Kiến trúc Java 3 tầng, CSDL & Xác thực (Auth)"
+      "title": "Tuần 10: Khởi tạo Clean Architecture (Java 21), JDBC & Xác thực"
     },
     {
       "id": 11,
-      "title": "Tuần 11: Nghiệp vụ Quản lý Danh mục Sách & Độc giả"
+      "title": "Tuần 11: Nghiệp vụ Quản lý Danh mục Sách & Hồ sơ Độc giả"
     },
     {
       "id": 12,
-      "title": "Tuần 12: Nghiệp vụ Mượn / Trả sách & Tự động tính tiền phạt"
+      "title": "Tuần 12: Nghiệp vụ Lưu thông Mượn/Trả, Phạt/Bồi thường & VietQR"
     },
     {
       "id": 13,
-      "title": "Tuần 13: Ghép nối GUI - BLL - DAL Toàn diện & Thống kê Báo cáo"
+      "title": "Tuần 13: Ghép nối Toàn hệ thống, Thống kê Báo cáo & Xuất Excel"
     },
     {
       "id": 14,
-      "title": "Tuần 14: Kiểm thử QA theo Test Cases & Xử lý Ngoại lệ QA theo Test Cases & Xử lý Ngoại lệ"
+      "title": "Tuần 14: Kiểm thử JUnit 5, Xử lý Ngoại lệ & Tinh chỉnh Giao diện"
     },
     {
       "id": 15,
-      "title": "Tuần 15: Đóng băng Code, Đóng gói .JAR, Hoàn thiện Báo cáo & Slide"
+      "title": "Tuần 15: Đóng gói dist/XimiLib.jar, Biên tập Báo cáo Word & Slide"
     },
     {
       "id": 16,
-      "title": "Tuần 16: Tổng duyệt Demo Thuyết trình & Bảo vệ Đồ án"
+      "title": "Tuần 16: Tổng duyệt Phản biện & Nghiệm thu Bàn giao Đồ án"
     }
   ],
   "tasks": [
@@ -5747,7 +5747,7 @@ Dựa theo đánh giá ng dùng</p>
       "id": "t-2",
       "weekId": 2,
       "title": "Xem xét các đề tài",
-      "desc": "",
+      "desc": "Khảo sát các đề tài mẫu và thống nhất hướng giải quyết bài toán.",
       "assignee": "",
       "status": "done",
       "priority": "high",
@@ -5757,8 +5757,8 @@ Dựa theo đánh giá ng dùng</p>
       "id": "t-1788940094877",
       "weekId": 2,
       "title": "Nghiên cứu các công cụ, ngôn ngữ cần dùng",
-      "desc": "",
-      "assignee": "",
+      "desc": "Nghiên cứu Java Swing, FlatLaf, MySQL 8.0 và Maven; tham gia họp khởi tạo định hướng giao diện ở Tuần 4.",
+      "assignee": "Phan Vũ Xuân Kiên",
       "status": "done",
       "priority": "medium",
       "tag": "Doc"
@@ -5767,7 +5767,7 @@ Dựa theo đánh giá ng dùng</p>
       "id": "t-3",
       "weekId": 3,
       "title": "Lựa chọn và phân tích đề tài: Xây dựng Hệ thống Quản lý thư viện",
-      "desc": "",
+      "desc": "Đề xuất và phân tích bài toán quản lý thư viện XimiLib.",
       "assignee": "Lê Võ Thành Nam",
       "status": "done",
       "priority": "high",
@@ -5777,7 +5777,7 @@ Dựa theo đánh giá ng dùng</p>
       "id": "t-4",
       "weekId": 4,
       "title": "Họp Online khởi tạo dự án",
-      "desc": "Lên ý tưởng về các tính năng, lựa chọn styles, màu sắc, font chữ dự án, phân tích yêu cầu đặc tả dự án",
+      "desc": "Lên ý tưởng tính năng, thống nhất màu sắc, phông chữ dự án và biên soạn tài liệu đặc tả SRS (IEEE 830).",
       "assignee": "Lê Võ Thành Nam",
       "status": "done",
       "priority": "high",
@@ -5787,7 +5787,7 @@ Dựa theo đánh giá ng dùng</p>
       "id": "t-1789541336121",
       "weekId": 4,
       "title": "Thiết kế trang quản lý tiến trình PBL",
-      "desc": "Một trang web hỗ trợ làm việc nhóm, quản  lý quá trình được tạo đơn giản từ AI",
+      "desc": "Xây dựng công cụ theo dõi tiến độ làm việc nhóm pbl_workspace.html.",
       "assignee": "Lê Võ Thành Nam",
       "status": "done",
       "priority": "medium",
@@ -5797,7 +5797,7 @@ Dựa theo đánh giá ng dùng</p>
       "id": "t-5",
       "weekId": 5,
       "title": "Bàn luận và chốt lại danh sách chức năng của dự án",
-      "desc": "",
+      "desc": "Tổng hợp ý kiến và chốt phạm vi chức năng chính của dự án.",
       "assignee": "Lê Võ Thành Nam",
       "status": "done",
       "priority": "high",
@@ -5807,7 +5807,7 @@ Dựa theo đánh giá ng dùng</p>
       "id": "t-1789541222966",
       "weekId": 5,
       "title": "Vẽ sơ đồ use-case",
-      "desc": "",
+      "desc": "Thiết kế sơ đồ ca sử dụng tổng quan cho 3 tác nhân (Admin, Thủ thư, Độc giả).",
       "assignee": "Nguyễn Việt Nhật",
       "status": "done",
       "priority": "medium",
@@ -5817,7 +5817,7 @@ Dựa theo đánh giá ng dùng</p>
       "id": "t-6",
       "weekId": 6,
       "title": "Phân tích, vẽ cơ sở dữ liệu",
-      "desc": "",
+      "desc": "Phân tích mô hình dữ liệu và vẽ sơ đồ thực thể liên kết (ERD).",
       "assignee": "Phan Vũ Xuân Kiên",
       "status": "done",
       "priority": "high",
@@ -5827,7 +5827,7 @@ Dựa theo đánh giá ng dùng</p>
       "id": "t-1788940419107",
       "weekId": 6,
       "title": "Vẽ sơ đồ kiến trúc hệ thống",
-      "desc": "",
+      "desc": "Thiết kế tài liệu kiến trúc hệ thống Clean Architecture và các mẫu thiết kế (Repository, Pure DI, Observer).",
       "assignee": "Nguyễn Việt Nhật",
       "status": "done",
       "priority": "high",
@@ -5837,7 +5837,7 @@ Dựa theo đánh giá ng dùng</p>
       "id": "t-1789541251979",
       "weekId": 6,
       "title": "Thiết kế test-case",
-      "desc": "",
+      "desc": "Thiết kế 4 kịch bản kiểm thử nghiệp vụ trọng yếu (mượn đúng hạn, trễ 5 ngày, chặn nợ phạt, báo mất sách).",
       "assignee": "Nguyễn Việt Nhật",
       "status": "done",
       "priority": "medium",
@@ -5847,7 +5847,7 @@ Dựa theo đánh giá ng dùng</p>
       "id": "t-7",
       "weekId": 7,
       "title": "Tiếp tục các công việc trước đó chưa hoàn thiện",
-      "desc": "",
+      "desc": "Rà soát và hoàn tất các đầu việc tồn đọng ở giai đoạn phân tích, thiết kế trước khi lập trình.",
       "assignee": "",
       "status": "done",
       "priority": "high",
@@ -5857,7 +5857,7 @@ Dựa theo đánh giá ng dùng</p>
       "id": "t-1788941537557",
       "weekId": 7,
       "title": "Duyệt lại các tính năng",
-      "desc": "Xem xét có thêm bớt sửa đổi gì không",
+      "desc": "Rà soát và điều chỉnh danh mục yêu cầu nghiệp vụ trước kỳ đánh giá giữa kỳ.",
       "assignee": "Lê Võ Thành Nam",
       "status": "done",
       "priority": "medium",
@@ -5867,7 +5867,7 @@ Dựa theo đánh giá ng dùng</p>
       "id": "t-8",
       "weekId": 8,
       "title": "Hoàn thiện CSDL",
-      "desc": "Đầy đủ các đối tượng, thuộc tính, quan hệ",
+      "desc": "Hoàn thiện CSDL MySQL 20 bảng nền tảng (khóa ngoại, chuẩn DECIMAL) và phối hợp mở rộng lên 24 bảng qua migrations V1-V5.",
       "assignee": "Phan Vũ Xuân Kiên",
       "status": "done",
       "priority": "high",
@@ -5877,7 +5877,7 @@ Dựa theo đánh giá ng dùng</p>
       "id": "t-1788941286056",
       "weekId": 8,
       "title": "Viết báo cáo demo",
-      "desc": "Viết báo cáo về quá trình làm việc, độ hoàn thiện dự án",
+      "desc": "Biên soạn báo cáo tiến độ giai đoạn giữa kỳ nộp giảng viên hướng dẫn.",
       "assignee": "Lê Võ Thành Nam",
       "status": "done",
       "priority": "high",
@@ -5887,7 +5887,7 @@ Dựa theo đánh giá ng dùng</p>
       "id": "t-9",
       "weekId": 9,
       "title": "Báo cáo dự án qua giai đoạn giữa kì",
-      "desc": "",
+      "desc": "Báo cáo tiến độ giai đoạn giữa kỳ với Giảng viên TS. Mai Văn Hà.",
       "assignee": "",
       "status": "done",
       "priority": "high",
@@ -5896,200 +5896,200 @@ Dựa theo đánh giá ng dùng</p>
     {
       "id": "t-w10-1",
       "weekId": 10,
-      "title": "Khởi tạo khung dự án Java 3 tầng & Base DAL (IRepository)",
-      "desc": "Cấu hình Maven/Gradle, thiết lập cấu trúc package gui/bll/dal/dto, viết IRepository chuẩn.",
+      "title": "Khởi tạo dự án Maven (Java 21), Clean Architecture & BaseJdbcRepository",
+      "desc": "Cấu hình Maven, tổ chức 4 tầng domain/application/infrastructure/presentation, viết BaseJdbcRepository và Pure DI tại AppContainer.",
       "assignee": "Nguyễn Việt Nhật",
-      "status": "todo",
+      "status": "done",
       "priority": "high",
       "tag": "TechLead"
     },
     {
       "id": "t-w10-2",
       "weekId": 10,
-      "title": "Cấu hình kết nối MySQL JDBC & Nạp Schema + Seed Data",
-      "desc": "Viết class DBConnection chống leak connection, chạy schema.sql (20 bảng) và dữ liệu mẫu seed.sql.",
+      "title": "Cấu hình kết nối MySQL JDBC thuần & Nạp Migrations V1-V5 + Seed Data",
+      "desc": "Xây dựng DatabaseConnectionManager (DriverManager, try-with-resources, retry 3 lần) và DatabaseInitializer nạp 24 bảng cùng dữ liệu mẫu.",
       "assignee": "Nguyễn Việt Nhật",
-      "status": "todo",
+      "status": "done",
       "priority": "high",
       "tag": "DB"
     },
     {
       "id": "t-w10-3",
       "weekId": 10,
-      "title": "Lập trình AuthService & Quản lý Phân quyền (BLL)",
-      "desc": "Logic đăng nhập, kiểm tra tài khoản khóa tạm 15 phút nếu sai 5 lần, mã hóa mật khẩu và phân quyền Role-Based.",
+      "title": "Lập trình AuthenticationServiceImpl & Phân quyền RBAC",
+      "desc": "Đăng nhập bằng tài khoản/email/SĐT, băm BCrypt, mã hóa AES-256 cho CCCD, khóa 15 phút sau 5 lần sai và phân quyền 3 vai trò.",
       "assignee": "Lê Võ Thành Nam",
-      "status": "todo",
+      "status": "done",
       "priority": "high",
       "tag": "BE"
     },
     {
       "id": "t-w10-4",
       "weekId": 10,
-      "title": "Thiết kế Giao diện Khung (Main Dashboard) & Form Đăng nhập (GUI)",
-      "desc": "Xây dựng LoginForm, RegisterForm, MainDashboardView có MenuBar/Sidebar điều hướng linh hoạt.",
+      "title": "Xây dựng Giao diện Khung (MainDashboardFrame) & Đăng nhập/Đăng ký",
+      "desc": "Hoàn thiện LoginForm, RegisterForm (7 trường, DatePicker, kiểm tra mật khẩu), MainDashboardFrame, SidebarPanel, StaffHomePanel và ReaderHomePanel.",
       "assignee": "Phan Vũ Xuân Kiên",
-      "status": "inprogress",
+      "status": "done",
       "priority": "high",
       "tag": "GUI"
     },
     {
       "id": "t-w11-1",
       "weekId": 11,
-      "title": "Lập trình BookService & ReaderService (BLL)",
-      "desc": "Nghiệp vụ thêm, sửa, xóa mềm (Soft-delete) sách; cấp và gia hạn thẻ độc giả; logic tìm kiếm sách đa tiêu chí.",
+      "title": "Lập trình BookCatalogServiceImpl & Quản lý Danh mục, Bình luận",
+      "desc": "Thêm, sửa, xóa mềm đầu sách (IsDeleted, chặn xóa khi đang có người mượn BR-09), tìm kiếm đa tiêu chí và bình luận đánh giá sách.",
       "assignee": "Lê Võ Thành Nam",
-      "status": "todo",
+      "status": "done",
       "priority": "high",
       "tag": "BE"
     },
     {
       "id": "t-w11-2",
       "weekId": 11,
-      "title": "Thiết kế Giao diện Quản lý Sách & Quản lý Độc giả (GUI)",
-      "desc": "TableView danh sách sách, thanh tìm kiếm tức thời, dialog thêm/sửa sách, form quản lý hồ sơ độc giả.",
+      "title": "Xây dựng Giao diện Quản lý Sách, Độc giả & Phân quyền",
+      "desc": "BookCatalogView (JTable & lưới, lọc, phân trang), CategoryManagementView, TrashAndRestoreView, PatronManagementView, DigitalCardPopupPanel và UserRoleManagementView.",
       "assignee": "Phan Vũ Xuân Kiên",
-      "status": "todo",
+      "status": "done",
       "priority": "high",
       "tag": "GUI"
     },
     {
       "id": "t-w11-3",
       "weekId": 11,
-      "title": "Xây dựng BookDAL, ReaderDAL & Module Quản lý Kho Kệ Sách (DAL)",
-      "desc": "Viết các hàm CRUD sử dụng PreparedStatement chống SQL Injection, quản lý Khu vực và Kệ sách.",
+      "title": "Xây dựng BookRepositoryImpl, UserRepositoryImpl & Kho Kệ Sách",
+      "desc": "Các hàm truy vấn dùng PreparedStatement tham số hóa chống SQL Injection, quản lý Khu vực, Kệ sách, Thể loại và Thẻ thư viện.",
       "assignee": "Nguyễn Việt Nhật",
-      "status": "todo",
+      "status": "done",
       "priority": "high",
       "tag": "DAL"
     },
     {
       "id": "t-w12-1",
       "weekId": 12,
-      "title": "Lập trình BorrowService & ReturnService (BLL)",
-      "desc": "Quy trình lập phiếu mượn (tối đa 14 ngày, đọc tại chỗ), kiểm tra nợ phạt, tính phạt trễ hạn 2.000đ/ngày và mất sách 200%.",
+      "title": "Lập trình CirculationServiceImpl, FineCalculationService & VietQR SePay",
+      "desc": "Mượn tối đa 3 cuốn/14 ngày (gia hạn +7 ngày), đọc tại chỗ trả trước 17:00, kiểm tra V-01..V-06, phạt 2.000đ/ngày, báo mất 2 bước (200% + 20.000đ + trễ) và đối soát VietQR.",
       "assignee": "Lê Võ Thành Nam",
-      "status": "todo",
+      "status": "done",
       "priority": "high",
       "tag": "BE"
     },
     {
       "id": "t-w12-2",
       "weekId": 12,
-      "title": "Thiết kế Giao diện Quầy Mượn/Trả & Thu Phạt (GUI)",
-      "desc": "Màn hình quầy thủ thư: tra cứu mã thẻ, chọn sách vào phiếu, dialog xử lý trả sách và xác nhận nộp phạt.",
+      "title": "Xây dựng Giao diện Quầy Mượn/Trả, Đặt mượn & Thanh toán VietQR",
+      "desc": "CirculationDeskView, ReturnAndCompensationView, ReaderBorrowRegistrationView, ReaderMyLoansView và hộp thoại VietQrModalPanel.",
       "assignee": "Phan Vũ Xuân Kiên",
-      "status": "todo",
+      "status": "done",
       "priority": "high",
       "tag": "GUI"
     },
     {
       "id": "t-w12-3",
       "weekId": 12,
-      "title": "Xây dựng BorrowDAL với Transaction & Viết Unit Tests Phạt (TechLead)",
-      "desc": "Quản lý Transaction JDBC (tạo phiếu mượn và trừ tồn kho atomicity), viết Unit Test JUnit kiểm tra công thức tính phạt.",
+      "title": "Xây dựng CirculationRepositoryImpl (Transaction/Lock) & 45 JUnit 5 Tests",
+      "desc": "JdbcTransactionCoordinator quản lý giao dịch ACID kèm khóa bi quan SELECT ... FOR UPDATE; xây dựng 4 lớp JUnit 5 với 45 ca kiểm thử đạt 100%.",
       "assignee": "Nguyễn Việt Nhật",
-      "status": "todo",
+      "status": "done",
       "priority": "high",
       "tag": "TechLead"
     },
     {
       "id": "t-w13-1",
       "weekId": 13,
-      "title": "Ghép nối toàn diện GUI - BLL - DAL & Bắt lỗi Form (GUI)",
-      "desc": "Ráp sự kiện các nút bấm, validation dữ liệu đầu vào, hiển thị thông báo lỗi thân thiện (Alert/JOptionPane).",
+      "title": "Ghép nối Toàn hệ thống, SwingWorker, Observer & Overlay DJ-Raven",
+      "desc": "Ghép nối sự kiện các màn hình với tầng dịch vụ, chạy tác vụ DB ngoài EDT qua SwingWorker, đồng bộ tồn kho qua DomainEventPublisher và xử lý lỗi tích hợp.",
       "assignee": "Phan Vũ Xuân Kiên",
-      "status": "todo",
+      "status": "done",
       "priority": "high",
       "tag": "GUI"
     },
     {
       "id": "t-w13-2",
       "weekId": 13,
-      "title": "Lập trình StatisticService & Module Thông Báo (BLL)",
-      "desc": "Nghiệp vụ tổng hợp số liệu mượn/trả, lọc sách quá hạn cần cảnh báo, cơ chế thông báo nhắc hạn bạn đọc.",
+      "title": "Lập trình DashboardServiceImpl, Thông báo, BackgroundJob & AuditLogger",
+      "desc": "Tổng hợp chỉ số vận hành, gửi thông báo (thongbao), quét quá hạn và hủy đặt giữ sau 24h (BackgroundJobManager), ghi nhật ký logs/audit.log và bảng auditlog.",
       "assignee": "Lê Võ Thành Nam",
-      "status": "todo",
+      "status": "done",
       "priority": "high",
       "tag": "BE"
     },
     {
       "id": "t-w13-3",
       "weekId": 13,
-      "title": "Xây dựng Dashboard Biểu đồ & Xuất báo cáo Markdown Excel qua Apache POI (TechLead)",
-      "desc": "Biểu đồ trực quan thống kê lượt đọc/doanh thu phạt, xuất bảng tính Excel (.xlsx), tối ưu chỉ mục CSDL (Index).",
+      "title": "Xây dựng ReportRepositoryImpl, Xuất Excel POI, In ấn & Tối ưu Index",
+      "desc": "Xuất tệp .xlsx qua Apache POI 5.2.5 (ExcelReportExporter), hỗ trợ in báo cáo/PDF qua Java Print API và thiết lập chỉ mục tối ưu trong Migration V4, V5.",
       "assignee": "Nguyễn Việt Nhật",
-      "status": "todo",
+      "status": "done",
       "priority": "high",
       "tag": "TechLead"
     },
     {
       "id": "t-w14-1",
       "weekId": 14,
-      "title": "Chạy nghiệm thu 4 Test Cases cốt lõi & Test Tải CSDL (TechLead)",
-      "desc": "Thực thi TC-1 (Mượn đúng hạn), TC-2 (Trễ 5 ngày), TC-3 (Nợ phạt), TC-4 (Mất sách); test với dữ liệu lớn 1.000+ bản ghi.",
+      "title": "Nghiệm thu Kiểm thử Nghiệp vụ, Traceability & Tập dữ liệu 221 đầu sách",
+      "desc": "Nghiệm thu các kịch bản nghiệp vụ cốt lõi, đồng bộ Ma trận truy vết TRACEABILITY.md và kiểm tra ổn định trên 221 đầu sách (663 bản sao vật lý).",
       "assignee": "Nguyễn Việt Nhật",
-      "status": "todo",
+      "status": "done",
       "priority": "high",
       "tag": "TechLead"
     },
     {
       "id": "t-w14-2",
       "weekId": 14,
-      "title": "Xử lý Custom Exceptions & Khắc phục lỗi BLL (BLL)",
-      "desc": "Xử lý ngoại lệ nghiệp vụ (BookNotAvailable, ReaderBlocked,...), sửa toàn bộ lỗi logic phát hiện trong test cases.",
+      "title": "Hoàn thiện Ngoại lệ Nghiệp vụ, Cấu hình Động & Fix lỗi BLL",
+      "desc": "Xử lý BusinessRuleException, BookException, BookInUseException; nạp quy định động LibraryPolicy từ bảng cauhinh và khắc phục lỗi logic qua kiểm thử.",
       "assignee": "Lê Võ Thành Nam",
-      "status": "todo",
+      "status": "done",
       "priority": "high",
       "tag": "BE"
     },
     {
       "id": "t-w14-3",
       "weekId": 14,
-      "title": "Rà soát giao diện (UX Polish) & Định dạng chuẩn VN (GUI)",
-      "desc": "Định dạng tiền tệ VNĐ, ngày tháng dd/MM/yyyy, thêm hộp thoại xác nhận trước các thao tác nhạy cảm.",
+      "title": "Tinh chỉnh Giao diện (UITheme, SVG), Định dạng VN & Màn hình Báo cáo",
+      "desc": "Chuẩn hóa tiền tệ VNĐ, ngày dd/MM/yyyy, icon SVG (IconFactory), tách ActionCellRenderer/Editor, hoàn thiện ReportsDashboardView, SystemSettingsView và FeedbackManagementView.",
       "assignee": "Phan Vũ Xuân Kiên",
-      "status": "todo",
+      "status": "done",
       "priority": "high",
       "tag": "GUI"
     },
     {
       "id": "t-w15-1",
       "weekId": 15,
-      "title": "Đóng gói ứng dụng Java (.jar / jpackage) & Thiết lập môi trường (TechLead)",
-      "desc": "Build file thực thi độc lập, kiểm tra chạy trên máy trạm không cần cài IDE, xuất file cấu hình kết nối DB bên ngoài.",
+      "title": "Đóng gói dist/XimiLib.jar (Maven Shade) & Bộ Script Thiết lập Môi trường",
+      "desc": "Build tệp Fat JAR độc lập chạy không cần IDE, tách cấu hình config/db.properties, hoàn thiện scripts/setup.bat, setup.sh, run.bat và run.sh.",
       "assignee": "Nguyễn Việt Nhật",
-      "status": "todo",
+      "status": "done",
       "priority": "high",
       "tag": "TechLead"
     },
     {
       "id": "t-w15-2",
       "weekId": 15,
-      "title": "Chủ trì biên tập Báo Cáo Đồ Án hoàn chỉnh & Thiết kế Slide (TechLead)",
-      "desc": "Tổng hợp toàn bộ tài liệu Báo cáo Word theo chuẩn khoa CNTT, thiết kế slide thuyết trình bảo vệ đề tài.",
+      "title": "Chủ trì biên tập Báo cáo Đồ án hoàn chỉnh & Thiết kế Slide Bảo vệ",
+      "desc": "Tổng hợp Báo cáo Word theo quy chuẩn Khoa CNTT và thiết kế slide thuyết trình bảo vệ đề tài.",
       "assignee": "Nguyễn Việt Nhật",
-      "status": "todo",
+      "status": "inprogress",
       "priority": "high",
       "tag": "Doc"
     },
     {
       "id": "t-w15-3",
       "weekId": 15,
-      "title": "Soạn nội dung BLL, Sơ đồ tuần tự & Thuật toán nghiệp vụ (BLL)",
-      "desc": "Viết chi tiết các Use-cases, sơ đồ Sequence Diagram mượn/trả/phạt và giải thuật đưa vào Báo cáo Word.",
+      "title": "Soạn nội dung Tầng nghiệp vụ, Sơ đồ tuần tự & Thuật toán cho Báo cáo",
+      "desc": "Viết chi tiết mô tả tầng nghiệp vụ, vẽ sơ đồ Sequence Diagram mượn/trả/phạt và trình bày giải thuật đưa vào Báo cáo Word.",
       "assignee": "Lê Võ Thành Nam",
-      "status": "todo",
+      "status": "inprogress",
       "priority": "medium",
       "tag": "Doc"
     },
     {
       "id": "t-w15-4",
       "weekId": 15,
-      "title": "Chụp ảnh màn hình giao diện & Chuẩn bị CSDL Demo sống (GUI)",
-      "desc": "Chụp ảnh sắc nét các màn hình đưa vào báo cáo; chuẩn bị dữ liệu mẫu sống (sách, độc giả, nợ phạt) sẵn sàng Live Demo.",
+      "title": "Chọn lọc Ảnh chụp Giao diện cho Báo cáo & Rà soát Dữ liệu Live Demo",
+      "desc": "Chọn lọc, chú thích 32 ảnh màn hình đã chụp đưa vào Báo cáo Word; rà soát bộ dữ liệu mẫu sống (seed_books, seed_copies, seed_demo_loans) cho phiên Live Demo.",
       "assignee": "Phan Vũ Xuân Kiên",
-      "status": "todo",
+      "status": "inprogress",
       "priority": "medium",
       "tag": "Doc"
     },
@@ -6097,7 +6097,7 @@ Dựa theo đánh giá ng dùng</p>
       "id": "t-w16-1",
       "weekId": 16,
       "title": "Tổ chức tổng duyệt thuyết trình phản biện (Mock Defense)",
-      "desc": "Họp nhóm chạy thử kịch bản bảo vệ, phân chia trả lời câu hỏi phản biện của hội đồng cho 3 người.",
+      "desc": "Chạy thử kịch bản bảo vệ trong nhóm, phân chia phần trình bày và chuẩn bị câu trả lời phản biện cho 3 thành viên.",
       "assignee": "Nguyễn Việt Nhật",
       "status": "todo",
       "priority": "high",
@@ -6106,8 +6106,8 @@ Dựa theo đánh giá ng dùng</p>
     {
       "id": "t-w16-2",
       "weekId": 16,
-      "title": "Nghiệm thu 100% tiêu chí hoàn thành (DoD) & Bàn giao đồ án",
-      "desc": "Kiểm tra chốt checklist Definition of Done, đóng gói file nộp (source code, CSDL, báo cáo, slide).",
+      "title": "Nghiệm thu tiêu chí hoàn thành (DoD) & Bàn giao Hồ sơ Đồ án",
+      "desc": "Rà soát danh mục tiêu chí hoàn thành và đóng gói bộ hồ sơ nộp (mã nguồn, CSDL, báo cáo, slide).",
       "assignee": "Lê Võ Thành Nam",
       "status": "todo",
       "priority": "high",
@@ -7232,76 +7232,76 @@ Dựa theo đánh giá ng dùng</p>
   "dodList": [
     {
       "id": "dod-1",
-      "text": "Tất cả các chức năng CRUD cơ bản (Sách, Độc giả, Mượn trả) hoạt động trơn tru không lỗi",
-      "done": false
+      "text": "Các chức năng CRUD (Sách, Độc giả, Thẻ, Mượn trả, Phạt/Bồi thường) hoạt động ổn định theo Clean Architecture 4 tầng",
+      "done": true
     },
     {
       "id": "dod-2",
-      "text": "Ràng buộc nghiệp vụ tính phạt 2.000 VNĐ / ngày trễ được tính toán hoàn toàn tự động",
-      "done": false
+      "text": "Phạt trễ 2.000đ/ngày và bồi thường mất sách 2 bước (200% giá bìa + 20.000đ phí kỹ thuật + phạt trễ) tính tự động bằng BigDecimal",
+      "done": true
     },
     {
       "id": "dod-3",
-      "text": "Chặn mượn sách đối với độc giả đang nợ phí phạt hoặc thẻ thành viên hết hạn",
-      "done": false
+      "text": "Chặn mượn sách khi thẻ hết hạn, còn nợ phạt, đang có sách quá hạn hoặc đạt hạn mức 3 cuốn (V-01 đến V-06)",
+      "done": true
     },
     {
       "id": "dod-4",
-      "text": "Logic đặt cọc khi mượn sách vượt hạng thẻ thành viên được xử lý chính xác",
-      "done": false
+      "text": "Khóa bi quan SELECT ... FOR UPDATE trong Transaction ACID, băm BCrypt, mã hóa AES-256 cho CCCD và 100% PreparedStatement",
+      "done": true
     },
     {
       "id": "dod-5",
-      "text": "Dữ liệu CSDL MySQL có đầy đủ ràng buộc khóa ngoại (Foreign Keys) và Index tối ưu",
-      "done": false
+      "text": "CSDL MySQL 24 bảng (Migrations V1 đến V5) đầy đủ khóa ngoại, 7 chỉ mục tối ưu và 221 đầu sách (663 bản sao mẫu)",
+      "done": true
     },
     {
       "id": "dod-6",
-      "text": "Giao diện Java Desktop thân thiện, hỗ trợ tìm kiếm/lọc sách đa chiều trên TableView và có thông báo rõ ràng",
-      "done": false
+      "text": "Giao diện Java Swing FlatLaf + DJ-Raven không chặn EDT (SwingWorker), hỗ trợ VietQR SePay và xuất Excel Apache POI",
+      "done": true
     },
     {
       "id": "dod-7",
-      "text": "Mã nguồn tuân thủ kiến trúc phân tầng rõ ràng, comment đầy đủ các thuật toán",
-      "done": false
+      "text": "45/45 Unit Test JUnit 5 vượt qua và bản đóng gói độc lập dist/XimiLib.jar chạy trực tiếp không cần IDE",
+      "done": true
     },
     {
       "id": "dod-8",
-      "text": "Tài liệu báo cáo Word và slide thuyết trình phản biện hoàn thiện",
+      "text": "Tài liệu báo cáo Word cuối kỳ, slide thuyết trình bảo vệ và tổng duyệt phản biện hoàn thiện",
       "done": false
     }
   ],
   "testCases": [
     {
       "id": "tc-1",
-      "name": "Độc giả mượn sách trong hạn 15 ngày",
-      "input": "Thẻ Bạc mượn 2 cuốn sách Hạng Bạc, trả sau 10 ngày",
-      "expected": "Trả sách thành công, tiền phạt = 0đ, không yêu cầu cọc",
+      "name": "Độc giả mượn và trả sách đúng hạn 14 ngày",
+      "input": "Mượn về nhà 2 cuốn sách (hạn 14 ngày), trả trước hạn trong tình trạng nguyên vẹn",
+      "expected": "Trả sách thành công, chuyển phiếu sang DA_TRA, tiền phạt = 0đ, hoàn bản sao về KHA_DUNG",
       "status": "passed",
       "module": "Mượn Trả"
     },
     {
       "id": "tc-2",
-      "name": "Độc giả trả trễ 5 ngày",
-      "input": "Mượn 1 cuốn sách, trả trễ 5 ngày so với due_date",
-      "expected": "Hệ thống ghi nhận phạt 10.000đ (5 * 2000đ), tạo bản ghi fines",
-      "status": "pending",
+      "name": "Độc giả trả sách trễ hạn 5 ngày",
+      "input": "Mượn 1 cuốn sách, trả trễ 5 ngày so với Ngaytra",
+      "expected": "Hệ thống tính phạt 10.000đ (5 × 2.000đ) và lập bản ghi phieuphat (BR-06)",
+      "status": "passed",
       "module": "Tính Phạt"
     },
     {
       "id": "tc-4",
-      "name": "Độc giả đang nợ phạt cố tình mượn thêm sách",
-      "input": "Tài khoản có bản ghi fines is_paid = false bấm Tạo phiếu mượn",
-      "expected": "Hệ thống từ chối và báo lỗi 'Vui lòng thanh toán phí phạt trước'",
-      "status": "pending",
+      "name": "Độc giả đang nợ phạt yêu cầu mượn thêm sách",
+      "input": "Tài khoản còn bản ghi phieuphat có Trangthai = 0 bấm lập phiếu mượn mới",
+      "expected": "Hệ thống từ chối và báo lỗi chặn theo quy tắc BR-07 (yêu cầu thanh toán nợ phạt trước)",
+      "status": "passed",
       "module": "Ràng Buộc"
     },
     {
       "id": "tc-5",
-      "name": "Làm mất sách (Báo mất)",
-      "input": "Thủ thư đánh dấu cuốn sách bị mất (LOST)",
-      "expected": "Tính đền bù = 200% giá sách niêm yết, trừ tồn kho",
-      "status": "pending",
+      "name": "Báo mất sách và bồi thường theo FSM 2 bước",
+      "input": "Báo mất 1 cuốn sách giá bìa 100.000đ khi đã trễ 5 ngày",
+      "expected": "Phiếu sang CHO_XU_LY_BOI_THUONG, tính 230.000đ (200% + 20.000đ + 10.000đ); nộp đủ tiền (tiền mặt/VietQR) mới đóng sang DA_MAT (BR-08)",
+      "status": "passed",
       "module": "Xử Lý Vi Phạm"
     }
   ]

@@ -16,7 +16,7 @@
   - Chỉ mục (Index): `idx_<bảng>_<cột>`.
 - **Cột Audit & Đồng bộ chuẩn:** Bảng `cuonsach` bổ sung cột `updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP` phục vụ đồng bộ Observer đa máy.
 
-## 2. Ma trận 7 Phân hệ × 23 Bảng Chuẩn
+## 2. Ma trận 7 Phân hệ × 24 Bảng Chuẩn
 | STT | Phân hệ (Module) | Tên bảng (Table) | Mô tả tóm tắt nghiệp vụ |
 |---|---|---|---|
 | 1 | **Phân quyền & Người dùng** | `vaitro` | Danh mục vai trò trong hệ thống (ADMIN, LIBRARIAN, READER). |
@@ -42,7 +42,7 @@
 | 21 | **Cộng đồng & Đánh giá** | `binhluan` | Nhận xét, cảm nhận và đánh giá sao (1-5 ⭐) của bạn đọc (UC 3.2.8, YC-08). |
 | 22 | | `gopy` | Hộp thư tiếp nhận phản ánh, ý kiến đóng góp của người dùng (F-10). |
 | 23 | **Cấu hình Hệ thống** | `cauhinh` | Cấu hình động quy định thư viện (hạn mượn, mức phạt, số sách tối đa) (YC-10, YC-14). |
-*(Bảng thứ 24: `auditlog` được bổ sung trong Migration V5 phục vụ lưu vết nhật ký kiểm toán xuất báo cáo tập trung theo DEV-04)*
+| 24 | **Kiểm toán & Bảo mật** | `auditlog` | Nhật ký kiểm toán tập trung (DEV-04, Migration V5). |
 
 ## 3. Sơ đồ Thực thể Liên kết (Mermaid ERD)
 ```mermaid

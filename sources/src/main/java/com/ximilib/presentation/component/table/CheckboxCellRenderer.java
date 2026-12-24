@@ -25,15 +25,11 @@ public class CheckboxCellRenderer extends JCheckBox implements TableCellRenderer
     public Component getTableCellRendererComponent(JTable table, Object value,
                                                    boolean isSelected, boolean hasFocus,
                                                    int row, int column) {
-        BookSummaryDto b = tableModel.getBookAt(row);
+        int modelRow = (table != null) ? table.convertRowIndexToModel(row) : row;
+        BookSummaryDto b = tableModel.getBookAt(modelRow);
         boolean isChecked = (b != null && selectedBookIds.contains(b.getBookId()));
         setSelected(isChecked);
-
-        if (isChecked || isSelected) {
-            setBackground(UITheme.ROW_SELECTED);
-        } else {
-            setBackground(UITheme.CARD_BG);
-        }
+        setBackground(UITheme.getStripedRowBg(isChecked || isSelected, row));
         return this;
     }
 }

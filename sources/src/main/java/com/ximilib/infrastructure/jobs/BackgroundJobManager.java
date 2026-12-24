@@ -2,12 +2,15 @@ package com.ximilib.infrastructure.jobs;
 
 import com.ximilib.domain.model.LibraryPolicy;
 import com.ximilib.infrastructure.config.AppContainer;
+import com.ximilib.infrastructure.config.DatabaseConfig;
 import com.ximilib.infrastructure.logging.AuditLogger;
 import com.ximilib.infrastructure.persistence.connection.DatabaseConnectionManager;
 
+import java.io.File;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -76,10 +79,7 @@ public class BackgroundJobManager {
                 expiredOnlineCount = ps.executeUpdate();
             } catch (SQLException ignored) {}
 
-            java.io.File backupDir = new java.io.File("backups");
-            if (!backupDir.exists()) {
-                backupDir.mkdirs();
-            }
+            runDailyBackupIfNeeded();
 
             if (overdueCount > 0 || cancelCount > 0 || expiredOnlineCount > 0) {
                 AuditLogger.log("SYSTEM", "BACKGROUND_JOB",
@@ -88,6 +88,29 @@ public class BackgroundJobManager {
             }
         } catch (Exception e) {
             System.err.println("Lỗi tác vụ nền bảo trì: " + e.getMessage());
+        }
+    }
+
+    private void runDailyBackupIfNeeded() {
+        File backupDir = new File("backups");
+        if (!backupDir.exists()) backupDir.mkdirs();
+        File backupFile = new File(backupDir, "ximilib_" + LocalDate.now() + ".sql");
+        if (backupFile.exists() && backupFile.length() > 0) return;
+        try {
+            DatabaseConfig cfg = DatabaseConfig.getInstance();
+            ProcessBuilder pb = new ProcessBuilder(
+                "mysqldump", "-h", cfg.getHost(), "-P", cfg.getPort(), "-u", cfg.getUser(), cfg.getDbName()
+            );
+            pb.environment().put("MYSQL_PWD", cfg.getPassword());
+            pb.redirectOutput(backupFile);
+            Process process = pb.start();
+            if (process.waitFor(60, TimeUnit.SECONDS) && process.exitValue() == 0 && backupFile.length() > 0) {
+                AuditLogger.log("SYSTEM", "AUTO_BACKUP", "Sao lưu CSDL tự động: " + backupFile.getName());
+            } else if (backupFile.exists() && backupFile.length() == 0) {
+                backupFile.delete();
+            }
+        } catch (Exception ignored) {
+            if (backupFile.exists() && backupFile.length() == 0) backupFile.delete();
         }
     }
 }

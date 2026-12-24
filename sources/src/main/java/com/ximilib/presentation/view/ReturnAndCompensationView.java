@@ -24,7 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-public class ReturnAndCompensationView extends JPanel {
+public class ReturnAndCompensationView extends BaseViewPanel {
 
     private final CirculationService circulationService;
     private final AuthenticationService authService;
@@ -53,6 +53,10 @@ public class ReturnAndCompensationView extends JPanel {
     private JLabel lblFineDetail;
     private JLabel lblTotalAmount;
     private JLabel lblCleanReturnNotice;
+    private JLabel lblInlineError;
+    private JLabel step1Badge;
+    private JLabel step2Badge;
+    private JLabel step3Badge;
     private JButton btnExecute;
 
     private BorrowDetailInfo currentDetail;
@@ -71,10 +75,7 @@ public class ReturnAndCompensationView extends JPanel {
         this.circulationService = service != null ? service : AppContainer.getInstance().getCirculationService();
         this.authService = authService != null ? authService : AppContainer.getInstance().getAuthenticationService();
 
-        setOpaque(false);
         setLayout(new BorderLayout(0, 16));
-        setBorder(BorderFactory.createEmptyBorder(20, 28, 28, 28));
-
         initUI();
     }
 
@@ -150,6 +151,7 @@ public class ReturnAndCompensationView extends JPanel {
         });
 
         JButton btnSearchBorrower = UITheme.createPillButton(UiText.BTN_SEARCH_SHORT, UITheme.PRIMARY, Color.WHITE);
+        btnSearchBorrower.setToolTipText("Tìm bạn đọc theo tên, email hoặc số thẻ");
         btnSearchBorrower.setFont(new Font("Segoe UI", Font.BOLD, 12));
         btnSearchBorrower.setPreferredSize(new Dimension(80, 36));
         btnSearchBorrower.setCursor(new Cursor(Cursor.HAND_CURSOR));
@@ -191,6 +193,7 @@ public class ReturnAndCompensationView extends JPanel {
         txtBarcode.addActionListener(e -> checkDirectBarcode());
 
         JButton btnCheckBarcode = UITheme.createPillButton(UiText.BTN_CHECK, UITheme.TINT, UITheme.ON_TINT);
+        btnCheckBarcode.setToolTipText("Kiểm tra thông tin phiếu mượn từ mã vạch cuốn sách");
         btnCheckBarcode.setFont(UITheme.FONT_SMALL);
         btnCheckBarcode.setPreferredSize(new Dimension(86, 36));
         btnCheckBarcode.setCursor(new Cursor(Cursor.HAND_CURSOR));
@@ -317,17 +320,34 @@ public class ReturnAndCompensationView extends JPanel {
 
         card.add(centerBox, BorderLayout.CENTER);
 
-        JPanel bottomBar = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
+        JPanel bottomBar = new JPanel(new BorderLayout(0, 6));
         bottomBar.setOpaque(false);
         bottomBar.setBorder(BorderFactory.createEmptyBorder(12, 0, 0, 0));
 
+        lblInlineError = UITheme.createInlineErrorLabel();
+        bottomBar.add(lblInlineError, BorderLayout.NORTH);
+
+        JPanel btnGroup = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        btnGroup.setOpaque(false);
+
+        JButton btnReset = UITheme.createPillButton("Làm mới", UITheme.TINT_LIGHT, UITheme.TEXT_MAIN);
+        btnReset.setToolTipText("Xóa dữ liệu đang chọn để kiểm tra cuốn khác");
+        btnReset.setFont(UITheme.FONT_SMALL);
+        btnReset.setPreferredSize(new Dimension(105, 42));
+        btnReset.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        btnReset.addActionListener(e -> resetForm());
+
         btnExecute = UITheme.createPillButton(UiText.BTN_CONFIRM_UPPER, UITheme.PRIMARY, Color.WHITE);
+        btnExecute.setToolTipText("Xác nhận hoàn tất trả sách hoặc thu phạt bồi thường");
         btnExecute.setFont(UITheme.FONT_BOLD);
-        btnExecute.setPreferredSize(new Dimension(180, 42));
+        btnExecute.setPreferredSize(new Dimension(220, 42));
+        btnExecute.setEnabled(false);
         btnExecute.setCursor(new Cursor(Cursor.HAND_CURSOR));
         btnExecute.addActionListener(e -> executeReturnOrLoss());
 
-        bottomBar.add(btnExecute);
+        btnGroup.add(btnReset);
+        btnGroup.add(btnExecute);
+        bottomBar.add(btnGroup, BorderLayout.SOUTH);
         card.add(bottomBar, BorderLayout.SOUTH);
 
         return card;
@@ -357,25 +377,12 @@ public class ReturnAndCompensationView extends JPanel {
         JPanel p = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
         p.setOpaque(false);
         p.setAlignmentX(Component.LEFT_ALIGNMENT);
-        p.setMaximumSize(new Dimension(Integer.MAX_VALUE, 22));
+        p.setMaximumSize(new Dimension(Integer.MAX_VALUE, 26));
 
-        JLabel badge = new JLabel(String.valueOf(step), SwingConstants.CENTER) {
-            @Override
-            protected void paintComponent(Graphics g) {
-                Graphics2D g2 = (Graphics2D) g.create();
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2.setColor(UITheme.PRIMARY);
-                g2.fillOval(0, 0, getWidth(), getHeight());
-                g2.dispose();
-                super.paintComponent(g);
-            }
-        };
-        badge.setOpaque(false);
-        badge.setFont(new Font("Segoe UI", Font.BOLD, 10));
-        badge.setForeground(Color.WHITE);
-        badge.setPreferredSize(new Dimension(18, 18));
-        badge.setMinimumSize(new Dimension(18, 18));
-        badge.setMaximumSize(new Dimension(18, 18));
+        JLabel badge = createStepBadge(step);
+        if (step == 1) step1Badge = badge;
+        else if (step == 2) step2Badge = badge;
+        else if (step == 3) step3Badge = badge;
 
         JLabel text = new JLabel(title);
         text.setFont(new Font("Segoe UI", Font.BOLD, 11));
@@ -384,6 +391,20 @@ public class ReturnAndCompensationView extends JPanel {
         p.add(badge);
         p.add(text);
         return p;
+    }
+
+    private void updateSequenceMap() {
+        boolean hasPatron = (selectedPatron != null);
+        boolean hasDetail = (currentDetail != null);
+        updateStepBadge(step1Badge, hasPatron ? 2 : (hasDetail ? 2 : 1));
+        updateStepBadge(step2Badge, hasDetail ? 2 : (hasPatron ? 1 : 0));
+        updateStepBadge(step3Badge, hasDetail ? 1 : 0);
+    }
+
+    public void loadCopyByBarcode(String barcode) {
+        if (barcode == null || barcode.isBlank()) return;
+        txtBarcode.setText(barcode.trim());
+        loadCopyDetail(barcode.trim());
     }
 
     private void triggerBorrowerSuggest(JPopupMenu popup) {
@@ -438,11 +459,12 @@ public class ReturnAndCompensationView extends JPanel {
     private void searchBorrowerDirect() {
         String query = txtBorrower.getText().trim();
         if (query.isEmpty()) return;
+        UITheme.setFieldError(txtBorrower, lblInlineError, null);
         List<PatronDto> patrons = authService.searchPatrons(query);
         if (patrons != null && !patrons.isEmpty()) {
             loadPatronLoans(patrons.get(0));
         } else {
-            UiModalHelper.showToastWarning(this, UiText.ERR_BORROWER_NOT_FOUND + query);
+            UITheme.setFieldError(txtBorrower, lblInlineError, UiText.ERR_BORROWER_NOT_FOUND + query);
         }
     }
 
@@ -501,10 +523,11 @@ public class ReturnAndCompensationView extends JPanel {
     }
 
     private void loadCopyDetail(String barcode) {
+        UITheme.setFieldError(txtBarcode, lblInlineError, null);
         BorrowDetailInfo detail = circulationService.findActiveLoanByCopy(barcode);
         if (detail == null) {
             clearDetail();
-            UiModalHelper.showToastWarning(this, UiText.ERR_LOAN_NOT_FOUND);
+            UITheme.setFieldError(txtBarcode, lblInlineError, UiText.ERR_LOAN_NOT_FOUND);
             return;
         }
 
@@ -515,6 +538,7 @@ public class ReturnAndCompensationView extends JPanel {
         lblDueDate.setText("Hạn hoàn trả: " + (detail.dueDate() != null ? detail.dueDate().format(dateFormatter) : "-"));
 
         recalculateFine();
+        updateSequenceMap();
     }
 
     private void recalculateFine() {
@@ -545,35 +569,33 @@ public class ReturnAndCompensationView extends JPanel {
                 + UiText.FINE_FEE_PREFIX + currencyFormat.format(calc.getTechFee())
                 + (calc.getBookLossAmount().compareTo(BigDecimal.ZERO) > 0 ? UiText.FINE_LOSS_PREFIX + currencyFormat.format(calc.getBookLossAmount()) : ""));
             lblTotalAmount.setText(UiText.TOTAL_PAY_PREFIX + currencyFormat.format(currentTotalFee));
+            btnExecute.setText("THU PHẠT & XÁC NHẬN TRẢ");
         } else {
             financeCard.setVisible(false);
             lblCleanReturnNotice.setVisible(true);
             lblCleanReturnNotice.setText(UiText.NOTICE_CLEAN_OK);
+            btnExecute.setText("XÁC NHẬN TRẢ SÁCH");
         }
+        btnExecute.setEnabled(true);
         financeCard.revalidate();
         financeCard.repaint();
     }
 
     private void executeReturnOrLoss() {
         if (currentDetail == null) {
-            UiModalHelper.showToastWarning(this, UiText.ERR_SELECT_BOOK_PROMPT);
+            UITheme.setFieldError(null, lblInlineError, UiText.ERR_SELECT_BOOK_PROMPT);
             return;
         }
 
         String barcode = currentDetail.copyId();
 
         if (radLost.isSelected()) {
-            CompensationResultDto loss = circulationService.reportLoss(barcode);
-            if (loss.getTotalAmount() != null && loss.getTotalAmount().compareTo(BigDecimal.ZERO) > 0) {
-                VietQrModalPanel.show(this, loss.getFineTicketId(), loss.getTotalAmount(), true, () -> {
-                    circulationService.payFine(loss.getFineTicketId(), UiText.METHOD_VIETQR);
-                    UiModalHelper.showToastSuccess(this, UiText.MSG_COMPENSATION_PAID + currencyFormat.format(loss.getTotalAmount()));
-                    resetForm();
-                });
-            } else {
-                UiModalHelper.showToastSuccess(this, UiText.MSG_LOSS_RECORDED);
-                resetForm();
-            }
+            UiModalHelper.showConfirm(
+                this,
+                "Xác nhận báo mất sách",
+                "Ghi nhận mất cuốn \"" + currentDetail.bookTitle() + "\" (" + barcode + ") và lập phiếu bồi thường?",
+                () -> processLostReturn(barcode)
+            );
         } else {
             String cond = radDamaged.isSelected() ? UiText.COND_LABEL_DAMAGED : UiText.COND_LABEL_NORMAL;
             ReturnResultDto ret = circulationService.returnBook(barcode, cond);
@@ -589,6 +611,20 @@ public class ReturnAndCompensationView extends JPanel {
         }
     }
 
+    private void processLostReturn(String barcode) {
+        CompensationResultDto loss = circulationService.reportLoss(barcode);
+        if (loss.getTotalAmount() != null && loss.getTotalAmount().compareTo(BigDecimal.ZERO) > 0) {
+            VietQrModalPanel.show(this, loss.getFineTicketId(), loss.getTotalAmount(), true, () -> {
+                circulationService.payFine(loss.getFineTicketId(), UiText.METHOD_VIETQR);
+                UiModalHelper.showToastSuccess(this, UiText.MSG_COMPENSATION_PAID + currencyFormat.format(loss.getTotalAmount()));
+                resetForm();
+            });
+        } else {
+            UiModalHelper.showToastSuccess(this, UiText.MSG_LOSS_RECORDED);
+            resetForm();
+        }
+    }
+
     private void clearDetail() {
         currentDetail = null;
         lblBookTitle.setText(UiText.LBL_BOOK_UNSELECTED);
@@ -600,18 +636,26 @@ public class ReturnAndCompensationView extends JPanel {
         lblCleanReturnNotice.setVisible(true);
         lblCleanReturnNotice.setText(UiText.NOTICE_SCAN_PROMPT);
         currentTotalFee = BigDecimal.ZERO;
+        if (btnExecute != null) {
+            btnExecute.setEnabled(false);
+            btnExecute.setText(UiText.BTN_CONFIRM_UPPER);
+        }
+        updateSequenceMap();
     }
 
     private void resetForm() {
+        selectedPatron = null;
         clearDetail();
+        UITheme.setFieldError(txtBorrower, lblInlineError, null);
+        UITheme.setFieldError(txtBarcode, null, null);
         txtBorrower.setText("");
         txtBarcode.setText("");
         lblSelectedBorrower.setText(UiText.LBL_PATRON_UNSELECTED);
         lblSelectedBorrower.setForeground(UITheme.TEXT_MUTED);
-        selectedPatron = null;
         currentActiveLoans.clear();
         cmbBorrowedBooks.removeAllItems();
         cmbBorrowedBooks.addItem(UiText.PH_SELECT_BOOK_COMBO);
         radNormal.setSelected(true);
+        updateSequenceMap();
     }
 }

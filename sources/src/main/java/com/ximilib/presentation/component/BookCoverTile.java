@@ -18,8 +18,6 @@ public class BookCoverTile extends JPanel {
     private static final int COVER_WIDTH = 112;
     private static final int COVER_HEIGHT = 168;
 
-    private static final java.util.Map<String, BufferedImage> THUMBNAIL_CACHE = new java.util.concurrent.ConcurrentHashMap<>();
-
     private static final Color[] PASTEL_PALETTE = {
         new Color(254, 226, 226),
         new Color(254, 243, 199),
@@ -90,9 +88,10 @@ public class BookCoverTile extends JPanel {
                 int h = getHeight();
 
                 if (loadedCover != null) {
-                    g2.setClip(new java.awt.geom.RoundRectangle2D.Float(0, 0, w, h, 8, 8));
+                    Shape oldClip = g2.getClip();
+                    g2.clip(new java.awt.geom.RoundRectangle2D.Float(0, 0, w, h, 8, 8));
                     g2.drawImage(loadedCover, 0, 0, w, h, null);
-                    g2.setClip(null);
+                    g2.setClip(oldClip);
                 } else {
                     int paletteIndex = Math.abs(book.bookId().hashCode()) % PASTEL_PALETTE.length;
                     g2.setColor(PASTEL_PALETTE[paletteIndex]);
@@ -161,6 +160,7 @@ public class BookCoverTile extends JPanel {
         btnGroup.setOpaque(false);
 
         JButton btnDetail = UITheme.createPillButton("Xem chi tiết", Color.WHITE, UITheme.TEXT_MAIN);
+        btnDetail.setToolTipText("Xem thông tin chi tiết, vị trí kệ và đánh giá sách");
         btnDetail.setFont(new Font("Segoe UI", Font.BOLD, 11));
         btnDetail.setPreferredSize(new Dimension(96, 26));
         btnDetail.setMinimumSize(new Dimension(96, 26));
@@ -171,7 +171,9 @@ public class BookCoverTile extends JPanel {
             if (onSelect != null) onSelect.accept(book);
         });
 
-        JButton btnBorrow = UITheme.createPillButton("Mượn sách", UITheme.PRIMARY, Color.WHITE);
+        String borrowLabel = (book.availableCopies() <= 0) ? "Đặt trước" : "Mượn sách";
+        JButton btnBorrow = UITheme.createPillButton(borrowLabel, UITheme.PRIMARY, Color.WHITE);
+        btnBorrow.setToolTipText(book.availableCopies() <= 0 ? "Đặt trước sách khi có bản hoàn trả" : "Đăng ký mượn cuốn sách này");
         btnBorrow.setFont(new Font("Segoe UI", Font.BOLD, 11));
         btnBorrow.setPreferredSize(new Dimension(96, 26));
         btnBorrow.setMinimumSize(new Dimension(96, 26));
@@ -289,10 +291,5 @@ public class BookCoverTile extends JPanel {
             this.loadedCover = img;
             repaint();
         });
-    }
-
-    private String escapeHtml(String text) {
-        if (text == null) return "";
-        return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
     }
 }

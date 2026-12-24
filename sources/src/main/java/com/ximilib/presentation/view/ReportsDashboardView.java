@@ -6,9 +6,11 @@ import com.ximilib.application.port.ReportExporter;
 import com.ximilib.application.port.ReportPort;
 import com.ximilib.infrastructure.config.AppContainer;
 import com.ximilib.infrastructure.logging.AuditLogger;
+import com.ximilib.presentation.component.EmptyStatePanel;
 import com.ximilib.presentation.component.SearchField;
 import com.ximilib.presentation.component.TrendChartPanel;
 import com.ximilib.presentation.util.IconFactory;
+import com.ximilib.presentation.util.Illustrations;
 import com.ximilib.presentation.util.UITheme;
 import com.ximilib.presentation.util.UiModalHelper;
 import com.ximilib.presentation.util.UserSession;
@@ -16,8 +18,6 @@ import raven.datetime.DatePicker;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
-import javax.swing.event.DocumentEvent;
-import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.awt.geom.RoundRectangle2D;
@@ -29,7 +29,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
 
-public class ReportsDashboardView extends JPanel {
+public class ReportsDashboardView extends BaseViewPanel {
 
     private final ReportPort reportPort;
     private final ReportExporter reportExporter;
@@ -40,38 +40,33 @@ public class ReportsDashboardView extends JPanel {
     private DefaultTableModel tableModel;
     private JButton btnUpdateStatus;
     private TrendChartPanel trendChartPanel;
+    private JPanel tableCardPanel;
+    private CardLayout tableCardLayout;
+    private JLabel lblBrushingHint;
 
     private JLabel lblTotalBooksVal;
     private JLabel lblActiveLoansVal;
     private JLabel lblOverdueVal;
     private JLabel lblTotalFinesVal;
 
-    // === Bộ lọc nâng cao (Card đa dạng theo tab báo cáo) ===
     private JPanel advancedFilterCard;
     private CardLayout filterCardLayout;
 
-    // 1. Thống kê mượn - trả
     private SearchField txtLoanReaderSearch;
     private JComboBox<String> cmbLoanType;
     private JComboBox<String> cmbLoanStatus;
     private JFormattedTextField txtLoanDateRange;
     private DatePicker loanRangePicker;
 
-    // 2. Độc giả quá hạn & nợ phạt
     private SearchField txtOverdueSearch;
     private JCheckBox chkOnlyFine;
 
-    // 3. Sách hỏng - mất
     private SearchField txtDamagedSearch;
     private JComboBox<String> cmbDamagedStatus;
     private SearchField txtDamagedLocation;
 
-    // 4. Top 10 đầu sách
     private SearchField txtTopBookSearch;
     private JComboBox<String> cmbTopCategory;
-
-    // Debounce timer cho tìm kiếm gõ phím
-    private Timer searchDebounceTimer;
 
     public ReportsDashboardView() {
         this(AppContainer.getInstance().getReportPort(), AppContainer.getInstance().getReportExporter());
@@ -84,10 +79,6 @@ public class ReportsDashboardView extends JPanel {
     public ReportsDashboardView(ReportPort reportPort, ReportExporter reportExporter) {
         this.reportPort = (reportPort != null) ? reportPort : AppContainer.getInstance().getReportPort();
         this.reportExporter = (reportExporter != null) ? reportExporter : AppContainer.getInstance().getReportExporter();
-
-        setOpaque(false);
-        setLayout(new BorderLayout());
-        setBorder(new EmptyBorder(20, 28, 28, 28));
 
         initUI();
         loadKpisAsync();
@@ -110,9 +101,7 @@ public class ReportsDashboardView extends JPanel {
         titleBox.setLayout(new BoxLayout(titleBox, BoxLayout.Y_AXIS));
         titleBox.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JLabel lblBreadcrumb = new JLabel("Trang chủ / Thống kê thư viện");
-        lblBreadcrumb.setFont(UITheme.FONT_SMALL);
-        lblBreadcrumb.setForeground(UITheme.TEXT_MUTED);
+        JPanel lblBreadcrumb = createBreadcrumbBar("Trang chủ", "Thống kê thư viện", null);
         lblBreadcrumb.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         JLabel lblTitle = new JLabel("Báo Cáo & Thống Kê Định Kỳ");
@@ -127,12 +116,11 @@ public class ReportsDashboardView extends JPanel {
         topPanel.add(titleBox);
         topPanel.add(Box.createVerticalStrut(12));
 
-        // Khối tổng quan: 1 khung chứa 4 ô số liệu nằm bên trái, Biểu đồ xu hướng thu hẹp nằm bên phải
         JPanel upperSection = new JPanel(new BorderLayout(14, 0));
         upperSection.setOpaque(false);
         upperSection.setAlignmentX(Component.LEFT_ALIGNMENT);
-        upperSection.setMaximumSize(new Dimension(Integer.MAX_VALUE, 155));
-        upperSection.setPreferredSize(new Dimension(900, 155));
+        upperSection.setMaximumSize(new Dimension(Integer.MAX_VALUE, 165));
+        upperSection.setPreferredSize(new Dimension(900, 165));
 
         lblTotalBooksVal = new JLabel("...", SwingConstants.LEFT);
         lblActiveLoansVal = new JLabel("...", SwingConstants.LEFT);
@@ -141,6 +129,7 @@ public class ReportsDashboardView extends JPanel {
 
         JPanel kpiContainer = createKpiContainer();
         trendChartPanel = new TrendChartPanel();
+        trendChartPanel.setOnDaySelected(metric -> applyChartBrushing(metric));
 
         upperSection.add(kpiContainer, BorderLayout.WEST);
         upperSection.add(trendChartPanel, BorderLayout.CENTER);
@@ -148,7 +137,6 @@ public class ReportsDashboardView extends JPanel {
         topPanel.add(upperSection);
         topPanel.add(Box.createVerticalStrut(12));
 
-        // Thanh chọn loại báo cáo và các nút tác vụ xuất file
         JPanel filterBar = new JPanel(new BorderLayout(10, 0));
         filterBar.setOpaque(false);
         filterBar.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -200,8 +188,9 @@ public class ReportsDashboardView extends JPanel {
         btnUpdateStatus.setBackground(UITheme.TINT);
         btnUpdateStatus.setBorder(new UITheme.RoundedBorder(UITheme.BORDER, 8));
         btnUpdateStatus.setFocusPainted(false);
+        btnUpdateStatus.setEnabled(false);
         btnUpdateStatus.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btnUpdateStatus.setToolTipText("Cập nhật trạng thái phiếu mượn");
+        btnUpdateStatus.setToolTipText("Chọn một phiếu mượn bên dưới để cập nhật trạng thái");
         btnUpdateStatus.addActionListener(e -> showUpdateStatusDialog());
 
         JButton btnExportXlsx = new JButton(IconFactory.createExcelIcon(Color.WHITE, 16));
@@ -231,26 +220,43 @@ public class ReportsDashboardView extends JPanel {
         topPanel.add(filterBar);
         topPanel.add(Box.createVerticalStrut(8));
 
-        // Khởi tạo Card Bộ lọc nâng cao
         initAdvancedFilterCards();
         topPanel.add(advancedFilterCard);
+
+        lblBrushingHint = new JLabel();
+        lblBrushingHint.setFont(UITheme.FONT_SMALL);
+        lblBrushingHint.setForeground(UITheme.PRIMARY);
+        lblBrushingHint.setVisible(false);
+        lblBrushingHint.setBorder(new EmptyBorder(4, 2, 0, 0));
+        lblBrushingHint.setAlignmentX(Component.LEFT_ALIGNMENT);
+        topPanel.add(lblBrushingHint);
         topPanel.add(Box.createVerticalStrut(10));
 
         add(topPanel, BorderLayout.NORTH);
 
-        tableModel = new DefaultTableModel();
+        tableModel = createReadOnlyTableModel();
         reportTable = new JTable(tableModel);
-        reportTable.setRowHeight(36);
         reportTable.setFont(UITheme.FONT_REGULAR);
-        reportTable.getTableHeader().setFont(UITheme.FONT_BOLD);
-        reportTable.getTableHeader().setBackground(UITheme.BG_LIGHT);
-        reportTable.setSelectionBackground(UITheme.PASTEL);
-        reportTable.setSelectionForeground(UITheme.ON_PASTEL);
+        reportTable.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting() && btnUpdateStatus != null) {
+                btnUpdateStatus.setEnabled(reportTable.getSelectedRow() >= 0 && cmbReportType.getSelectedIndex() == 0);
+            }
+        });
 
-        JScrollPane scrollPane = new JScrollPane(reportTable);
-        scrollPane.setBorder(BorderFactory.createLineBorder(UITheme.CARD_BORDER, 1, true));
-        scrollPane.getViewport().setBackground(Color.WHITE);
-        add(scrollPane, BorderLayout.CENTER);
+        JScrollPane scrollPane = styleStandardTable(reportTable, 38);
+        tableCardLayout = new CardLayout();
+        tableCardPanel = new JPanel(tableCardLayout);
+        tableCardPanel.setOpaque(false);
+        tableCardPanel.add(scrollPane, "TABLE");
+        tableCardPanel.add(new EmptyStatePanel(
+            Illustrations.EMPTY_SEARCH,
+            110,
+            "Không có dữ liệu phù hợp bộ lọc",
+            "Hãy thử điều chỉnh khoảng ngày, từ khóa hoặc đặt lại bộ lọc để xem báo cáo.",
+            "Làm mới dữ liệu",
+            this::loadReportDataAsync
+        ), "EMPTY");
+        add(tableCardPanel, BorderLayout.CENTER);
     }
 
     private void initAdvancedFilterCards() {
@@ -259,16 +265,9 @@ public class ReportsDashboardView extends JPanel {
         advancedFilterCard.setOpaque(false);
         advancedFilterCard.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        // Card 0: Lọc Thống kê mượn - trả
         advancedFilterCard.add(createLoanFilterPanel(), "TAB_0");
-
-        // Card 1: Lọc Độc giả quá hạn & nợ phạt
         advancedFilterCard.add(createOverdueFilterPanel(), "TAB_1");
-
-        // Card 2: Lọc Sách hỏng - mất
         advancedFilterCard.add(createDamagedFilterPanel(), "TAB_2");
-
-        // Card 3: Lọc Top 10 đầu sách
         advancedFilterCard.add(createTopBooksFilterPanel(), "TAB_3");
     }
 
@@ -307,13 +306,11 @@ public class ReportsDashboardView extends JPanel {
         lblTag.setForeground(UITheme.PRIMARY);
         p.add(lblTag);
 
-        // 1. Bạn đọc / Mã phiếu
         txtLoanReaderSearch = new SearchField("Bạn đọc, mã phiếu...");
         txtLoanReaderSearch.setPreferredSize(new Dimension(175, 32));
-        bindDebounce(txtLoanReaderSearch);
+        bindDebouncedSearch(txtLoanReaderSearch, 300, this::loadReportDataAsync);
         p.add(txtLoanReaderSearch);
 
-        // 2. Hình thức
         cmbLoanType = new JComboBox<>(new String[]{"Hình thức: Tất cả", "Đọc tại chỗ", "Mượn về nhà"});
         cmbLoanType.setFont(UITheme.FONT_REGULAR);
         cmbLoanType.setPreferredSize(new Dimension(135, 32));
@@ -321,7 +318,6 @@ public class ReportsDashboardView extends JPanel {
         cmbLoanType.addActionListener(e -> loadReportDataAsync());
         p.add(cmbLoanType);
 
-        // 3. Trạng thái
         cmbLoanStatus = new JComboBox<>(new String[]{
             "Trạng thái: Tất cả",
             "Chờ duyệt (0)",
@@ -338,10 +334,9 @@ public class ReportsDashboardView extends JPanel {
         cmbLoanStatus.addActionListener(e -> loadReportDataAsync());
         p.add(cmbLoanStatus);
 
-        // 4. Ngày mượn (Khoảng ngày)
         txtLoanDateRange = new JFormattedTextField();
         txtLoanDateRange.setFont(UITheme.FONT_REGULAR);
-        txtLoanDateRange.setPreferredSize(new Dimension(165, 32));
+        txtLoanDateRange.setPreferredSize(new Dimension(195, 32));
         txtLoanDateRange.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Khoảng ngày mượn...");
         txtLoanDateRange.putClientProperty(FlatClientProperties.STYLE, "arc: 8;");
         txtLoanDateRange.putClientProperty(FlatClientProperties.TEXT_FIELD_SHOW_CLEAR_BUTTON, true);
@@ -349,7 +344,6 @@ public class ReportsDashboardView extends JPanel {
         loanRangePicker.addDateSelectionListener(dateEvent -> loadReportDataAsync());
         p.add(txtLoanDateRange);
 
-        // Nút đặt lại lọc
         JButton btnReset = UITheme.createPillButton("Đặt lại", UITheme.TINT, UITheme.ON_TINT);
         btnReset.setPreferredSize(new Dimension(75, 32));
         btnReset.setFont(UITheme.FONT_REGULAR);
@@ -380,7 +374,7 @@ public class ReportsDashboardView extends JPanel {
 
         txtOverdueSearch = new SearchField("Tên bạn đọc, mã thẻ, số ĐT, mã phiếu...");
         txtOverdueSearch.setPreferredSize(new Dimension(300, 32));
-        bindDebounce(txtOverdueSearch);
+        bindDebouncedSearch(txtOverdueSearch, 300, this::loadReportDataAsync);
         p.add(txtOverdueSearch);
 
         chkOnlyFine = new JCheckBox("Chỉ độc giả đang nợ tiền phạt > 0");
@@ -414,7 +408,7 @@ public class ReportsDashboardView extends JPanel {
 
         txtDamagedSearch = new SearchField("Mã cuốn hoặc tựa sách...");
         txtDamagedSearch.setPreferredSize(new Dimension(210, 32));
-        bindDebounce(txtDamagedSearch);
+        bindDebouncedSearch(txtDamagedSearch, 300, this::loadReportDataAsync);
         p.add(txtDamagedSearch);
 
         cmbDamagedStatus = new JComboBox<>(new String[]{"Trạng thái: Tất cả", "Hỏng (HONG)", "Đã mất (DA_MAT)"});
@@ -426,7 +420,7 @@ public class ReportsDashboardView extends JPanel {
 
         txtDamagedLocation = new SearchField("Khu vực, kệ sách...");
         txtDamagedLocation.setPreferredSize(new Dimension(160, 32));
-        bindDebounce(txtDamagedLocation);
+        bindDebouncedSearch(txtDamagedLocation, 300, this::loadReportDataAsync);
         p.add(txtDamagedLocation);
 
         JButton btnReset = UITheme.createPillButton("Đặt lại", UITheme.TINT, UITheme.ON_TINT);
@@ -454,7 +448,7 @@ public class ReportsDashboardView extends JPanel {
 
         txtTopBookSearch = new SearchField("Tên đầu sách hoặc mã sách...");
         txtTopBookSearch.setPreferredSize(new Dimension(250, 32));
-        bindDebounce(txtTopBookSearch);
+        bindDebouncedSearch(txtTopBookSearch, 300, this::loadReportDataAsync);
         p.add(txtTopBookSearch);
 
         cmbTopCategory = new JComboBox<>();
@@ -463,7 +457,6 @@ public class ReportsDashboardView extends JPanel {
         cmbTopCategory.putClientProperty(FlatClientProperties.STYLE, "arc: 8;");
         cmbTopCategory.addItem("Thể loại: Tất cả");
 
-        // Lấy danh mục thể loại từ BookCatalogService
         try {
             java.util.Map<Integer, String> cats = AppContainer.getInstance().getBookCatalogService().getCategories();
             for (String catName : cats.values()) {
@@ -488,22 +481,52 @@ public class ReportsDashboardView extends JPanel {
         return p;
     }
 
-    private void bindDebounce(JTextField field) {
-        field.getDocument().addDocumentListener(new DocumentListener() {
-            @Override public void insertUpdate(DocumentEvent e) { triggerSearch(); }
-            @Override public void removeUpdate(DocumentEvent e) { triggerSearch(); }
-            @Override public void changedUpdate(DocumentEvent e) { triggerSearch(); }
-
-            private void triggerSearch() {
-                if (searchDebounceTimer != null && searchDebounceTimer.isRunning()) {
-                    searchDebounceTimer.restart();
-                } else {
-                    searchDebounceTimer = new Timer(300, ev -> loadReportDataAsync());
-                    searchDebounceTimer.setRepeats(false);
-                    searchDebounceTimer.start();
-                }
+    private DefaultTableModel createReadOnlyTableModel() {
+        return new DefaultTableModel() {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
             }
-        });
+        };
+    }
+
+    private void applyChartBrushing(ReportPort.DailyMetric metric) {
+        if (metric == null) {
+            lblBrushingHint.setVisible(false);
+            if (cmbReportType.getSelectedIndex() == 0 && loanRangePicker != null) {
+                loanRangePicker.clearSelectedDate();
+                txtLoanDateRange.setValue(null);
+                txtLoanDateRange.setText("");
+                loadReportDataAsync();
+            }
+            return;
+        }
+        if (cmbReportType.getSelectedIndex() != 0) {
+            cmbReportType.setSelectedIndex(0);
+            filterCardLayout.show(advancedFilterCard, "TAB_0");
+        }
+        LocalDate parsed = parseMetricDate(metric.dateLabel());
+        if (parsed != null && loanRangePicker != null) {
+            loanRangePicker.setSelectedDateRange(parsed, parsed);
+            lblBrushingHint.setText("Đang lọc theo ngày trên biểu đồ: " + metric.dateLabel() + " (Nhấn lại vào cột để bỏ lọc)");
+            lblBrushingHint.setVisible(true);
+            loadReportDataAsync();
+        }
+    }
+
+    private LocalDate parseMetricDate(String label) {
+        if (label == null || label.isBlank()) return null;
+        try {
+            if (label.contains("-")) return LocalDate.parse(label);
+            String[] parts = label.split("/");
+            if (parts.length >= 2) {
+                int day = Integer.parseInt(parts[0].trim());
+                int month = Integer.parseInt(parts[1].trim());
+                int year = (parts.length == 3) ? Integer.parseInt(parts[2].trim()) : LocalDate.now().getYear();
+                return LocalDate.of(year, month, day);
+            }
+        } catch (Exception ignored) {}
+        return null;
     }
 
     private ReportFilterCriteria buildCriteriaForCurrentTab(int tabIndex) {
@@ -522,7 +545,7 @@ public class ReportsDashboardView extends JPanel {
                 if (cmbLoanStatus != null) {
                     int idx = cmbLoanStatus.getSelectedIndex();
                     if (idx > 0) {
-                        criteria.setStatus(idx - 1); // 1 tương ứng code 0, 2 tương ứng code 1...
+                        criteria.setStatus(idx - 1);
                     }
                 }
                 if (loanRangePicker != null && loanRangePicker.isDateSelected()) {
@@ -580,16 +603,13 @@ public class ReportsDashboardView extends JPanel {
                 int w = getWidth();
                 int h = getHeight();
 
-                // Nền bo góc đồng bộ với TrendChartPanel
                 g2.setColor(UITheme.CARD_BG);
                 g2.fill(new RoundRectangle2D.Float(0, 0, w, h, 16, 16));
 
-                // Đường phân cách mờ tinh tế giữa 4 ô số liệu
                 g2.setColor(UITheme.CARD_BORDER);
                 g2.drawLine(w / 2, 14, w / 2, h - 14);
                 g2.drawLine(16, h / 2, w - 16, h / 2);
 
-                // Viền ngoài bo góc
                 g2.draw(new RoundRectangle2D.Float(0, 0, w - 1, h - 1, 16, 16));
                 g2.dispose();
             }
@@ -598,11 +618,9 @@ public class ReportsDashboardView extends JPanel {
         container.setPreferredSize(new Dimension(380, 155));
         container.setMinimumSize(new Dimension(300, 140));
 
-        // Hàng 1: [Tổng đầu sách] [Đang cho mượn]
         container.add(createKpiCell("Tổng đầu sách", lblTotalBooksVal, UITheme.PRIMARY));
         container.add(createKpiCell("Đang cho mượn", lblActiveLoansVal, new Color(59, 130, 246)));
 
-        // Hàng 2: [Phiếu quá hạn] [Tiền phạt đã thu]
         container.add(createKpiCell("Phiếu quá hạn", lblOverdueVal, UITheme.DANGER_TEXT));
         container.add(createKpiCell("Tiền phạt đã thu", lblTotalFinesVal, new Color(16, 185, 129)));
 
@@ -677,7 +695,7 @@ public class ReportsDashboardView extends JPanel {
         new SwingWorker<DefaultTableModel, Void>() {
             @Override
             protected DefaultTableModel doInBackground() {
-                DefaultTableModel model = new DefaultTableModel();
+                DefaultTableModel model = createReadOnlyTableModel();
                 switch (selectedIndex) {
                     case 0 -> {
                         model.setColumnIdentifiers(new String[]{"Mã Phiếu", "Bạn Đọc", "Hình Thức", "Ngày Mượn", "Hạn Trả", "Ngày Trả Thực", "Trạng Thái"});
@@ -714,6 +732,9 @@ public class ReportsDashboardView extends JPanel {
                 try {
                     DefaultTableModel model = get();
                     reportTable.setModel(model);
+                    applyTableStyle(reportTable, 38);
+                    btnUpdateStatus.setEnabled(false);
+                    tableCardLayout.show(tableCardPanel, model.getRowCount() == 0 ? "EMPTY" : "TABLE");
                 } catch (Exception e) {
                     UiModalHelper.showToastError(ReportsDashboardView.this, "Lỗi tải dữ liệu báo cáo!");
                 }
@@ -836,15 +857,17 @@ public class ReportsDashboardView extends JPanel {
             return;
         }
 
-        int row = reportTable.getSelectedRow();
-        if (row < 0) {
+        int viewRow = reportTable.getSelectedRow();
+        if (viewRow < 0) {
             UiModalHelper.showToastWarning(this, "Vui lòng bấm chọn một phiếu mượn trên bảng trước khi cập nhật trạng thái!");
             return;
         }
+        int row = reportTable.convertRowIndexToModel(viewRow);
+        DefaultTableModel m = (DefaultTableModel) reportTable.getModel();
 
-        String ticketId = String.valueOf(reportTable.getValueAt(row, 0));
-        String readerName = String.valueOf(reportTable.getValueAt(row, 1));
-        String currentStatus = String.valueOf(reportTable.getValueAt(row, 6));
+        String ticketId = String.valueOf(m.getValueAt(row, 0));
+        String readerName = String.valueOf(m.getValueAt(row, 1));
+        String currentStatus = String.valueOf(m.getValueAt(row, 6));
 
         StatusOption[] options = {
             new StatusOption(0, "Chờ duyệt / Chờ nhận sách", new Color(249, 115, 22), "Phiếu đang chờ bạn đọc đến thư viện để nhận sách."),

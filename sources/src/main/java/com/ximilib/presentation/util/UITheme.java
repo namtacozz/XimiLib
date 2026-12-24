@@ -143,6 +143,31 @@ public class UITheme {
         return btn;
     }
 
+    public static Color getStripedRowBg(boolean isSelected, int row) {
+        if (isSelected) return TINT;
+        if (row % 2 == 1) return TINT_LIGHT;
+        return CARD_BG;
+    }
+
+    public static JLabel createInlineErrorLabel() {
+        JLabel lbl = new JLabel();
+        lbl.setFont(FONT_SMALL);
+        lbl.setForeground(DANGER_TEXT);
+        lbl.setVisible(false);
+        return lbl;
+    }
+
+    public static void setFieldError(JComponent field, JLabel errorLabel, String message) {
+        boolean hasError = (message != null && !message.isBlank());
+        if (field != null) {
+            field.putClientProperty("JComponent.outline", hasError ? "error" : null);
+        }
+        if (errorLabel != null) {
+            errorLabel.setText(hasError ? message : "");
+            errorLabel.setVisible(hasError);
+        }
+    }
+
     public static class RoundedBorder extends AbstractBorder {
         private final Color color;
         private final int radius;

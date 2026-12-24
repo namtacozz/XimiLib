@@ -403,6 +403,7 @@ public class MainDashboardFrame extends JFrame {
         if (isGuest) {
             JButton btnRegister = UITheme.createPillButton("Đăng Ký", UITheme.TINT, UITheme.ON_TINT);
             btnRegister.setFont(UITheme.FONT_REGULAR.deriveFont(Font.BOLD, 12f));
+            btnRegister.setToolTipText("Đăng ký tài khoản bạn đọc mới");
             btnRegister.addActionListener(e -> {
                 dispose();
                 new com.ximilib.presentation.view.RegisterForm().setVisible(true);
@@ -411,6 +412,7 @@ public class MainDashboardFrame extends JFrame {
 
             JButton btnLogin = UITheme.createPillButton("Đăng Nhập", UITheme.PRIMARY, Color.WHITE);
             btnLogin.setFont(UITheme.FONT_REGULAR.deriveFont(Font.BOLD, 12f));
+            btnLogin.setToolTipText("Đăng nhập vào hệ thống thư viện");
             btnLogin.addActionListener(e -> {
                 dispose();
                 new com.ximilib.presentation.view.LoginForm().setVisible(true);
@@ -419,11 +421,13 @@ public class MainDashboardFrame extends JFrame {
         } else if (!isReader) {
             JButton btnCreateLoan = UITheme.createPillButton("+ Lập phiếu mượn", UITheme.PRIMARY, Color.WHITE);
             btnCreateLoan.setFont(UITheme.FONT_REGULAR.deriveFont(Font.BOLD, 12f));
+            btnCreateLoan.setToolTipText("Mở nhanh Bàn lưu hành để lập phiếu mượn mới");
             btnCreateLoan.addActionListener(e -> navigateTo("Mượn – Trả"));
             actionsPanel.add(btnCreateLoan);
         } else {
             JButton btnDigitalCard = UITheme.createPillButton("Thẻ Thư Viện", UITheme.TINT, UITheme.ON_TINT);
             btnDigitalCard.setFont(UITheme.FONT_REGULAR.deriveFont(Font.BOLD, 12f));
+            btnDigitalCard.setToolTipText("Hiển thị Thẻ thư viện điện tử và mã QR cá nhân");
             btnDigitalCard.addActionListener(e -> {
                 String cardId = (currentUser.getCardNumber() != null && !currentUser.getCardNumber().isBlank())
                     ? currentUser.getCardNumber() : currentUser.getId();
@@ -460,6 +464,7 @@ public class MainDashboardFrame extends JFrame {
             bellPanel.setPreferredSize(new Dimension(38, 38));
             bellPanel.setOpaque(false);
             bellPanel.setCursor(new Cursor(Cursor.HAND_CURSOR));
+            bellPanel.setToolTipText("Xem hộp thư thông báo hệ thống");
             bellPanel.addMouseListener(new MouseAdapter() {
                 @Override
                 public void mousePressed(MouseEvent e) {

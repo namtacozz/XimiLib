@@ -115,12 +115,30 @@ public class ReaderHomePanel extends JPanel {
         scrollContent.add(loansContentPanel);
         scrollContent.add(Box.createVerticalStrut(24));
 
+        JPanel booksTopRow = new JPanel(new BorderLayout(8, 0));
+        booksTopRow.setOpaque(false);
         SectionHeader booksHeader = new SectionHeader(
             "Sách mới nhập & Nổi bật",
             "Xem toàn bộ kho sách",
             () -> navigationCallback.accept("CATALOG")
         );
-        scrollContent.add(booksHeader);
+        JPanel carouselNav = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
+        carouselNav.setOpaque(false);
+        JButton btnPrev = UITheme.createPillButton("<", UITheme.TINT, UITheme.ON_TINT);
+        btnPrev.setPreferredSize(new Dimension(32, 28));
+        btnPrev.setMargin(new Insets(0, 0, 0, 0));
+        btnPrev.setToolTipText("Cuộn sang trái");
+        btnPrev.addActionListener(e -> smoothScrollBooks(newBooksScroll, -240));
+        JButton btnNext = UITheme.createPillButton(">", UITheme.TINT, UITheme.ON_TINT);
+        btnNext.setPreferredSize(new Dimension(32, 28));
+        btnNext.setMargin(new Insets(0, 0, 0, 0));
+        btnNext.setToolTipText("Cuộn sang phải");
+        btnNext.addActionListener(e -> smoothScrollBooks(newBooksScroll, 240));
+        carouselNav.add(btnPrev);
+        carouselNav.add(btnNext);
+        booksTopRow.add(booksHeader, BorderLayout.CENTER);
+        booksTopRow.add(carouselNav, BorderLayout.EAST);
+        scrollContent.add(booksTopRow);
         scrollContent.add(Box.createVerticalStrut(10));
 
         newBooksGrid.setOpaque(false);
@@ -131,6 +149,17 @@ public class ReaderHomePanel extends JPanel {
         newBooksScroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_AS_NEEDED);
         newBooksScroll.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_NEVER);
         newBooksScroll.setPreferredSize(new Dimension(800, 240));
+        newBooksScroll.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseEntered(MouseEvent e) {
+                if (autoSlideTimer != null) autoSlideTimer.stop();
+            }
+
+            @Override
+            public void mouseExited(MouseEvent e) {
+                startAutoSlide();
+            }
+        });
         scrollContent.add(newBooksScroll);
 
         JScrollPane scrollPane = new JScrollPane(scrollContent);
@@ -198,6 +227,7 @@ public class ReaderHomePanel extends JPanel {
         btnAlertAction.setBackground(UITheme.DANGER_TEXT);
         btnAlertAction.setFocusPainted(false);
         btnAlertAction.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        btnAlertAction.setToolTipText("Xem chi tiết sách quá hạn hoặc thanh toán tiền phạt");
         btnAlertAction.addActionListener(e -> {
             User currentUser = UserSession.getCurrentUser();
             String userId = (currentUser != null) ? currentUser.getId() : "";
@@ -461,6 +491,7 @@ public class ReaderHomePanel extends JPanel {
                 BorderFactory.createEmptyBorder(4, 10, 4, 10)
             ));
             btnRenew.setCursor(new Cursor(Cursor.HAND_CURSOR));
+            btnRenew.setToolTipText("Gia hạn thêm 14 ngày cho cuốn sách này (tối đa 1 lần)");
             btnRenew.addActionListener(e -> handleRenewLoan(loan));
         } else {
             btnRenew.setEnabled(false);
@@ -476,6 +507,7 @@ public class ReaderHomePanel extends JPanel {
         JButton btnReturn = UITheme.createPillButton("Trả sách", UITheme.TINT, UITheme.ON_TINT);
         btnReturn.setFont(UITheme.FONT_REGULAR.deriveFont(11f));
         btnReturn.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        btnReturn.setToolTipText("Đi tới danh sách phiếu mượn để trả sách hoặc báo mất");
         btnReturn.addActionListener(e -> {
             if (navigationCallback != null) {
                 navigationCallback.accept("Phiếu mượn của tôi");
@@ -650,5 +682,13 @@ public class ReaderHomePanel extends JPanel {
             }
         });
         autoSlideTimer.start();
+    }
+
+    @Override
+    public void removeNotify() {
+        if (autoSlideTimer != null) {
+            autoSlideTimer.stop();
+        }
+        super.removeNotify();
     }
 }

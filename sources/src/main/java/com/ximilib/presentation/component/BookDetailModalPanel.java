@@ -412,7 +412,9 @@ public class BookDetailModalPanel extends JPanel {
             protected void done() {
                 try {
                     BookCommentPort.BookCommentData data = get();
-                    lblRatingAverage.setText(String.format("Đánh giá: %.1f / 5.0 (%d lượt nhận xét)", data.getAverageRating(), data.getTotalReviews()));
+                    lblRatingAverage.setText(data.getTotalReviews() > 0
+                        ? String.format("Đánh giá: %.1f / 5.0 (%d lượt nhận xét)", data.getAverageRating(), data.getTotalReviews())
+                        : "Chưa có đánh giá (0 lượt nhận xét)");
 
                     commentsListPanel.removeAll();
                     if (data.getComments().isEmpty()) {

@@ -44,7 +44,8 @@ public class StockPillRenderer extends JPanel implements TableCellRenderer {
     public Component getTableCellRendererComponent(JTable table, Object value,
                                                    boolean isSelected, boolean hasFocus,
                                                    int row, int column) {
-        BookSummaryDto b = tableModel.getBookAt(row);
+        int modelRow = (table != null) ? table.convertRowIndexToModel(row) : row;
+        BookSummaryDto b = tableModel.getBookAt(modelRow);
         if (b != null) {
             int available = b.getAvailableCopies();
             int total = b.getTotalCopies();
@@ -65,7 +66,7 @@ public class StockPillRenderer extends JPanel implements TableCellRenderer {
         }
 
         boolean isChecked = (b != null && selectedBookIds.contains(b.getBookId()));
-        setBackground((isChecked || isSelected) ? UITheme.ROW_SELECTED : UITheme.CARD_BG);
+        setBackground(UITheme.getStripedRowBg(isChecked || isSelected, row));
         return this;
     }
 }
