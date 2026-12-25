@@ -79,30 +79,19 @@ public class StaffHomePanel extends JPanel {
     }
 
     private void initUI() {
-        JPanel scrollContent = new JPanel();
-        scrollContent.setLayout(new BoxLayout(scrollContent, BoxLayout.Y_AXIS));
-        scrollContent.setOpaque(false);
-        scrollContent.setBorder(new EmptyBorder(10, 24, 10, 24));
+        setBorder(new EmptyBorder(10, 24, 10, 24));
+        setLayout(new BorderLayout(0, 12));
 
-        scrollContent.add(createGreetingBar());
-        scrollContent.add(Box.createVerticalStrut(10));
+        JPanel topPanel = new JPanel();
+        topPanel.setOpaque(false);
+        topPanel.setLayout(new BoxLayout(topPanel, BoxLayout.Y_AXIS));
+        topPanel.add(createGreetingBar());
+        topPanel.add(Box.createVerticalStrut(10));
+        topPanel.add(createKpiRow());
+        add(topPanel, BorderLayout.NORTH);
 
-        scrollContent.add(createKpiRow());
-        scrollContent.add(Box.createVerticalStrut(12));
-
-        scrollContent.add(createMiddleSection());
-        scrollContent.add(Box.createVerticalStrut(12));
-
-        scrollContent.add(createNewBooksSection());
-
-        JScrollPane scrollPane = new JScrollPane(scrollContent);
-        scrollPane.setBorder(null);
-        scrollPane.setOpaque(false);
-        scrollPane.getViewport().setOpaque(false);
-        scrollPane.getVerticalScrollBar().setUnitIncrement(16);
-        scrollPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
-
-        add(scrollPane, BorderLayout.CENTER);
+        add(createMiddleSection(), BorderLayout.CENTER);
+        add(createNewBooksSection(), BorderLayout.SOUTH);
     }
 
     private JPanel createGreetingBar() {

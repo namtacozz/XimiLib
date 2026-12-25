@@ -127,7 +127,7 @@ public final class UiText {
     public static final String LBL_PATRON_UNSELECTED = "Bạn đọc: Chưa chọn";
     public static final String STEP_SELECT_RETURN_BOOK = "CHỌN SÁCH CẦN TRẢ";
     public static final String PH_SELECT_BOOK_COMBO = "(Chọn độc giả ở bước 1 để tải danh sách sách)";
-    public static final String PH_SCAN_BARCODE_DIRECT = "Hoặc quét mã vạch trực tiếp (VD: CS001)...";
+    public static final String PH_SCAN_BARCODE_DIRECT = "Nhập tên hoặc mã sách (VD: CS001)...";
     public static final String BTN_CHECK = "Kiểm tra";
     public static final String STEP_BOOK_CONDITION = "TÌNH TRẠNG SÁCH KHI TIẾP NHẬN";
     public static final String COND_NORMAL = "Bình thường (Đạt tiêu chuẩn)";
@@ -149,7 +149,7 @@ public final class UiText {
     public static final String ERR_BORROWER_NOT_FOUND = "Không tìm thấy bạn đọc với từ khóa: ";
     public static final String ERR_NO_ACTIVE_LOANS = "Độc giả không có sách đang mượn";
     public static final String ERR_LOAN_NOT_FOUND = "Không tìm thấy cuốn sách hoặc sách không nằm trong phiếu mượn hoạt động!";
-    public static final String ERR_SELECT_BOOK_PROMPT = "Vui lòng chọn hoặc quét mã cuốn sách cần xử lý!";
+    public static final String ERR_SELECT_BOOK_PROMPT = "Vui lòng chọn hoặc nhập mã cuốn sách cần xử lý!";
     public static final String OVERDUE_PREFIX = "Quá hạn ";
     public static final String OVERDUE_SUFFIX = " ngày (Phạt 2.000đ/ngày)";
     public static final String STATUS_IN_LOAN_TERM = "Đang trong thời hạn mượn hợp lệ";
@@ -168,7 +168,7 @@ public final class UiText {
     public static final String TOGGLE_HOME_LOAN = "Mang về nhà (14 ngày)";
     public static final String TOGGLE_ONSITE_LOAN = "Đọc tại chỗ (Trong ngày)";
     public static final String PH_SEARCH_READER = "Nhập tên, mã thẻ hoặc CCCD...";
-    public static final String PH_SEARCH_BOOK_COPY = "Quét mã vạch hoặc tên sách...";
+    public static final String PH_SEARCH_BOOK_COPY = "Nhập tên sách hoặc mã sách...";
     public static final String HINT_LOAN_HOME_PREFIX = "Hạn trả dự kiến: ";
     public static final String HINT_LOAN_HOME_SUFFIX = " (tối đa 3 cuốn về nhà)";
     public static final String HINT_LOAN_ONSITE = "Hạn trả dự kiến: Hôm nay trước 17:00 (hoàn trả trong ngày)";

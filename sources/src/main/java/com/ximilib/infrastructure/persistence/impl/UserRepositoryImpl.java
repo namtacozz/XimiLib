@@ -122,14 +122,25 @@ public class UserRepositoryImpl extends BaseJdbcRepository implements UserReposi
     public boolean existsByCccd(String cccd) {
         if (cccd == null || cccd.trim().isEmpty()) return false;
         String raw = cccd.trim();
-        String encrypted = "";
-        try {
-            encrypted = com.ximilib.infrastructure.security.SecurityUtil.encryptAes(raw);
-        } catch (Exception ignored) {}
-        if (encrypted.isEmpty() || encrypted.equals(raw)) {
-            return checkExists("SELECT 1 FROM nguoidung WHERE Cccd = ?", raw);
+        String sql = "SELECT Cccd FROM nguoidung WHERE Cccd IS NOT NULL AND Cccd <> ''";
+        try (Connection conn = connectionManager.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                String stored = rs.getString(1);
+                if (stored == null || stored.isBlank()) continue;
+                String trimmed = stored.trim();
+                if (raw.equals(trimmed)) return true;
+                try {
+                    if (raw.equals(com.ximilib.infrastructure.security.SecurityUtil.decryptAes(trimmed))) {
+                        return true;
+                    }
+                } catch (Exception ignored) {}
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Lỗi kiểm tra CCCD: " + e.getMessage(), e);
         }
-        return checkExists("SELECT 1 FROM nguoidung WHERE Cccd = ? OR Cccd = ?", raw, encrypted);
+        return false;
     }
 
     @Override

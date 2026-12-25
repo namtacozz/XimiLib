@@ -94,7 +94,7 @@ public class TrashAndRestoreView extends BaseViewPanel {
         btnRefresh.setBorder(new UITheme.RoundedBorder(UITheme.BORDER, 8));
         btnRefresh.setFocusPainted(false);
         btnRefresh.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btnRefresh.setToolTipText("Làm mới danh sách thùng rác");
+        btnRefresh.setToolTipText("Làm mới");
         btnRefresh.addActionListener(e -> loadTrashDataAsync());
 
         rightBox.add(txtSearch);
@@ -130,9 +130,8 @@ public class TrashAndRestoreView extends BaseViewPanel {
         trashTable.getColumnModel().getColumn(2).setPreferredWidth(180);
         trashTable.getColumnModel().getColumn(3).setPreferredWidth(100);
 
-        ActionCell cell = new ActionCell();
-        trashTable.getColumnModel().getColumn(3).setCellRenderer(cell);
-        trashTable.getColumnModel().getColumn(3).setCellEditor(cell);
+        trashTable.getColumnModel().getColumn(3).setCellRenderer(new ActionCell());
+        trashTable.getColumnModel().getColumn(3).setCellEditor(new ActionCell());
 
         centerCardPanel = new JPanel(cardLayout);
         centerCardPanel.setOpaque(false);
@@ -198,9 +197,13 @@ public class TrashAndRestoreView extends BaseViewPanel {
 
     private void handleRestore(BookSummaryDto book) {
         UiModalHelper.showConfirm(this, "Khôi phục sách", "Khôi phục đầu sách \"" + book.getTitle() + "\" về Kho sách hoạt động?", () -> {
-            bookCatalogService.restoreBook(book.getBookId());
-            loadTrashDataAsync();
-            UiModalHelper.showToastSuccess(this, "Đã khôi phục thành công đầu sách: " + book.getTitle());
+            try {
+                bookCatalogService.restoreBook(book.getBookId());
+                loadTrashDataAsync();
+                UiModalHelper.showToastSuccess(this, "Đã khôi phục thành công đầu sách: " + book.getTitle());
+            } catch (Exception ex) {
+                UiModalHelper.showToastError(this, "Lỗi khôi phục sách: " + ex.getMessage());
+            }
         });
     }
 
@@ -244,11 +247,12 @@ public class TrashAndRestoreView extends BaseViewPanel {
             btnRestore.setPreferredSize(new Dimension(32, 32));
             btnRestore.setFocusPainted(false);
             btnRestore.setCursor(new Cursor(Cursor.HAND_CURSOR));
-            btnRestore.setToolTipText("Khôi phục đầu sách");
+            btnRestore.setToolTipText("Khôi phục");
             btnRestore.setBorder(new UITheme.RoundedBorder(UITheme.BORDER, 8));
             btnRestore.addActionListener(e -> {
+                BookSummaryDto target = currentBook;
                 fireEditingStopped();
-                if (currentBook != null) handleRestore(currentBook);
+                if (target != null) handleRestore(target);
             });
             panel.add(btnRestore);
         }

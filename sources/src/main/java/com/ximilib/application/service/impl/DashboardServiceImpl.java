@@ -70,13 +70,13 @@ public class DashboardServiceImpl implements DashboardService {
             return new ReaderDashboardDto.ReaderDashboardData(
                 new ReaderDashboardDto.ReaderSummary("", "", "Chưa cấp thẻ", false, false, 0, 0, java.math.BigDecimal.ZERO),
                 Collections.emptyList(),
-                dashboardQueryPort.getNewBooks(6)
+                dashboardQueryPort.getNewBooks(10)
             );
         }
 
         ReaderDashboardDto.ReaderSummary summary = dashboardQueryPort.getReaderSummary(userId);
         List<ReaderDashboardDto.ReaderActiveLoan> activeLoans = dashboardQueryPort.getReaderActiveLoans(userId, LocalDate.now());
-        List<StaffDashboardDto.NewBookTileDto> newBooks = dashboardQueryPort.getNewBooks(6);
+        List<StaffDashboardDto.NewBookTileDto> newBooks = dashboardQueryPort.getNewBooks(10);
 
         return new ReaderDashboardDto.ReaderDashboardData(summary, activeLoans, newBooks);
     }

@@ -50,7 +50,7 @@ public class LoginFormPanel extends JPanel {
         this.authService = (authService != null) ? authService : AppContainer.getInstance().getAuthenticationService();
 
         setOpaque(false);
-        setLayout(new GridBagLayout());
+        setLayout(new BorderLayout());
 
         initForm();
         loadRememberedUser();
@@ -64,9 +64,7 @@ public class LoginFormPanel extends JPanel {
         JPanel formContainer = new JPanel();
         formContainer.setOpaque(false);
         formContainer.setLayout(new BoxLayout(formContainer, BoxLayout.Y_AXIS));
-        formContainer.setPreferredSize(new Dimension(380, 520));
-        formContainer.setMaximumSize(new Dimension(400, 560));
-        formContainer.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        formContainer.setBorder(BorderFactory.createEmptyBorder(18, 28, 18, 28));
 
         JPanel logoRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         logoRow.setOpaque(false);
@@ -359,7 +357,13 @@ public class LoginFormPanel extends JPanel {
         formContainer.add(Box.createVerticalGlue());
         formContainer.add(lblFooter);
 
-        add(formContainer);
+        JScrollPane scroll = new JScrollPane(formContainer);
+        scroll.setBorder(null);
+        scroll.setOpaque(false);
+        scroll.getViewport().setOpaque(false);
+        scroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        scroll.getVerticalScrollBar().setUnitIncrement(14);
+        add(scroll, BorderLayout.CENTER);
     }
 
     private JPanel createInlineErrorPanel() {
@@ -433,13 +437,7 @@ public class LoginFormPanel extends JPanel {
                 txtPassword.requestFocusInWindow();
             });
         } else {
-
-            txtIdentifier.setText("kien.phan");
-            txtPassword.setText("123456");
-            SwingUtilities.invokeLater(() -> {
-                txtIdentifier.select(0, 0);
-                txtIdentifier.setCaretPosition(txtIdentifier.getText().length());
-            });
+            SwingUtilities.invokeLater(() -> txtIdentifier.requestFocusInWindow());
         }
     }
 

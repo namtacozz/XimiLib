@@ -104,6 +104,10 @@ public class UITheme {
             UIManager.put("ScrollBar.thumbHoverColor", PASTEL_MID);
             UIManager.put("CheckBox.icon.selectedBorderColor", PRIMARY);
             UIManager.put("CheckBox.icon.selectedBackground", PRIMARY);
+
+            ToolTipManager.sharedInstance().setInitialDelay(150);
+            ToolTipManager.sharedInstance().setReshowDelay(100);
+            ToolTipManager.sharedInstance().setDismissDelay(5000);
         } catch (Throwable e) {
             try {
                 UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
@@ -117,7 +121,9 @@ public class UITheme {
             protected void paintComponent(Graphics g) {
                 Graphics2D g2 = (Graphics2D) g.create();
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                if (getModel().isPressed()) {
+                if (!isEnabled()) {
+                    g2.setColor(TINT);
+                } else if (getModel().isPressed()) {
                     g2.setColor(bgColor.equals(PRIMARY) ? PRIMARY_PRESSED : bgColor.darker());
                 } else if (getModel().isRollover()) {
                     g2.setColor(bgColor.equals(PRIMARY) ? PRIMARY_HOVER : new Color(

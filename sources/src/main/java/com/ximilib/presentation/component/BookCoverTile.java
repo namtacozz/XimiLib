@@ -160,7 +160,7 @@ public class BookCoverTile extends JPanel {
         btnGroup.setOpaque(false);
 
         JButton btnDetail = UITheme.createPillButton("Xem chi tiết", Color.WHITE, UITheme.TEXT_MAIN);
-        btnDetail.setToolTipText("Xem thông tin chi tiết, vị trí kệ và đánh giá sách");
+        btnDetail.setToolTipText("Xem chi tiết");
         btnDetail.setFont(new Font("Segoe UI", Font.BOLD, 11));
         btnDetail.setPreferredSize(new Dimension(96, 26));
         btnDetail.setMinimumSize(new Dimension(96, 26));
@@ -173,7 +173,7 @@ public class BookCoverTile extends JPanel {
 
         String borrowLabel = (book.availableCopies() <= 0) ? "Đặt trước" : "Mượn sách";
         JButton btnBorrow = UITheme.createPillButton(borrowLabel, UITheme.PRIMARY, Color.WHITE);
-        btnBorrow.setToolTipText(book.availableCopies() <= 0 ? "Đặt trước sách khi có bản hoàn trả" : "Đăng ký mượn cuốn sách này");
+        btnBorrow.setToolTipText(book.availableCopies() <= 0 ? "Đặt trước" : "Mượn sách");
         btnBorrow.setFont(new Font("Segoe UI", Font.BOLD, 11));
         btnBorrow.setPreferredSize(new Dimension(96, 26));
         btnBorrow.setMinimumSize(new Dimension(96, 26));

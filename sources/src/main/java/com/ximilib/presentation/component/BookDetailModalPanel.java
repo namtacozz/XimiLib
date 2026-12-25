@@ -176,13 +176,43 @@ public class BookDetailModalPanel extends JPanel {
         metaBox.add(new JLabel("• Tình trạng: " + (book.getAvailableCopies() > 0 ? "Còn sách (" + book.getAvailableCopies() + " cuốn sẵn sàng)" : "Tạm hết sách")));
         contentPanel.add(metaBox);
 
+        contentPanel.add(Box.createVerticalStrut(10));
+        JPanel branchRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        branchRow.setOpaque(false);
+        branchRow.setAlignmentX(Component.LEFT_ALIGNMENT);
+        JLabel lblBranch = new JLabel("Khám phá thêm:");
+        lblBranch.setFont(UITheme.FONT_SMALL.deriveFont(Font.BOLD));
+        lblBranch.setForeground(UITheme.TEXT_MUTED);
+        branchRow.add(lblBranch);
+
+        String authorName = (book.getAuthor() != null && !book.getAuthor().isBlank()) ? book.getAuthor() : "";
+        if (!authorName.isEmpty()) {
+            JButton btnSameAuthor = UITheme.createPillButton("Cùng tác giả: " + authorName, UITheme.TINT_LIGHT, UITheme.PRIMARY);
+            btnSameAuthor.setFont(UITheme.FONT_BADGE);
+            btnSameAuthor.setToolTipText("Tìm tất cả sách cùng tác giả này");
+            btnSameAuthor.addActionListener(e -> filterCatalog(authorName));
+            branchRow.add(btnSameAuthor);
+        }
+
+        String catName = (book.getCategoryName() != null && !book.getCategoryName().isBlank()) ? book.getCategoryName() : "";
+        if (!catName.isEmpty()) {
+            JButton btnSameCat = UITheme.createPillButton("Cùng thể loại: " + catName, UITheme.TINT_LIGHT, UITheme.PRIMARY);
+            btnSameCat.setFont(UITheme.FONT_BADGE);
+            btnSameCat.setToolTipText("Khám phá thêm sách thuộc thể loại này");
+            btnSameCat.addActionListener(e -> filterCatalog(catName));
+            branchRow.add(btnSameCat);
+        }
+        contentPanel.add(branchRow);
+
         if (book.getAvailableCopies() > 0) {
             contentPanel.add(Box.createVerticalStrut(12));
             JPanel btnWrap = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
             btnWrap.setOpaque(false);
             btnWrap.setAlignmentX(Component.LEFT_ALIGNMENT);
             btnWrap.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
-            JButton btnBorrow = UITheme.createPillButton("Đăng Ký Mượn Sách", UITheme.PRIMARY, Color.WHITE);
+            com.ximilib.domain.model.User u = UserSession.getCurrentUser();
+            boolean isStaff = u != null && !u.isReader() && !u.isGuest();
+            JButton btnBorrow = UITheme.createPillButton(isStaff ? "Lập Phiếu Mượn" : "Đăng Ký Mượn Sách", UITheme.PRIMARY, Color.WHITE);
             btnBorrow.setFont(UITheme.FONT_BOLD);
             btnBorrow.setPreferredSize(new Dimension(220, 36));
             btnBorrow.addActionListener(e -> handleBorrowBook());
@@ -248,19 +278,21 @@ public class BookDetailModalPanel extends JPanel {
         lblStock.setForeground(UITheme.PRIMARY);
         panel.add(lblStock);
 
+        com.ximilib.domain.model.User u = UserSession.getCurrentUser();
+        boolean isStaff = u != null && !u.isReader() && !u.isGuest();
         if (book.getAvailableCopies() > 0) {
             panel.add(Box.createVerticalStrut(14));
             JPanel btnWrap = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
             btnWrap.setOpaque(false);
             btnWrap.setAlignmentX(Component.LEFT_ALIGNMENT);
             btnWrap.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
-            JButton btnBorrow = UITheme.createPillButton("Đăng Ký Mượn Sách", UITheme.PRIMARY, Color.WHITE);
+            JButton btnBorrow = UITheme.createPillButton(isStaff ? "Lập Phiếu Mượn" : "Đăng Ký Mượn Sách", UITheme.PRIMARY, Color.WHITE);
             btnBorrow.setFont(UITheme.FONT_BOLD);
             btnBorrow.setPreferredSize(new Dimension(220, 38));
             btnBorrow.addActionListener(e -> handleBorrowBook());
             btnWrap.add(btnBorrow);
             panel.add(btnWrap);
-        } else {
+        } else if (!isStaff) {
             panel.add(Box.createVerticalStrut(14));
             JPanel btnWrap = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
             btnWrap.setOpaque(false);
@@ -279,7 +311,8 @@ public class BookDetailModalPanel extends JPanel {
 
     private void handleReserveBook() {
         com.ximilib.domain.model.User user = UserSession.getCurrentUser();
-        if (user != null && user.isGuest()) {
+        if (user == null || user.isGuest()) {
+            UiModalHelper.closeModal("BOOK_DETAIL");
             if (com.ximilib.presentation.view.MainDashboardFrame.getInstance() != null) {
                 com.ximilib.presentation.view.MainDashboardFrame.getInstance().promptGuestLogin(
                     "Vui lòng đăng nhập tài khoản bạn đọc để đặt trước cuốn sách này."
@@ -287,12 +320,32 @@ public class BookDetailModalPanel extends JPanel {
             }
             return;
         }
-        UiModalHelper.showToastInfo(this, "Yêu cầu đặt trước cuốn sách '" + book.getTitle() + "' đã được ghi nhận vào hàng chờ ưu tiên.");
+        new SwingWorker<Void, Void>() {
+            @Override
+            protected Void doInBackground() {
+                AppContainer.getInstance().getCirculationService().reserveBook(user.getId(), book.getBookId());
+                return null;
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    get();
+                    UiModalHelper.showToastSuccess(BookDetailModalPanel.this,
+                        "Yêu cầu đặt trước cuốn sách '" + book.getTitle() + "' đã được ghi nhận vào hàng chờ ưu tiên.");
+                } catch (Exception ex) {
+                    Throwable cause = (ex.getCause() != null) ? ex.getCause() : ex;
+                    UiModalHelper.showToastError(BookDetailModalPanel.this,
+                        "Không thể đặt trước: " + cause.getMessage());
+                }
+            }
+        }.execute();
     }
 
     private void handleBorrowBook() {
         com.ximilib.domain.model.User user = UserSession.getCurrentUser();
         if (user != null && user.isGuest()) {
+            UiModalHelper.closeModal("BOOK_DETAIL");
             if (com.ximilib.presentation.view.MainDashboardFrame.getInstance() != null) {
                 com.ximilib.presentation.view.MainDashboardFrame.getInstance().promptGuestLogin(
                     "Vui lòng đăng nhập tài khoản bạn đọc để đăng ký mượn cuốn sách này."

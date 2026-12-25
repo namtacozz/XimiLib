@@ -70,8 +70,11 @@ public class BookFormModalPanel extends JPanel {
                             }
                             if (onSaveSuccess != null) onSaveSuccess.run();
                         } catch (Exception ex) {
+                            controller.consume();
                             UiModalHelper.showToastError(parent, "Lỗi lưu sách: " + ex.getMessage());
                         }
+                    } else {
+                        controller.consume();
                     }
                 } else if (action == SimpleModalBorder.CANCEL_OPTION || action == SimpleModalBorder.CLOSE_OPTION) {
                     controller.close();
@@ -152,38 +155,45 @@ public class BookFormModalPanel extends JPanel {
             txtImportDate.setEnabled(false);
         }
 
-        form.add(new JLabel("Tên đầu sách (*):"));
+        form.add(createRightLabel("Tên đầu sách (*):"));
         form.add(txtTitle);
 
-        form.add(new JLabel("Thể loại:"));
+        form.add(createRightLabel("Thể loại:"));
         form.add(cmbCategory);
 
-        form.add(new JLabel("Tác giả (*):"));
+        form.add(createRightLabel("Tác giả (*):"));
         form.add(txtAuthor);
 
-        form.add(new JLabel("Nhà xuất bản:"));
+        form.add(createRightLabel("Nhà xuất bản:"));
         form.add(cmbPublisher);
 
-        form.add(new JLabel("Vị trí kệ:"));
+        form.add(createRightLabel("Vị trí kệ:"));
         form.add(cmbShelf);
 
-        form.add(new JLabel("Giá bìa (VNĐ):"));
+        form.add(createRightLabel("Giá bìa (VNĐ):"));
         form.add(txtPrice);
 
-        form.add(new JLabel("Số lượng nhập kho:"));
+        form.add(createRightLabel("Số lượng nhập kho:"));
         form.add(spnCopies);
 
-        form.add(new JLabel("Mã ISBN:"));
+        form.add(createRightLabel("Mã ISBN:"));
         form.add(txtIsbn);
 
-        form.add(new JLabel("Ngày nhập kho:"));
+        form.add(createRightLabel("Ngày nhập kho:"));
         form.add(txtImportDate);
 
         lblInlineError = UITheme.createInlineErrorLabel();
-        lblInlineError.setBorder(BorderFactory.createEmptyBorder(0, 16, 8, 16));
+        lblInlineError.setBorder(BorderFactory.createEmptyBorder(8, 16, 0, 16));
 
+        add(lblInlineError, BorderLayout.NORTH);
         add(form, BorderLayout.CENTER);
-        add(lblInlineError, BorderLayout.SOUTH);
+    }
+
+    private JLabel createRightLabel(String text) {
+        JLabel lbl = new JLabel(text, SwingConstants.RIGHT);
+        lbl.setFont(UITheme.FONT_SMALL.deriveFont(Font.BOLD));
+        lbl.setForeground(UITheme.TEXT_MAIN);
+        return lbl;
     }
 
     public boolean validateForm() {

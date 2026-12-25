@@ -1,5 +1,6 @@
 package com.ximilib.presentation.view;
 
+import com.ximilib.application.dto.BookSummaryDto;
 import com.ximilib.presentation.component.SectionCard;
 import com.ximilib.presentation.util.UITheme;
 
@@ -31,6 +32,8 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Insets;
 import java.awt.RenderingHints;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.concurrent.Callable;
@@ -275,6 +278,36 @@ public abstract class BaseViewPanel extends JPanel {
         badge.putClientProperty("stepState", state);
         badge.setForeground(state == 0 ? UITheme.TEXT_MUTED : Color.WHITE);
         badge.repaint();
+    }
+
+    protected void enableJumpToItem(JTable table, int targetCol) {
+        if (table == null) return;
+        final StringBuilder prefix = new StringBuilder();
+        final long[] lastTypedAt = {0L};
+        table.addKeyListener(new KeyAdapter() {
+            @Override
+            public void keyTyped(KeyEvent e) {
+                char ch = e.getKeyChar();
+                if (e.isControlDown() || e.isAltDown() || Character.isISOControl(ch)) return;
+                long now = System.currentTimeMillis();
+                if (now - lastTypedAt[0] > 700L) {
+                    prefix.setLength(0);
+                }
+                lastTypedAt[0] = now;
+                prefix.append(Character.toLowerCase(ch));
+                String query = prefix.toString();
+                for (int r = 0; r < table.getRowCount(); r++) {
+                    Object val = table.getValueAt(r, targetCol);
+                    String text = (val instanceof BookSummaryDto b && b.getTitle() != null)
+                        ? b.getTitle() : (val != null ? val.toString() : "");
+                    if (text.toLowerCase().startsWith(query)) {
+                        table.setRowSelectionInterval(r, r);
+                        table.scrollRectToVisible(table.getCellRect(r, 0, true));
+                        return;
+                    }
+                }
+            }
+        });
     }
 
     protected <T> void runAsync(Callable<T> task, Consumer<T> onSuccess, Consumer<Exception> onError) {

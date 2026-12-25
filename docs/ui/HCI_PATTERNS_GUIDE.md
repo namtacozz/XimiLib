@@ -1,149 +1,131 @@
 # HƯỚNG DẪN TRA CỨU HCI DESIGN PATTERNS — DỰ ÁN XIMILIB
 
-> Tài liệu phục vụ vấn đáp cuối kỳ môn **Giao tiếp Người - Máy (HCI)** (theo bộ slide của Giảng viên Đặng Hoài Phương & sách *Designing Interfaces*, 2nd Edition — Jenifer Tidwell).
-> Khi giảng viên chỉ vào bất kỳ màn hình nào, chỉ cần mở mục tương ứng bên dưới để trả lời đủ 4 ý: **Có bao nhiêu pattern → Pattern nào (ở đâu) → Dùng để làm gì → Vì sao phải dùng nó**.
+> Đối chiếu chuẩn 100% theo [hci_patterns_visual.html](HCI/hci_patterns_visual.html) (**62 Design Patterns — Chương 3 đến Chương 8**).
+> Khi giảng viên chỉ vào bất kỳ màn hình nào và hỏi: *"Trong này có bao nhiêu pattern? Pattern nào? Dùng để làm gì? Vì sao phải dùng nó?"* — hãy tra mục màn hình tương ứng và **Lưu ý dễ gây bối rối** để trả lời chính xác tuyệt đối.
 
 ---
 
 ## I. TRA CỨU NHANH THEO TỪNG MÀN HÌNH UI
 
-### 1. Khung điều hướng chính (`MainDashboardFrame` & `SidebarPanel` & `TabbedViewPanel`)
+### 1. Khung Điều Hướng Chính (`MainDashboardFrame`, `SidebarPanel`, `TabbedViewPanel`)
 Tổng số: **6 patterns**
 
-| # | Pattern | Vị trí trên UI | Dùng để làm gì | Vì sao phải sử dụng |
+| # | Pattern (Chuẩn `hci_patterns_visual.html`) | Chương | Vị trí trên UI | Dùng để làm gì & Vì sao phải sử dụng |
 |---|---|---|---|---|
-| 1 | **Visual Framework** | Toàn bộ cửa sổ (`SidebarPanel` trái + TopBar trên + vùng nội dung `PAGE_BG`) | Giữ cố định khung điều hướng, bảng màu Pastel Pink (`UITheme`) và font `Segoe UI` trên mọi màn hình | Giảm chi phí học lại giao diện khi chuyển ngữ cảnh giữa các nghiệp vụ |
-| 2 | **Global Navigation** | Thanh `SidebarPanel` bên trái + ô tìm kiếm nhanh `Ctrl+F` trên TopBar | Cho phép nhảy trực tiếp giữa các phân hệ chính bất kỳ lúc nào | Ứng dụng có nhiều chức năng quản lý (Kho sách, Mượn-Trả, Độc giả, Thống kê, Quản trị) |
-| 3 | **Clear Entry Points** | Các nút CTA trên TopBar (`+ Lập phiếu mượn`, `Thẻ Thư Viện`, `Đăng Nhập` / `Đăng Ký`) | Đưa tác vụ thường dùng nhất ra vị trí dễ thấy ngay góc trên phải | Thỏa mãn tâm lý *Instant Gratification* — người dùng thực hiện được việc chính ngay |
-| 4 | **Card Stack** | `TabBar` & `TabbedViewPanel` (Kho sách / Thể loại / Thùng rác; Bàn lưu hành / Trả sách; RBAC / Cài đặt) + hỗ trợ phím `←` / `→` | Gom các chức năng cùng nhóm vào tối đa 3 tab ngang trên cùng không gian | Tiết kiệm diện tích, quen thuộc với người dùng và tránh mở nhiều cửa sổ rời rạc |
-| 5 | **Responsive Disclosure** | `SidebarPanel` lọc menu theo vai trò (`Admin`, `Librarian`, `Reader`, `Guest`) | Chỉ hiển thị các mục mà vai trò hiện tại được phép thao tác | Giảm nhiễu thị giác, tránh người dùng bấm vào tính năng không có quyền |
-| 6 | **Escape Hatch** | Nút `ESC` xóa ô tìm kiếm `SearchField`, nút đóng `X` trên các popup/modal | Cho phép thoát nhanh khỏi trạng thái đang gõ hoặc popup mà không sợ mất dữ liệu | Thỏa mãn tâm lý *Safe Exploration* — người dùng tự tin khám phá ứng dụng |
+| 1 | **Visual Framework** | Ch.5 | Khung Sidebar trái + TopBar trên + bảng màu Pastel Pink (`UITheme`) xuyên suốt | Giữ cố định bố cục, màu, font để giảm chi phí học lại giao diện khi chuyển trang |
+| 2 | **Global Navigation** | Ch.4 | Thanh `SidebarPanel` bên trái + ô tìm kiếm nhanh `Ctrl+F` trên TopBar | Cho phép nhảy trực tiếp giữa các phân hệ chính từ mọi màn hình *(Lưu ý: Sidebar trái cố định xuyên suốt vẫn là Global Navigation, không nhất thiết phải là header ngang)* |
+| 3 | **Clear Entry Points** | Ch.4 | Các nút CTA trên TopBar (`+ Lập phiếu mượn`, `Thẻ Thư Viện`, `Đăng Nhập` / `Đăng Ký`) | Đưa 1–2 lối vào phổ biến nhất ra ngay trước mắt, tránh bày hàng trăm nút |
+| 4 | **Card Stack (Tabs)** | Ch.5 | `TabBar` & `TabbedViewPanel` (`Kho sách \| Thể loại \| Thùng rác`; `Bàn lưu hành \| Trả sách`; `RBAC \| Cài đặt`) + phím `←` `→` | Chia nhóm nội dung trên cùng 1 vùng không gian, đổi nội dung bên trong mà không đổi ngữ cảnh/trang |
+| 5 | **Escape Hatch** | Ch.4 | Nút `ESC` xóa `SearchField`, click ra ngoài đóng modal đọc (`CLOSE_MODAL`), nút `×` trên popup | Thoát khỏi trạng thái/modal bị giới hạn điều hướng để quay về an toàn |
+| 6 | **Modal Panel** | Ch.4 | `UiModalHelper` khóa điều hướng ngoài khi cần xác nhận xóa/lưu hoặc xem chi tiết | Ép người dùng xử lý xong tác vụ quan trọng trước khi quay lại luồng chính |
 
 ---
 
-### 2. Kho Sách (`BookCatalogView`)
-Tổng số: **9 patterns**
-
-| # | Pattern | Vị trí trên UI | Dùng để làm gì | Vì sao phải sử dụng |
-|---|---|---|---|---|
-| 1 | **Breadcrumbs** | Thanh `Trang chủ > Kho Sách` góc trên trái (nhấn vào `Trang chủ` để quay về) | Cho biết vị trí hiện tại trong cấu trúc phân cấp và lối quay về nhanh | Giảm chi phí định hướng (*wayfinding*) |
-| 2 | **Alternative Views** | Nút icon chuyển đổi qua lại giữa 2 chế độ xem (`btnViewToggle`) kèm tooltip chỉ rõ chế độ đang bật | Xem danh mục dạng bảng chi tiết 8 cột hoặc dạng lưới ảnh bìa trực quan (`BookCoverTile`) | Phục vụ cả thủ thư (cần đối chiếu mã, tồn kho dạng bảng) và độc giả (duyệt bìa sách) |
-| 3 | **Button Groups** | Cụm nút phân trang `PaginationBar` & nhóm lọc trạng thái/thể loại đặt liền kề | Nhóm các điều khiển có tác dụng liên quan lại gần nhau | Dễ tìm kiếm chức năng và suy luận hành vi lọc dữ liệu |
-| 4 | **Dynamic Queries** | `SearchField` (debounce 300ms) + `cmbCategory` + `cmbAvailability` | Lọc danh sách sách tức thời khi gõ hoặc chọn điều kiện, không cần bấm nút Tìm | Kết quả cập nhật ngay khuyến khích người dùng tinh chỉnh truy vấn linh hoạt |
-| 5 | **Sortable Table** | Tiêu đề cột `bookTable` có mũi tên chỉ hướng sort (`TableRowSorter` + `TableHeaderRenderer`) | Sắp xếp theo tên sách, tác giả, mã sách, số cuốn tồn | Bảng có nhiều cột dữ liệu, người dùng cần sắp xếp lại theo tiêu chí quan tâm |
-| 6 | **Row Striping** | Xen kẽ nền trắng / hồng nhạt `TINT_LIGHT` trên các hàng bảng | Giúp mắt gióng ngang qua 8 cột dữ liệu mà không bị nhảy dòng | Bảng nhiều cột (8 cột), cần giữ đúng hàng khi đọc từ trái sang phải |
-| 7 | **Hover Tools** | Icon Sửa/Xóa ở cột `Thao tác` đậm rõ khi rê chuột vào dòng; overlay `Xem chi tiết` / `Mượn sách` (hoặc `Đặt trước` khi hết sách) trên `BookCoverTile` | Ẩn bớt độ nổi của công cụ phụ khi không thao tác, chỉ hiện rõ tại đối tượng đang rê chuột | Giao diện danh sách sạch sẽ, tập trung vào nội dung sách |
-| 8 | **Overview Plus Detail** | Thanh `PaginationBar` hiển thị `Hiển thị 1–50 / N mục` + bấm vào sách mở `BookDetailModalPanel` | Nắm quy mô tập kết quả tổng thể đồng thời xem chi tiết 1 đầu sách khi cần | Tách thông tin tóm tắt khỏi thông tin chi tiết (vị trí kệ, tóm tắt, đánh giá) |
-| 9 | **Cancelability** | Hủy `SwingWorker` tìm kiếm cũ khi người dùng gõ tiếp hoặc đổi trang nhanh | Ngắt tác vụ nền lỗi thời để không ghi đè dữ liệu mới | Tránh giật lag và hiển thị sai kết quả khi thao tác nhanh |
-
----
-
-### 3. Báo Cáo & Thống Kê Định Kỳ (`ReportsDashboardView`)
+### 2. Kho Sách (`BookCatalogView` & `BookDetailModalPanel`)
 Tổng số: **10 patterns**
 
-| # | Pattern | Vị trí trên UI | Dùng để làm gì | Vì sao phải sử dụng |
+| # | Pattern | Chương | Vị trí trên UI | Dùng để làm gì & Vì sao phải sử dụng |
 |---|---|---|---|---|
-| 1 | **Breadcrumbs** | Thanh `Trang chủ > Thống kê thư viện` | Định hướng vị trí và quay về trang chủ bằng 1 cú click | Người dùng luôn biết mình đang ở phân hệ nào |
-| 2 | **Center Stage** | Bảng dữ liệu `reportTable` chiếm phần trung tâm lớn nhất, phía trên là KPI & Biểu đồ | Đặt dữ liệu báo cáo chi tiết làm trọng tâm chính để đọc và đối soát | Chiếm diện tích lớn nhất (>2x) giúp người dùng tập trung vào số liệu chính |
-| 3 | **Multi-Y Graph** | `TrendChartPanel`: Trục Y trái (Lượt mượn - hồng) & Trục Y phải (Tiền phạt - vàng cam) cùng chia sẻ trục X ngày | So sánh tương quan giữa lượt mượn và doanh thu phạt theo từng ngày trên 1 biểu đồ | Hai đại lượng khác đơn vị (lượt vs VNĐ) nhưng cần đối chiếu theo cùng trục thời gian |
-| 4 | **Datatips** | Hộp tooltip nổi màu tối khi rê chuột vào từng cột trên `TrendChartPanel` | Hiện chính xác Ngày, Lượt mượn và Tiền phạt (định dạng VNĐ) | Tránh làm rối biểu đồ bằng quá nhiều chữ nhưng vẫn xem được số liệu chính xác |
-| 5 | **Data Spotlight** | Khi rê/chọn 1 ngày trên biểu đồ, ngày đó sáng rõ với nền `TINT_LIGHT`, các ngày khác làm mờ | Làm nổi bật điểm dữ liệu đang quan tâm giữa nhiều cột | Giúp mắt tập trung ngay vào cột/điểm đang kiểm tra |
-| 6 | **Data Brushing** | Click vào 1 cột ngày trên `TrendChartPanel` tự động lọc bảng báo cáo theo ngày đó (click lại để bỏ) | Liên kết tương tác trực tiếp giữa biểu đồ tổng quan và bảng chi tiết bên dưới | Chọn ngày trên biểu đồ trực quan hơn nhập ngày bằng tay |
-| 7 | **Dynamic Queries** | 4 thanh bộ lọc nâng cao (`CardLayout`) theo từng loại báo cáo + debounce 300ms | Lọc tức thời theo độc giả, hình thức, trạng thái, khoảng ngày | Tập dữ liệu thống kê lớn, cần lọc nhanh để tìm đúng nhóm bản ghi |
-| 8 | **Sortable Table** | Bảng `reportTable` (`TableRowSorter`) ở cả 4 loại báo cáo | Sắp xếp theo mã phiếu, hạn trả, số tiền nợ phạt hoặc lượt mượn | Hỗ trợ phân tích xếp hạng và tìm phiếu quá hạn lâu nhất |
-| 9 | **Row Striping** | Áp dụng qua `styleStandardTable` cho bảng báo cáo | Phân tách các dòng dữ liệu dày đặc cột | Tránh đọc nhầm dòng khi đối chiếu số tiền phạt hay ngày trả |
-| 10 | **Smart Menu Items** | Nút `Cập nhật trạng thái` chỉ hiện ở báo cáo Lượt mượn và chỉ bật (`setEnabled`) khi đã chọn 1 dòng | Ngăn thao tác sai ngữ cảnh và dẫn hướng đúng quy trình | Tránh người dùng bấm nút rồi mới nhận thông báo lỗi |
+| 1 | **Breadcrumbs** | Ch.4 | `Trang chủ > Kho Sách` (click `Trang chủ` để quay về) | Thể hiện cấu trúc phân cấp cha → con của dữ liệu và lối quay về nhanh *(không phải lịch sử duyệt web)* |
+| 2 | **Alternative Views** | Ch.3 | Nút icon `btnViewToggle` chuyển đổi qua lại giữa **Bảng** và **Lưới ảnh bìa** (`BookCoverTile`) | Giữ nguyên 100% tập dữ liệu, chỉ đổi hình thức trình bày phù hợp thủ thư (bảng) và độc giả (lưới bìa) |
+| 3 | **Dynamic Queries** | Ch.7 | `SearchField` (debounce 300ms) + `cmbCategory` + `cmbAvailability` | Lọc kết quả ngay tức thì khi gõ/chọn mà không cần bấm nút Tìm |
+| 4 | **Sortable Table** | Ch.7 | Header cột `bookTable` có mũi tên tam giác `▲`/`▼` (`TableRowSorter`) | Sắp xếp tăng/giảm theo tên sách, tác giả, mã sách, số cuốn và biết rõ đang sort theo cột nào |
+| 5 | **Row Striping** | Ch.7 | Xen kẽ nền trắng / hồng nhạt `TINT_LIGHT` trên các hàng bảng | Bảng có 8 cột rộng ngang, sọc nhẹ giúp mắt dóng ngang không bị nhảy dòng |
+| 6 | **Jump to Item** | Ch.7 | Gõ chữ cái đầu trực tiếp khi bảng đang focus (`enableJumpToItem`) | Nhảy thẳng con trỏ chọn và cuộn tới đầu sách khớp ký tự **mà không lọc ẩn** các dòng khác |
+| 7 | **Hover Tools** | Ch.6 | Icon Sửa/Xóa ở cột Thao tác đậm rõ khi rê chuột vào hàng; overlay `Xem chi tiết` / `Mượn sách` trên `BookCoverTile` | Ẩn bớt nhiễu thị giác, chỉ hiện công cụ khi rê chuột *(chỉ dùng cho Desktop có chuột)* |
+| 8 | **Overview Plus Detail** | Ch.7 | `PaginationBar` (`Hiển thị 1–50 / 220 mục`) + bấm sách mở `BookDetailModalPanel` | Nắm tổng quan số lượng đồng thời xem sâu chi tiết khi cần |
+| 9 | **Intriguing Branches** | Ch.3 | Trong `BookDetailModalPanel`: dải `Khám phá thêm:` với nút `Cùng tác giả` & `Cùng thể loại` | Gợi ý nhánh khám phá liên quan gắn theo ngữ cảnh sách đang xem |
+| 10 | **Cancelability** | Ch.6 | Hủy `SwingWorker` tìm kiếm cũ khi gõ/đổi trang liên tiếp | Ngắt ngang tác vụ nền đang chạy dở để tránh ghi đè dữ liệu lỗi thời |
 
 ---
 
-### 4. Bàn Lưu Hành Sách (`CirculationDeskView`) & Xử Lý Trả & Bồi Hoàn (`ReturnAndCompensationView`)
-Tổng số: **9 patterns**
+### 3. Báo Cáo & Thống Kê Định Kỳ (`ReportsDashboardView` & `TrendChartPanel`)
+Tổng số: **11 patterns**
 
-| # | Pattern | Vị trí trên UI | Dùng để làm gì | Vì sao phải sử dụng |
+| # | Pattern | Chương | Vị trí trên UI | Dùng để làm gì & Vì sao phải sử dụng |
 |---|---|---|---|---|
-| 1 | **Two-Panel Selector** | Chia 2 cột: Trái là form nhập 3 bước, Phải là giỏ sách chuẩn bị mượn / chi tiết phiếu & nghĩa vụ tài chính | Vừa thao tác chọn đầu vào bên trái, vừa thấy ngay kết quả tổng hợp bên phải | Giảm chi phí nhận thức, không cần chuyển trang qua lại |
-| 2 | **Sequence Map** | 3 huy hiệu số `1 - 2 - 3` tự động chuyển trạng thái (chưa tới → đang làm → dấu tích xanh hoàn thành) | Chỉ rõ tiến độ hiện tại trong quy trình 3 bước lập phiếu / trả sách | Thủ thư thao tác nhanh tại quầy nhìn vào biết ngay còn thiếu bước nào |
-| 3 | **Autocompletion** | Popup gợi ý độc giả (Bước 1) và gợi ý đầu sách khả dụng (Bước 3 `CirculationDeskView`) | Dự đoán và liệt kê gợi ý khi gõ tên/mã | Giảm thao tác gõ phím, hạn chế sai chính tả mã thẻ/mã sách |
-| 4 | **Input Prompt** | Placeholder trong ô nhập mã thẻ, mã vạch cuốn sách | Hướng dẫn định dạng nhập liệu ngay trong ô trống mà không tốn diện tích nhãn | Tiết kiệm không gian cho cột trái 380px |
-| 5 | **Same-Page Error Messages** | `lblInlineError` ngay trên nút xác nhận + viền đỏ ô bị lỗi (`UITheme.setFieldError`) | Hiển thị lỗi thiếu thẻ, thẻ khóa, giỏ rỗng ngay tại form | Lỗi không tự biến mất như Toast, giúp thủ thư biết chính xác cần sửa ô nào |
-| 6 | **Prominent "Done" Button** | Nút `XÁC NHẬN CHO MƯỢN` / `XÁC NHẬN TRẢ SÁCH` màu `PRIMARY` đặt ở cuối dòng trực quan | Kết thúc luồng nghiệp vụ nổi bật nhất | Dẫn mắt người dùng từ trên xuống dưới, từ trái sang phải tới hành động chốt |
-| 7 | **Progress Indicator** | Khóa nút xác nhận và đổi nhãn `"Đang xử lý..."` khi đang lưu CSDL | Báo hệ thống đang xử lý, chống bấm đúp tạo trùng phiếu mượn | Giao dịch CSDL cần đảm bảo không bị gửi 2 lần |
-| 8 | **Responsive Disclosure** | `ReturnAndCompensationView`: chỉ mở `financeCard` (chi tiết phạt/bồi thường) khi tổng tiền > 0 | Ẩn khối tính tiền phức tạp khi trả sách bình thường đúng hạn | Giảm rối mắt cho trường hợp phổ biến nhất (trả đúng hạn không phạt) |
-| 9 | **Cancelability & Button Groups** | Nút `Làm mới` đặt cạnh nút xác nhận; hộp thoại xác nhận khi chọn `Báo mất sách` | Hủy phiên nhập hiện tại hoặc ngăn thao tác báo mất nhầm | An toàn cho nghiệp vụ tài chính & trạng thái sách |
+| 1 | **Breadcrumbs** | Ch.4 | `Trang chủ > Thống kê thư viện` | Định hướng vị trí và quay về trang chủ |
+| 2 | **Center Stage** | Ch.5 | Bảng dữ liệu `reportTable` chiếm phần lớn nhất ở trung tâm | Tập trung sự chú ý vào số liệu báo cáo chính |
+| 3 | **Extras on Demand** | Ch.3 | Nút toggle `Bộ lọc nâng cao` ẩn/hiện `advancedFilterCard` | Giấu bộ lọc phụ khi không cần để nhường diện tích cho bảng báo cáo *(khác Responsive Disclosure vì đây là tùy chọn phụ không bắt buộc)* |
+| 4 | **Multi-Y Graph** | Ch.7 | `TrendChartPanel`: Trục Y trái (Lượt mượn) & Trục Y phải (Tiền phạt) chia sẻ trục X ngày | Đối chiếu tương quan 2 đại lượng khác đơn vị trên cùng trục thời gian |
+| 5 | **Datatips** | Ch.7 | Hộp tooltip tối màu hiện Ngày, Lượt mượn, Tiền phạt khi rê chuột lên cột | Xem số liệu chính xác trên biểu đồ mà không làm rối mặt biểu đồ *(khác Tooltip giải thích nút)* |
+| 6 | **Data Spotlight** | Ch.7 | Rê/chọn 1 ngày thì ngày đó sáng rõ, các ngày khác mờ đi (`alpha = 80`) | Tập trung vào 1 cột nhưng vẫn giữ bối cảnh tổng thể để so sánh |
+| 7 | **Data Brushing** | Ch.7 | Click 1 cột ngày trên biểu đồ tự động lọc bảng báo cáo theo ngày đó | Liên kết trực tiếp lựa chọn từ biểu đồ sang bảng chi tiết bên dưới |
+| 8 | **Dynamic Queries** | Ch.7 | 4 bộ lọc nâng cao debounce 300ms + `DatePicker` (**Dropdown Chooser**) | Lọc tức thời theo thời gian thực |
+| 9 | **Sortable Table & Row Striping** | Ch.7 | `reportTable` có mũi tên sort và nền sọc xen kẽ | Đọc và xếp hạng dữ liệu nhiều cột chính xác |
+| 10 | **Smart Menu Items** | Ch.6 | Nút cập nhật trạng thái chỉ bật khi chọn dòng và đổi tooltip thành `"Cập nhật trạng thái phiếu #<id>"` | Cập nhật nhãn/ngữ cảnh theo đúng đối tượng đang chọn |
+| 11 | **Dropdown Chooser** | Ch.8 | `DatePicker` chọn khoảng ngày trên thanh lọc | Panel lịch trực quan thay cho gõ chuỗi ngày thủ công |
+
+---
+
+### 4. Bàn Lưu Hành (`CirculationDeskView`) & Xử Lý Trả (`ReturnAndCompensationView`)
+Tổng số: **11 patterns**
+
+| # | Pattern | Chương | Vị trí trên UI | Dùng để làm gì & Vì sao phải sử dụng |
+|---|---|---|---|---|
+| 1 | **Two-Panel Selector** | Ch.3 | Trái: Form 3 bước nhập liệu; Phải: Giỏ sách mượn / Chi tiết phiếu & nghĩa vụ tài chính | Vừa thao tác đầu vào vừa thấy ngay kết quả tổng hợp đồng thời |
+| 2 | **Sequence Map** | Ch.4 | 3 huy hiệu số `1 - 2 - 3` đổi màu theo tiến độ (chưa tới → đang làm → dấu tích xanh) | Chỉ rõ thứ tự quy trình tuyến tính *(khác Breadcrumbs phân cấp cha-con)* |
+| 3 | **Illustrated Choices** | Ch.8 | Cặp nút `Mang về nhà` (icon Sách) / `Đọc tại chỗ` (icon Đồng hồ) | Dùng biểu tượng trực quan kèm chữ giúp phân biệt tức thì 2 hình thức mượn |
+| 4 | **Autocompletion** | Ch.8 | Popup gợi ý độc giả (Bước 1) và đầu sách khả dụng (Bước 3) | Dự đoán khi gõ vài ký tự đầu, người dùng vẫn có thể nhập mã vạch trực tiếp |
+| 5 | **Input Prompt** | Ch.8 | Placeholder trong ô tìm thẻ bạn đọc, mã vạch | Gợi ý định dạng bên trong ô để tiết kiệm diện tích |
+| 6 | **Same-Page Error Messages** | Ch.8 | Viền đỏ ô sai + `lblInlineError` ngay trên nút xác nhận | Giữ nguyên dữ liệu đã nhập và chỉ rõ lỗi tại chỗ |
+| 7 | **Prominent "Done" Button** | Ch.6 | Nút `XÁC NHẬN CHO MƯỢN` / `XÁC NHẬN TRẢ SÁCH` nổi bật ở cuối luồng | Kết thúc quy trình rõ ràng theo dòng đọc |
+| 8 | **Progress Indicator** | Ch.6 | Khóa nút & đổi chữ `"Đang xử lý..."` trong lúc ghi CSDL | Báo hiệu đang xử lý và chống bấm đúp |
+| 9 | **Responsive Disclosure** | Ch.5 | `ReturnAndCompensationView`: chỉ mở khối tính tiền phạt khi tổng tiền > 0 | Mở phần tiếp theo dựa trên lựa chọn/trạng thái vừa phát sinh *(khác Extras on Demand)* |
+| 10 | **Button Groups** | Ch.6 | Cụm `Làm mới` + `Xác nhận` đặt cạnh nhau | Gom các hành động kết thúc/đặt lại phiên thao tác |
+| 11 | **Cancelability** | Ch.6 | Nút `Làm mới`, hộp thoại xác nhận trước khi báo mất sách | Ngăn thao tác nhầm gây thay đổi lớn |
 
 ---
 
 ### 5. Hộp Thư Góp Ý (`FeedbackManagementView`)
-Tổng số: **6 patterns**
+Tổng số: **7 patterns**
 
-| # | Pattern | Vị trí trên UI | Dùng để làm gì | Vì sao phải sử dụng |
+| # | Pattern | Chương | Vị trí trên UI | Dùng để làm gì & Vì sao phải sử dụng |
 |---|---|---|---|---|
-| 1 | **Breadcrumbs** | `Trang chủ > Hộp Thư Góp Ý` | Định hướng vị trí và quay về trang chủ | Thống nhất định hướng toàn ứng dụng |
-| 2 | **Two-Panel Selector** | Giao diện Thủ thư/Admin: Trái là bảng góp ý, Phải là `SectionCard` xem toàn bộ nội dung | Chọn 1 dòng bên trái để đọc đầy đủ nội dung dài bên phải mà không cần mở modal | Nội dung góp ý thường dài, bị cắt ngắn trong ô bảng 38px |
-| 3 | **Dynamic Queries** | `SearchField` + `JComboBox` lọc `Chưa xử lý` / `Đã xử lý` | Lọc nhanh các góp ý cần xử lý | Giúp nhân viên không bỏ sót góp ý mới |
-| 4 | **Sortable Table & Row Striping** | `feedbackTable` dùng `styleStandardTable` | Sắp xếp theo thời gian, trạng thái và giữ thẳng hàng khi đọc | Tăng tốc độ quét bảng dữ liệu |
-| 5 | **Input Prompt** | Placeholder trong ô tiêu đề và nội dung (giao diện Độc giả) | Gợi ý cách viết tiêu đề và mô tả sự cố | Giúp độc giả nhập đúng trọng tâm |
-| 6 | **Same-Page Error Messages & Progress Indicator** | `lblReaderError` + khóa nút `Đang gửi...` khi submit | Báo lỗi bỏ trống tại chỗ và chống gửi trùng | Trải nghiệm phản hồi rõ ràng, không mất ngữ cảnh |
+| 1 | **Breadcrumbs** | Ch.4 | `Trang chủ > Hộp Thư Góp Ý & Đánh Giá Dịch Vụ` | Định hướng vị trí trong ứng dụng |
+| 2 | **Two-Panel Selector** | Ch.3 | Staff: Trái là bảng danh sách góp ý, Phải là `SectionCard` đọc chi tiết toàn văn | Đọc nội dung dài mà không cần mở modal rời |
+| 3 | **Dynamic Queries** | Ch.7 | Staff: `SearchField` + `JComboBox` trạng thái lọc tức thì | Tìm nhanh góp ý chưa xử lý |
+| 4 | **Sortable Table & Row Striping** | Ch.7 | Staff: `feedbackTable` | Dễ quét hàng và sắp xếp theo thời gian/trạng thái |
+| 5 | **Smart Menu Items** | Ch.6 | Nút đổi nhãn thành `"Đánh Dấu Đã Xử Lý #<id>"` đúng theo dòng đang chọn | Phản hồi rõ ràng thao tác sẽ áp dụng cho góp ý nào |
+| 6 | **Diagonal Balance** | Ch.5 | Reader: Tiêu đề ở **Trên-Trái**, nút `Gửi Góp Ý` đặt ở **Dưới-Phải** | Cân bằng trọng lượng thị giác theo dòng đọc tự nhiên Trên-Trái → Dưới-Phải |
+| 7 | **Input Prompt & Same-Page Error Messages** | Ch.8 | Reader: Placeholder hướng dẫn + `lblReaderError` báo lỗi tại chỗ | Giữ nguyên form khi thiếu dữ liệu và báo lỗi ngay tại ô thiếu |
 
 ---
 
-### 6. Đăng Nhập (`LoginForm` & `LoginFormPanel`), Đăng Ký (`RegisterForm`), Đổi Mật Khẩu (`UserProfileModalPanel`), Biểu Mẫu Sách (`BookFormModalPanel`)
-Tổng số: **8 patterns**
+### 6. Form Nhập Liệu & Quản Lý (`LoginForm`, `RegisterForm`, `BookFormModalPanel`, `UserProfileModalPanel`, `SystemSettingsView`, `PatronManagementView`, `UserRoleManagementView`, `CategoryManagementView`, `TrashAndRestoreView`, `ReaderMyLoansView`, `ReaderBorrowRegistrationView`)
 
-| # | Pattern | Vị trí trên UI | Dùng để làm gì | Vì sao phải sử dụng |
-|---|---|---|---|---|
-| 1 | **Titled Sections** | `RegisterForm` chia 3 khối: `1. Thông tin cá nhân`, `2. Thông tin liên hệ`, `3. Tài khoản & Bảo mật` | Gom 9 trường nhập liệu thành 3 nhóm logic | Form dài sẽ rất ngợp nếu không phân nhóm rõ ràng |
-| 2 | **Good Defaults** | `LoginFormPanel` nhớ tên đăng nhập & tick `Ghi nhớ`; `BookFormModalPanel` điền sẵn `"978-604-"`, `150000`, `3` cuốn, ngày hôm nay | Giảm số trường người dùng phải gõ tay | Nguyên tắc nhập liệu: cung cấp giá trị mặc định hợp lý bất cứ khi nào có thể |
-| 3 | **Forgiving Format** | `RegisterForm` tự loại bỏ khoảng trắng, dấu `.`, `-` ở SĐT và CCCD trước khi kiểm tra | Chấp nhận các cách gõ quen thuộc như `0905 123 456` | Máy tính nên tự chuẩn hóa dữ liệu thay vì bắt lỗi gò bó người dùng |
-| 4 | **Input Hints** | `PasswordPolicyChecklist` (4 tiêu chí mật khẩu xanh/xám theo thời gian thực) ở `RegisterForm`, `UserProfileModalPanel`, `UserRoleManagementView` | Cho biết ngay mật khẩu đã đủ mạnh chưa trong lúc gõ | Nhãn "Mật khẩu" không đủ nói rõ quy tắc phức tạp (chữ hoa, số, ký tự đặc biệt) |
-| 5 | **Input Prompt** | Placeholder trên toàn bộ các ô nhập liệu | Hiển thị ví dụ dữ liệu ngay trong ô | Tiết kiệm diện tích form và làm rõ định dạng mong muốn |
-| 6 | **Same-Page Error Messages** | Banner lỗi ở `LoginFormPanel`; viền đỏ + nhãn lỗi inline dưới ô/cuối form ở `RegisterForm`, `BookFormModalPanel`, `UserProfileModalPanel` | Báo chính xác trường nào sai ngay trên cùng trang | Người dùng thấy ngay lỗi và sửa tại chỗ mà không phải đóng hộp thoại |
-| 7 | **Prominent "Done" Button & Keyboard Only** | Nút `ĐĂNG NHẬP` / `TẠO TÀI KHOẢN` nổi bật cuối form + `getRootPane().setDefaultButton(...)` | Nhấn `Enter` ở bất kỳ ô nào để gửi form ngay | Hỗ trợ người dùng quen thao tác bàn phím (`Keyboard Only`) |
-| 8 | **Liquid Layout** | `RegisterForm` bọc trong `JScrollPane` và cho phép thay đổi kích thước | Tự cuộn khi màn hình laptop độ phân giải thấp (768p) | Không bị che mất nút `TẠO TÀI KHOẢN` ở đáy cửa sổ |
+- **Titled Sections (Ch.5):** `RegisterForm` chia 3 nhóm đánh số `1. Thông tin cá nhân`, `2. Thông tin liên hệ`, `3. Tài khoản & Bảo mật`.
+- **Right/Left Alignment (Ch.5):** `BookFormModalPanel` và `UserProfileModalPanel` canh lề phải cho nhãn (`SwingConstants.RIGHT`) đối diện ô nhập canh trái tạo trục dọc thẳng tắp dễ quét mắt.
+- **Property Sheet (Ch.5):** `SystemSettingsView` bảng 2 cột `Mã Tham Số | Giá Trị Quy Định` cho phép sửa trực tiếp nhiều thuộc tính và `Lưu Thay Đổi` / `Hủy Thay Đổi`.
+- **Liquid Layout (Ch.5):** `RegisterForm` bọc `JScrollPane` + cho phép resize; lưới `BookCatalogView` tự tính số cột theo chiều rộng cửa sổ.
+- **Good Defaults (Ch.8):** `LoginFormPanel` nhớ tài khoản, `BookFormModalPanel` điền sẵn giá bìa `150000`, `3` cuốn, ISBN `"978-604-"`, ngày hôm nay *(là giá trị thật gửi được ngay, khác Input Prompt)*.
+- **Forgiving Format (Ch.8):** `RegisterForm` tự chuẩn hóa khoảng trắng/dấu gạch ngang ở SĐT và CCCD.
+- **Input Hints (Ch.8):** `PasswordPolicyChecklist` đặt bên ngoài ô mật khẩu (không biến mất khi gõ như Input Prompt) ở `RegisterForm`, `UserProfileModalPanel`, `UserRoleManagementView`.
+- **Preview (Ch.6):** `ReaderBorrowRegistrationView` xem trước ảnh bìa, vị trí kệ và ngày hết hạn trả dự kiến ngay khi chọn sách/hình thức mượn.
+- **Jump to Item (Ch.7):** `BookCatalogView`, `CategoryManagementView`, `PatronManagementView` hỗ trợ gõ chữ cái đầu để nhảy chọn nhanh dòng trên bảng.
 
 ---
 
-### 7. Quản Trị & Trang Chủ (`PatronManagementView`, `UserRoleManagementView`, `SystemSettingsView`, `CategoryManagementView`, `TrashAndRestoreView`, `ReaderMyLoansView`, `ReaderBorrowRegistrationView`, `StaffHomePanel`, `ReaderHomePanel`)
+## II. BẢNG TRA CỨU NHANH THEO 6 CHƯƠNG CỦA `hci_patterns_visual.html`
 
-- **Property Sheet (`SystemSettingsView`)**: Bảng 2 cột `Mã Tham Số | Giá Trị Quy Định` cho phép sửa nhiều dòng cùng lúc, lưu hàng loạt các dòng thay đổi hoặc bấm `Hủy Thay Đổi` (**Cancelability**) để hoàn tác về giá trị gốc, kèm kiểm tra rỗng bằng **Same-Page Error Messages**.
-- **Two-Panel Selector (`ReaderBorrowRegistrationView`)**: Cột trái tìm/chọn sách (có `EmptyStatePanel`), cột phải xem trước bìa, chọn mã vạch, hình thức mượn, xem trước hạn trả và xác nhận (tự đổi nút sang `ĐẶT TRƯỚC` khi hết sách — **Smart Menu Items**).
-- **Dynamic Queries + Sortable Table + Row Striping**: Đồng bộ trên toàn bộ các bảng quản lý (`PatronManagementView`, `UserRoleManagementView`, `CategoryManagementView`, `TrashAndRestoreView`, `ReaderMyLoansView`).
-- **Clear Entry Points + Datatips + Cancelability (`StaffHomePanel`, `ReaderHomePanel`)**: 4 thẻ KPI có tooltip giải thích và click để mở thẳng phân hệ; carousel sách mới có nút `<` `>` điều khiển và tự dừng auto-slide khi rê chuột hoặc rời màn hình.
-
----
-
-## II. BẢNG TRA CỨU NGƯỢC THEO 6 CHƯƠNG SLIDE HCI
-
-| Chương Slide | Tên Pattern trong Slide | Màn hình áp dụng trong XimiLib |
+| Chương | Số Pattern trong tài liệu | Các Pattern XimiLib đã áp dụng thực tế |
 |---|---|---|
-| **Ch. 3: Tổ chức nội dung** | Two-Panel Selector | `CirculationDeskView`, `ReturnAndCompensationView`, `FeedbackManagementView` (Staff), `ReaderBorrowRegistrationView` |
-| | Alternative Views | `BookCatalogView` (Bảng / Lưới ảnh bìa) |
-| | Responsive Disclosure | `SidebarPanel`, `BookCatalogView` (nút Xóa đã chọn), `ReturnAndCompensationView` (khối tiền phạt) |
-| **Ch. 4: Định hướng** | Global Navigation | `SidebarPanel` + TopBar Search (`MainDashboardFrame`) |
-| | Clear Entry Points | TopBar CTA, `StaffHomePanel` KPI Cards & Thao tác nhanh, `UserRoleManagementView` (`+ Thêm nhân viên`) |
-| | Breadcrumbs | `BookCatalogView`, `ReportsDashboardView`, `FeedbackManagementView`, `PatronManagementView`, `UserRoleManagementView`, `SystemSettingsView`, `CategoryManagementView`, `TrashAndRestoreView`, `ReaderMyLoansView` |
-| | Sequence Map | `CirculationDeskView` (Bước 1-2-3), `ReturnAndCompensationView` (Bước 1-2-3) |
-| | Modal Panel & Escape Hatch | `UiModalHelper` (`CLOSE_MODAL` cho popup đọc), `SearchField` (`ESC`), nút `X` đóng popup |
-| **Ch. 5: Bố cục** | Visual Framework | `MainDashboardFrame` + `UITheme` + `BaseViewPanel` |
-| | Center Stage | `ReportsDashboardView`, `BookCatalogView` |
-| | Titled Sections | `RegisterForm` (3 nhóm), `UserProfileModalPanel` |
-| | Card Stack | `TabbedViewPanel` + `TabBar` |
-| | Property Sheet | `SystemSettingsView` |
-| | Liquid Layout | `RegisterForm` (`JScrollPane`), `BookCatalogView` lưới co giãn theo chiều rộng |
-| **Ch. 6: Tác vụ** | Button Groups | `PaginationBar`, `ReturnAndCompensationView` (`Làm mới | Xác nhận`), `SystemSettingsView` (`Hủy | Tải lại | Lưu`) |
-| | Hover Tools | `BookCatalogView` (icon Sửa/Xóa khi hover hàng), `BookCoverTile` (nút hành động khi rê chuột) |
-| | Prominent "Done" Button | `LoginFormPanel`, `RegisterForm`, `CirculationDeskView`, `ReturnAndCompensationView` |
-| | Smart Menu Items | `ReportsDashboardView` (`btnUpdateStatus`), `BookCoverTile` (`Mượn sách`/`Đặt trước`), `PatronManagementView` (khóa gia hạn khi chưa cấp thẻ), `ReaderMyLoansView` (tooltip lý do khóa gia hạn) |
-| | Progress Indicator & Cancelability | `CirculationDeskView` (khóa nút đang xử lý), `BookCatalogView` (hủy `SwingWorker` cũ), `SystemSettingsView` (Hủy thay đổi), `ReaderHomePanel` (dừng auto-slide) |
-| **Ch. 7: Nhập liệu** | Good Defaults | `LoginFormPanel`, `BookFormModalPanel`, `ReaderMyLoansView` |
-| | Forgiving Format | `RegisterForm` (SĐT, CCCD) |
-| | Autocompletion | `CirculationDeskView` (Bước 1 độc giả & Bước 3 sách), `ReturnAndCompensationView` (Bước 1 độc giả) |
-| | Input Hints & Input Prompt | `PasswordPolicyChecklist`, `SearchField`, các ô nhập trong form & modal |
-| | Same-Page Error Messages | `LoginFormPanel`, `RegisterForm`, `BookFormModalPanel`, `UserProfileModalPanel`, `CirculationDeskView`, `ReturnAndCompensationView`, `FeedbackManagementView`, `SystemSettingsView`, `CategoryManagementView`, `UserRoleManagementView` |
-| **Ch. 8: Đồ họa thông tin** | Multi-Y Graph | `TrendChartPanel` (Lượt mượn + Tiền phạt) |
-| | Datatips | `TrendChartPanel` (tooltip hover), `StaffHomePanel` (KPI tooltips), `BookTitleCellRenderer` |
-| | Data Spotlight | `TrendChartPanel` (làm nổi cột đang rê/chọn, làm mờ cột khác) |
-| | Data Brushing | `TrendChartPanel` click ngày lọc bảng trong `ReportsDashboardView` |
-| | Overview Plus Detail | `PaginationBar` (Hiển thị X–Y / Tổng), `BookCatalogView` → `BookDetailModalPanel` |
-| | Dynamic Queries | `BookCatalogView`, `ReportsDashboardView`, `FeedbackManagementView`, `PatronManagementView`, `UserRoleManagementView`, `CategoryManagementView`, `TrashAndRestoreView`, `ReaderMyLoansView`, `ReaderBorrowRegistrationView` |
-| | Row Striping & Sortable Table | `BaseViewPanel.styleStandardTable`, `BookCatalogView`, `TableHeaderRenderer` |
+| **Ch.3: Tổ chức nội dung (IA)** | 7 | `Two-Panel Selector`, `Alternative Views`, `Extras on Demand`, `Intriguing Branches` |
+| **Ch.4: Định hướng (Navigation)** | 10 | `Global Navigation`, `Clear Entry Points`, `Modal Panel`, `Sequence Map`, `Breadcrumbs`, `Escape Hatch` |
+| **Ch.5: Bố cục (Page Layout)** | 11 | `Visual Framework`, `Center Stage`, `Titled Sections`, `Card Stack (Tabs)`, `Right/Left Alignment`, `Diagonal Balance`, `Property Sheet`, `Responsive Disclosure`, `Liquid Layout` |
+| **Ch.6: Tổ chức tác vụ (Actions)** | 11 | `Button Groups`, `Hover Tools`, `Prominent "Done" Button`, `Smart Menu Items`, `Preview`, `Progress Indicator`, `Cancelability` |
+| **Ch.7: Đồ họa thông tin (Info Graphics)** | 13 | `Overview Plus Detail`, `Datatips`, `Data Spotlight`, `Dynamic Queries`, `Data Brushing`, `Row Striping`, `Sortable Table`, `Jump to Item`, `Multi-Y Graph` |
+| **Ch.8: Giao diện nhập liệu (Forms)** | 10 | `Forgiving Format`, `Input Hints`, `Input Prompt`, `Autocompletion`, `Dropdown Chooser`, `Illustrated Choices`, `Good Defaults`, `Same-Page Error Messages` |
+
+---
+
+## III. BỘ CÂU TRẢ LỜI NHANH CÁC ĐIỂM DỄ GÂY BỐI RỐI KHI VẤN ĐÁP
+
+1. **Two-Panel Selector vs Master-Detail:** Không nhất thiết Trái–Phải; Trên–Dưới vẫn là Two-Panel Selector miễn danh sách và chi tiết hiện **đồng thời**.
+2. **Card Stack:** Dù tên là "Card Stack", thanh Tab ngang/dọc chính là Card Stack — miễn bấm tab chỉ **đổi nội dung bên trong**, không đổi ngữ cảnh/trang.
+3. **Sequence Map vs Breadcrumbs:** `Sequence Map` là **thứ tự bước thời gian** (`1 → 2 → 3` ở Bàn lưu hành); `Breadcrumbs` là **cây phân cấp cha → con** (`Trang chủ > Kho Sách`), không phải lịch sử bấm.
+4. **Extras on Demand vs Responsive Disclosure:** `Extras on Demand` giấu **tùy chọn phụ không bắt buộc** (`Bộ lọc nâng cao`); `Responsive Disclosure` mở phần **bắt buộc tiếp theo** tùy lựa chọn (`khối tiền phạt` khi tổng tiền > 0).
+5. **Input Prompt vs Input Hints vs Good Defaults:** `Input Prompt` nằm **trong ô** và biến mất khi gõ; `Input Hints` nằm **ngoài ô** và giữ nguyên khi gõ (`PasswordPolicyChecklist`); `Good Defaults` là **giá trị thật** gửi được ngay.
+6. **Jump to Item vs Dynamic Queries:** `Jump to Item` giữ nguyên toàn bộ bảng và chỉ **nhảy chọn + bôi sáng** dòng khớp chữ cái đầu; `Dynamic Queries` **lọc ẩn** các dòng không khớp.
+7. **Datatips vs Tooltip:** `Datatips` hiện **số liệu chi tiết** của điểm/cột trên biểu đồ (`TrendChartPanel`); Tooltip giải thích chức năng của nút bấm.
+8. **Data Spotlight vs Data Brushing:** `Data Spotlight` làm mờ các cột khác trên cùng biểu đồ; `Data Brushing` chọn trên biểu đồ để tô sáng/lọc đồng bộ sang bảng khác.

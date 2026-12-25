@@ -63,7 +63,7 @@ public class ReaderMyLoansView extends BaseViewPanel {
 
         JButton btnRefresh = UITheme.createPillButton("", UITheme.PRIMARY_TINT, UITheme.ON_TINT);
         btnRefresh.setIcon(IconFactory.createRefreshIcon(UITheme.PRIMARY, 16));
-        btnRefresh.setToolTipText("Làm mới danh sách phiếu mượn");
+        btnRefresh.setToolTipText("Làm mới");
         btnRefresh.setPreferredSize(new Dimension(36, 36));
         btnRefresh.setMargin(new Insets(0, 0, 0, 0));
         btnRefresh.addActionListener(e -> loadDataAsync());
@@ -92,7 +92,34 @@ public class ReaderMyLoansView extends BaseViewPanel {
         card.setOpaque(false);
         card.setBorder(BorderFactory.createEmptyBorder(16, 20, 16, 20));
 
-        loanTable = new JTable(tableModel);
+        loanTable = new JTable(tableModel) {
+            @Override
+            public String getToolTipText(java.awt.event.MouseEvent e) {
+                int viewRow = rowAtPoint(e.getPoint());
+                int viewCol = columnAtPoint(e.getPoint());
+                if (viewRow < 0 || viewCol < 0) return null;
+                int modelCol = convertColumnIndexToModel(viewCol);
+                if (modelCol == 5) {
+                    int modelRow = convertRowIndexToModel(viewRow);
+                    Object val = tableModel.getValueAt(modelRow, 5);
+                    if (val instanceof BorrowTicketDto b) {
+                        int status = b.getStatus();
+                        if (status == LoanTicketStatus.DANG_MUON.getCode() || status == LoanTicketStatus.QUA_HAN.getCode()) {
+                            Rectangle rect = getCellRect(viewRow, viewCol, false);
+                            boolean leftHalf = e.getX() < rect.x + rect.width / 2;
+                            if (leftHalf) {
+                                boolean canRenew = (status == LoanTicketStatus.DANG_MUON.getCode() && !b.isOverdue());
+                                return canRenew ? "Gia hạn" : "Quá hạn (không thể gia hạn)";
+                            }
+                            return "Báo mất";
+                        } else if (status == LoanTicketStatus.CHO_XU_LY_BOI_THUONG.getCode()) {
+                            return "Nộp phạt";
+                        }
+                    }
+                }
+                return null;
+            }
+        };
         loanTable.setFont(UITheme.FONT_REGULAR);
         JScrollPane scroll = styleStandardTable(loanTable, 48, 5);
 
@@ -127,6 +154,10 @@ public class ReaderMyLoansView extends BaseViewPanel {
         main.add(card, BorderLayout.CENTER);
 
         add(main, BorderLayout.CENTER);
+    }
+
+    public void refreshData() {
+        loadDataAsync();
     }
 
     private void loadDataAsync() {
@@ -199,6 +230,7 @@ public class ReaderMyLoansView extends BaseViewPanel {
                         UiModalHelper.showToastSuccess(this, "Đã gia hạn thành công thêm 7 ngày!");
                         loadDataAsync();
                     } catch (Exception ex) {
+                        controller.consume();
                         UiModalHelper.showToastWarning(this, ex.getMessage());
                     }
                 } else if (action == raven.modal.component.SimpleModalBorder.CANCEL_OPTION || action == raven.modal.component.SimpleModalBorder.CLOSE_OPTION) {
@@ -432,17 +464,17 @@ public class ReaderMyLoansView extends BaseViewPanel {
         ActionRenderer() {
             panel.setOpaque(false);
             btnRenew.setIcon(IconFactory.createClockIcon(UITheme.PRIMARY, 16));
-            btnRenew.setToolTipText("Gia hạn mượn sách (+7 ngày)");
+            btnRenew.setToolTipText("Gia hạn");
             btnRenew.setPreferredSize(new Dimension(34, 30));
             btnRenew.setMargin(new Insets(0, 0, 0, 0));
 
             btnReportLoss.setIcon(IconFactory.createWarningIcon(UITheme.DANGER_TEXT, 16));
-            btnReportLoss.setToolTipText("Báo mất sách & xử lý bồi thường");
+            btnReportLoss.setToolTipText("Báo mất");
             btnReportLoss.setPreferredSize(new Dimension(34, 30));
             btnReportLoss.setMargin(new Insets(0, 0, 0, 0));
 
             btnPay.setIcon(IconFactory.createCreditCardIcon(Color.WHITE, 16));
-            btnPay.setToolTipText("Nộp phạt bồi thường qua VietQR");
+            btnPay.setToolTipText("Nộp phạt");
             btnPay.setPreferredSize(new Dimension(34, 30));
             btnPay.setMargin(new Insets(0, 0, 0, 0));
 
@@ -462,7 +494,7 @@ public class ReaderMyLoansView extends BaseViewPanel {
                 if (status == LoanTicketStatus.DANG_MUON.getCode() || status == LoanTicketStatus.QUA_HAN.getCode()) {
                     boolean canRenew = (status == LoanTicketStatus.DANG_MUON.getCode() && !b.isOverdue());
                     btnRenew.setEnabled(canRenew);
-                    btnRenew.setToolTipText(canRenew ? "Gia hạn mượn sách" : "Không thể gia hạn: phiếu đã quá hạn trả");
+                    btnRenew.setToolTipText(canRenew ? "Gia hạn" : "Quá hạn");
                     btnReportLoss.setEnabled(true);
                     panel.add(btnRenew);
                     panel.add(btnReportLoss);
@@ -491,17 +523,17 @@ public class ReaderMyLoansView extends BaseViewPanel {
         ActionEditor() {
             panel.setOpaque(false);
             btnRenew.setIcon(IconFactory.createClockIcon(UITheme.PRIMARY, 16));
-            btnRenew.setToolTipText("Gia hạn mượn sách (+7 ngày)");
+            btnRenew.setToolTipText("Gia hạn");
             btnRenew.setPreferredSize(new Dimension(34, 30));
             btnRenew.setMargin(new Insets(0, 0, 0, 0));
 
             btnReportLoss.setIcon(IconFactory.createWarningIcon(UITheme.DANGER_TEXT, 16));
-            btnReportLoss.setToolTipText("Báo mất sách & xử lý bồi thường");
+            btnReportLoss.setToolTipText("Báo mất");
             btnReportLoss.setPreferredSize(new Dimension(34, 30));
             btnReportLoss.setMargin(new Insets(0, 0, 0, 0));
 
             btnPay.setIcon(IconFactory.createCreditCardIcon(Color.WHITE, 16));
-            btnPay.setToolTipText("Nộp phạt bồi thường qua VietQR");
+            btnPay.setToolTipText("Nộp phạt");
             btnPay.setPreferredSize(new Dimension(34, 30));
             btnPay.setMargin(new Insets(0, 0, 0, 0));
 

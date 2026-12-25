@@ -10,10 +10,17 @@ public class ReturnResultDto {
     private final BigDecimal damageFine;
     private final BigDecimal totalFine;
     private final boolean fullyReturned;
+    private final String fineId;
 
     public ReturnResultDto(String ticketId, String copyBarcode, int overdueDays,
                            BigDecimal overdueFine, BigDecimal damageFine,
                            BigDecimal totalFine, boolean fullyReturned) {
+        this(ticketId, copyBarcode, overdueDays, overdueFine, damageFine, totalFine, fullyReturned, null);
+    }
+
+    public ReturnResultDto(String ticketId, String copyBarcode, int overdueDays,
+                           BigDecimal overdueFine, BigDecimal damageFine,
+                           BigDecimal totalFine, boolean fullyReturned, String fineId) {
         this.ticketId = ticketId;
         this.copyBarcode = copyBarcode;
         this.overdueDays = overdueDays;
@@ -21,6 +28,7 @@ public class ReturnResultDto {
         this.damageFine = damageFine;
         this.totalFine = totalFine;
         this.fullyReturned = fullyReturned;
+        this.fineId = fineId;
     }
 
     public String getTicketId() { return ticketId; }
@@ -30,4 +38,5 @@ public class ReturnResultDto {
     public BigDecimal getDamageFine() { return damageFine; }
     public BigDecimal getTotalFine() { return totalFine; }
     public boolean isFullyReturned() { return fullyReturned; }
+    public String getFineId() { return fineId; }
 }

@@ -51,17 +51,19 @@ public class SystemSettingsView extends BaseViewPanel {
 
         JButton btnDiscard = UITheme.createPillButton("Hủy Thay Đổi", UITheme.TINT_LIGHT, UITheme.TEXT_MAIN);
         btnDiscard.setPreferredSize(new Dimension(120, 36));
-        btnDiscard.setToolTipText("Khôi phục các giá trị chưa lưu về ban đầu");
+        btnDiscard.setToolTipText("Hủy thay đổi");
         btnDiscard.addActionListener(e -> discardChanges());
 
-        JButton btnReload = UITheme.createPillButton("Tải Lại", UITheme.TINT, UITheme.ON_TINT);
-        btnReload.setPreferredSize(new Dimension(90, 36));
-        btnReload.setToolTipText("Tải lại cấu hình quy định từ cơ sở dữ liệu");
+        JButton btnReload = UITheme.createPillButton("", UITheme.TINT, UITheme.ON_TINT);
+        btnReload.setIcon(com.ximilib.presentation.util.IconFactory.createRefreshIcon(UITheme.ON_TINT, 16));
+        btnReload.setPreferredSize(new Dimension(36, 36));
+        btnReload.setMargin(new Insets(0, 0, 0, 0));
+        btnReload.setToolTipText("Tải lại");
         btnReload.addActionListener(e -> loadSettingsAsync());
 
         JButton btnSave = UITheme.createPillButton("Lưu Thay Đổi", UITheme.PRIMARY, Color.WHITE);
         btnSave.setPreferredSize(new Dimension(130, 36));
-        btnSave.setToolTipText("Lưu toàn bộ các tham số quy định đã chỉnh sửa");
+        btnSave.setToolTipText("Lưu thay đổi");
         btnSave.addActionListener(e -> saveAllModifiedSettings());
 
         actions.add(btnDiscard);
@@ -106,7 +108,9 @@ public class SystemSettingsView extends BaseViewPanel {
                         tableModel.addRow(row);
                         originalValues.put(String.valueOf(row[0]), String.valueOf(row[1]));
                     }
-                } catch (Exception ignored) {
+                } catch (Exception ex) {
+                    Throwable cause = (ex.getCause() != null) ? ex.getCause() : ex;
+                    UiModalHelper.showToastError(SystemSettingsView.this, "Lỗi tải cấu hình: " + cause.getMessage());
                 }
             }
         }.execute();
@@ -156,14 +160,20 @@ public class SystemSettingsView extends BaseViewPanel {
             protected Void doInBackground() {
                 for (Map.Entry<String, String> entry : changed.entrySet()) {
                     settingsPort.updateSetting(entry.getKey(), entry.getValue(), user);
-                    originalValues.put(entry.getKey(), entry.getValue());
                 }
                 return null;
             }
 
             @Override
             protected void done() {
-                UiModalHelper.showToastSuccess(SystemSettingsView.this, "Đã lưu " + changed.size() + " tham số thay đổi!");
+                try {
+                    get();
+                    originalValues.putAll(changed);
+                    UiModalHelper.showToastSuccess(SystemSettingsView.this, "Đã lưu " + changed.size() + " tham số thay đổi!");
+                } catch (Exception ex) {
+                    Throwable cause = (ex.getCause() != null) ? ex.getCause() : ex;
+                    UiModalHelper.showToastError(SystemSettingsView.this, "Lỗi lưu cấu hình: " + cause.getMessage());
+                }
             }
         }.execute();
     }

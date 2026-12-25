@@ -89,7 +89,7 @@ public class UserRoleManagementView extends BaseViewPanel {
         JButton btnRefresh = new JButton(IconFactory.createRefreshIcon(UITheme.TEXT_MAIN, 16));
         btnRefresh.setPreferredSize(new Dimension(38, 38));
         btnRefresh.setBackground(UITheme.BG_LIGHT);
-        btnRefresh.setToolTipText("Làm mới danh sách");
+        btnRefresh.setToolTipText("Làm mới");
         btnRefresh.setFocusPainted(false);
         btnRefresh.setCursor(new Cursor(Cursor.HAND_CURSOR));
         btnRefresh.setBorder(new UITheme.RoundedBorder(UITheme.BORDER, 8));
@@ -99,7 +99,7 @@ public class UserRoleManagementView extends BaseViewPanel {
         btnAddStaff.setIcon(IconFactory.createAddUserIcon(Color.WHITE, 16));
         btnAddStaff.setPreferredSize(new Dimension(188, 38));
         btnAddStaff.setMargin(new Insets(6, 12, 6, 12));
-        btnAddStaff.setToolTipText("Cấp tài khoản nhân viên mới");
+        btnAddStaff.setToolTipText("Thêm nhân viên");
         btnAddStaff.addActionListener(e -> showCreateStaffModal());
 
         actions.add(btnRefresh);
@@ -211,9 +211,8 @@ public class UserRoleManagementView extends BaseViewPanel {
         userTable.getColumnModel().getColumn(0).setCellRenderer(new RoleBadgeRenderer());
         userTable.getColumnModel().getColumn(5).setCellRenderer(new StatusBadgeRenderer());
 
-        ActionCellEditor cellEditor = new ActionCellEditor();
-        userTable.getColumnModel().getColumn(6).setCellRenderer(cellEditor);
-        userTable.getColumnModel().getColumn(6).setCellEditor(cellEditor);
+        userTable.getColumnModel().getColumn(6).setCellRenderer(new ActionCellEditor());
+        userTable.getColumnModel().getColumn(6).setCellEditor(new ActionCellEditor());
 
         tableCardLayout = new CardLayout();
         tableCardPanel = new JPanel(tableCardLayout);
@@ -352,11 +351,13 @@ public class UserRoleManagementView extends BaseViewPanel {
                     UITheme.setFieldError(txtPass, null, null);
                     UITheme.setFieldError(txtName, null, null);
                     if (username.isEmpty() || rawPass.isEmpty() || name.isEmpty()) {
+                        controller.consume();
                         UITheme.setFieldError(username.isEmpty() ? txtUser : (rawPass.isEmpty() ? txtPass : txtName),
                             lblErr, "Vui lòng nhập đầy đủ Tên đăng nhập, Mật khẩu và Họ tên.");
                         return;
                     }
                     if (!checklist.isAllSatisfied()) {
+                        controller.consume();
                         UITheme.setFieldError(txtPass, lblErr, "Mật khẩu chưa đáp ứng đủ 4 tiêu chuẩn bảo mật.");
                         return;
                     }
@@ -367,6 +368,7 @@ public class UserRoleManagementView extends BaseViewPanel {
                         UiModalHelper.showToastSuccess(this, "Cấp tài khoản nhân viên thành công!");
                         loadUsersAsync();
                     } catch (Exception ex) {
+                        controller.consume();
                         UITheme.setFieldError(null, lblErr, ex.getMessage());
                     }
                 } else if (action == SimpleModalBorder.CANCEL_OPTION || action == SimpleModalBorder.CLOSE_OPTION) {
@@ -404,6 +406,7 @@ public class UserRoleManagementView extends BaseViewPanel {
                         UiModalHelper.showToastSuccess(this, "Đã cập nhật vai trò thành công!");
                         loadUsersAsync();
                     } catch (Exception ex) {
+                        controller.consume();
                         UiModalHelper.showToastError(this, ex.getMessage());
                     }
                 } else if (action == SimpleModalBorder.CANCEL_OPTION || action == SimpleModalBorder.CLOSE_OPTION) {
@@ -470,6 +473,7 @@ public class UserRoleManagementView extends BaseViewPanel {
                 if (action == SimpleModalBorder.OK_OPTION) {
                     String pass = new String(txtNewPass.getPassword()).trim();
                     if (!checklist.isAllSatisfied()) {
+                        controller.consume();
                         UITheme.setFieldError(txtNewPass, lblErr, "Mật khẩu mới chưa đáp ứng đủ 4 tiêu chuẩn bảo mật.");
                         return;
                     }
@@ -478,6 +482,7 @@ public class UserRoleManagementView extends BaseViewPanel {
                         controller.close();
                         UiModalHelper.showToastSuccess(this, "Đặt lại mật khẩu thành công!");
                     } catch (Exception ex) {
+                        controller.consume();
                         UITheme.setFieldError(txtNewPass, lblErr, ex.getMessage());
                     }
                 } else if (action == SimpleModalBorder.CANCEL_OPTION || action == SimpleModalBorder.CLOSE_OPTION) {
@@ -579,18 +584,21 @@ public class UserRoleManagementView extends BaseViewPanel {
             btnReset.setIcon(IconFactory.createKeyIcon(UITheme.TEXT_MAIN, 14));
 
             btnRole.addActionListener(e -> {
+                UserAccountDto target = currentUser;
                 fireEditingStopped();
-                if (currentUser != null) handleRoleChange(currentUser);
+                if (target != null) handleRoleChange(target);
             });
 
             btnStatus.addActionListener(e -> {
+                UserAccountDto target = currentUser;
                 fireEditingStopped();
-                if (currentUser != null) handleToggleStatus(currentUser);
+                if (target != null) handleToggleStatus(target);
             });
 
             btnReset.addActionListener(e -> {
+                UserAccountDto target = currentUser;
                 fireEditingStopped();
-                if (currentUser != null) handleResetPassword(currentUser);
+                if (target != null) handleResetPassword(target);
             });
 
             panel.add(btnRole);

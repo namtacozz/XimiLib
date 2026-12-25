@@ -301,7 +301,7 @@ public class ReaderBorrowRegistrationView extends BaseViewPanel {
         body.add(bookPreviewCard);
         body.add(Box.createVerticalStrut(10));
 
-        JLabel lblCopySelect = new JLabel("Chọn cuốn sách vật lý (mã vạch khả dụng):");
+        JLabel lblCopySelect = new JLabel("Chọn cuốn sách vật lý (mã sách khả dụng):");
         lblCopySelect.setFont(UITheme.FONT_REGULAR.deriveFont(Font.BOLD, 12f));
         lblCopySelect.setForeground(UITheme.TEXT_MAIN);
         lblCopySelect.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -324,8 +324,8 @@ public class ReaderBorrowRegistrationView extends BaseViewPanel {
 
         btnVeNha = new JToggleButton("Về nhà (14 ngày)");
         btnTaiCho = new JToggleButton("Tại chỗ (Trong ngày)");
-        btnVeNha.setToolTipText("Đăng ký mượn mang về nhà trong 14 ngày");
-        btnTaiCho.setToolTipText("Đăng ký đọc tại chỗ và trả trước 17:00 cùng ngày");
+        btnVeNha.setToolTipText("Mượn về nhà");
+        btnTaiCho.setToolTipText("Đọc tại chỗ");
         btnVeNha.setFont(UITheme.FONT_BOLD);
         btnTaiCho.setFont(UITheme.FONT_BOLD);
         btnVeNha.setFocusPainted(false);
@@ -391,12 +391,12 @@ public class ReaderBorrowRegistrationView extends BaseViewPanel {
         btnConfirmBorrow = UITheme.createPillButton("XÁC NHẬN ĐĂNG KÝ MƯỢN", UITheme.PRIMARY, Color.WHITE);
         btnConfirmBorrow.setFont(new Font("Segoe UI", Font.BOLD, 13));
         btnConfirmBorrow.setPreferredSize(new Dimension(Integer.MAX_VALUE, 40));
-        btnConfirmBorrow.setToolTipText("Gửi yêu cầu đăng ký mượn hoặc đặt trước sách");
+        btnConfirmBorrow.setToolTipText("Đăng ký mượn");
         btnConfirmBorrow.addActionListener(e -> handleConfirmBorrow());
 
         bottomWrap.add(btnConfirmBorrow, BorderLayout.CENTER);
         panel.add(bottomWrap, BorderLayout.SOUTH);
-        updateDueDatePreview();
+        updateLoanTypeToggleUI();
 
         return panel;
     }
@@ -417,13 +417,17 @@ public class ReaderBorrowRegistrationView extends BaseViewPanel {
         if (btnVeNha.isSelected()) {
             btnVeNha.setBackground(UITheme.PRIMARY);
             btnVeNha.setForeground(Color.WHITE);
+            btnVeNha.setIcon(com.ximilib.presentation.util.IconFactory.createBookIcon(Color.WHITE, 14));
             btnTaiCho.setBackground(UITheme.CARD_BG);
             btnTaiCho.setForeground(UITheme.TEXT_MAIN);
+            btnTaiCho.setIcon(com.ximilib.presentation.util.IconFactory.createClockIcon(UITheme.TEXT_MUTED, 14));
         } else {
             btnTaiCho.setBackground(UITheme.PRIMARY);
             btnTaiCho.setForeground(Color.WHITE);
+            btnTaiCho.setIcon(com.ximilib.presentation.util.IconFactory.createClockIcon(Color.WHITE, 14));
             btnVeNha.setBackground(UITheme.CARD_BG);
             btnVeNha.setForeground(UITheme.TEXT_MAIN);
+            btnVeNha.setIcon(com.ximilib.presentation.util.IconFactory.createBookIcon(UITheme.TEXT_MUTED, 14));
         }
         updateDueDatePreview();
     }
@@ -523,6 +527,10 @@ public class ReaderBorrowRegistrationView extends BaseViewPanel {
         worker.execute();
     }
 
+    private boolean isCardEligible() {
+        return userCard != null && userCard.cardActive() && !userCard.cardExpired();
+    }
+
     private void loadAvailableCopiesAsync(String bookId) {
         cmbAvailableCopies.removeAllItems();
         cmbAvailableCopies.addItem("Đang tải danh sách cuốn sách...");
@@ -545,7 +553,7 @@ public class ReaderBorrowRegistrationView extends BaseViewPanel {
                         cmbAvailableCopies.addItem("Hết sách khả dụng trên kệ!");
                         lblBookLocation.setText("Tình trạng: Hiện không còn cuốn nào sẵn sàng trên kệ");
                         lblBookLocation.setForeground(UITheme.DANGER_TEXT);
-                        btnConfirmBorrow.setEnabled(true);
+                        btnConfirmBorrow.setEnabled(isCardEligible());
                         btnConfirmBorrow.setText("ĐẶT TRƯỚC SÁCH KHI CÓ LẠI (RESERVE)");
                         btnConfirmBorrow.setBackground(new Color(217, 119, 6));
                     } else {
@@ -555,7 +563,7 @@ public class ReaderBorrowRegistrationView extends BaseViewPanel {
                         }
                         lblBookLocation.setText("<html>Vị trí kệ: " + copies.get(0).shelfLocation() + " (Còn " + copies.size() + " cuốn sẵn sàng)</html>");
                         lblBookLocation.setForeground(new Color(13, 148, 136));
-                        btnConfirmBorrow.setEnabled(true);
+                        btnConfirmBorrow.setEnabled(isCardEligible());
                         btnConfirmBorrow.setText("XÁC NHẬN ĐĂNG KÝ MƯỢN");
                         btnConfirmBorrow.setBackground(UITheme.PRIMARY);
                     }
@@ -592,7 +600,8 @@ public class ReaderBorrowRegistrationView extends BaseViewPanel {
                         UiModalHelper.showToastSuccess(ReaderBorrowRegistrationView.this,
                             "Đã đặt trước sách thành công! Thư viện sẽ ưu tiên giữ sách cho bạn ngay khi có sách hoàn trả về kệ.");
                     } catch (Exception ex) {
-                        UiModalHelper.showToastError(ReaderBorrowRegistrationView.this, ex.getMessage());
+                        Throwable cause = (ex.getCause() != null) ? ex.getCause() : ex;
+                        UiModalHelper.showToastError(ReaderBorrowRegistrationView.this, cause.getMessage());
                     }
                 }
             };

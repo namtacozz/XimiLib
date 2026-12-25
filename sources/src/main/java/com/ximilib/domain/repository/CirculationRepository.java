@@ -55,6 +55,16 @@ public interface CirculationRepository {
         createFine(fineId, userId, detailId, reason, amount, notes);
     }
 
+    default void updateFine(String fineId, String reason, BigDecimal amount, String notes) {}
+
+    default void updateFine(TransactionContext tx, String fineId, String reason, BigDecimal amount, String notes) {
+        updateFine(fineId, reason, amount, notes);
+    }
+
+    default boolean hasActiveReservation(String userId, String bookId) {
+        return false;
+    }
+
     void updateTicketStatus(String ticketId, int status);
 
     default void updateTicketStatus(TransactionContext tx, String ticketId, int status) {

@@ -1,0 +1,38 @@
+[
+  {
+    "bugId": "BUG-1",
+    "response": "ACCEPT",
+    "analysisSummary": "Confirmed reachable NullPointerException: db/migrations/V2__srs_schema_updates.sql:26 defines Hantranhan as NULL and db/seed/seed_demo_loans.sql inserts active loans without Hantranhan, so ticket.getDueDate() can be null when renewLoan() reaches line 317.",
+    "counterEvidence": "None — no null guard precedes ticket.getDueDate().plusDays(...) at CirculationServiceImpl.java:317."
+  },
+  {
+    "bugId": "BUG-2",
+    "response": "ACCEPT",
+    "analysisSummary": "Verified in SePayPaymentGateway.java:39-75: matchesPaymentCodeAndAmount() does not guard against null/blank paymentCode or non-positive expectedAmount and matches paymentCode across any field in a '{'-split fragment rather than transaction_content. Note: VietQrModalPanel.java:265 currently passes 'XML' + fineTicketId.",
+    "counterEvidence": "None — SePayPaymentGateway.java:63-74 lacks input guards and field-scoped JSON parsing."
+  },
+  {
+    "bugId": "BUG-3",
+    "response": "ACCEPT",
+    "analysisSummary": "Verified in CirculationServiceImpl.java:195-218: when findUnpaidFineByDetailId() returns an existing fineId, the else branch updates ticket status and marks the copy lost without updating the existing fine amount, causing a mismatch with the returned CompensationResultDto.",
+    "counterEvidence": "None — CirculationServiceImpl.java:207-218 performs no fine update."
+  },
+  {
+    "bugId": "BUG-4",
+    "response": "ACCEPT",
+    "analysisSummary": "Verified callers BookDetailModalPanel.java:312-335 and ReaderBorrowRegistrationView.java:580-605 perform no card/overdue/fine/duplicate-reservation checks before calling reserveBook(), and CirculationRepositoryImpl.java:813-825 inserts directly with the 6-digit modulo timestamp ID.",
+    "counterEvidence": "None — neither service nor callers enforce eligibility or collision-free IDs."
+  },
+  {
+    "bugId": "BUG-5",
+    "response": "ACCEPT",
+    "analysisSummary": "Verified in LoginFormPanel.java:427-434: when no remembered_username preference exists, loadRememberedUser() pre-fills staff credentials ('kien.phan' / '123456') directly into the login fields.",
+    "counterEvidence": "None — hardcoded staff credentials are populated directly in production UI code."
+  },
+  {
+    "bugId": "BUG-6",
+    "response": "MANUAL_REVIEW",
+    "analysisSummary": "SecurityUtil.java:67,84 uses AES/ECB/PKCS5Padding (CWE-327). However, UserRepositoryImpl.java:118-130 (existsByCccd) queries `WHERE Cccd = ? OR Cccd = ?` using encryptAes(raw), relying on deterministic encryption for duplicate-CCCD checks. Switching to randomized AES-GCM requires adding a keyed HMAC blind-index column and migrating existing rows.",
+    "counterEvidence": "UserRepositoryImpl.java:118-130 depends on deterministic encryptAes() output for SQL equality lookup."
+  }
+]

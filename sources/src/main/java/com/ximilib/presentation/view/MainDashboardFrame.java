@@ -34,6 +34,7 @@ public class MainDashboardFrame extends JFrame {
 
     private BookCatalogView bookCatalogView;
     private ReaderBorrowRegistrationView readerBorrowView;
+    private ReaderMyLoansView readerMyLoansView;
     private TabbedViewPanel readerTabbedView;
     private TabbedViewPanel bookTabbedView;
     private TabbedViewPanel circulationTabbedView;
@@ -161,6 +162,7 @@ public class MainDashboardFrame extends JFrame {
             cardLayout.show(centerContainer, "QUAN_TRI");
             sidebarPanel.setActiveRoute("Quản trị hệ thống");
         } else if ("Phiếu mượn của tôi".equalsIgnoreCase(r) || "Sách của tôi".equalsIgnoreCase(r) || "MY_LOANS".equalsIgnoreCase(r) || "MY_FINES".equalsIgnoreCase(r)) {
+            if (readerMyLoansView != null) readerMyLoansView.refreshData();
             if (readerTabbedView != null) readerTabbedView.selectTab(0);
             cardLayout.show(centerContainer, "SACH_CUA_TOI");
             sidebarPanel.setActiveRoute("Phiếu mượn của tôi");
@@ -258,10 +260,10 @@ public class MainDashboardFrame extends JFrame {
                 currentUser,
                 () -> navigateTo("Phiếu mượn của tôi")
             );
-            ReaderMyLoansView myLoansView = new ReaderMyLoansView(AppContainer.getInstance().getCirculationService(), currentUser.getId());
+            readerMyLoansView = new ReaderMyLoansView(AppContainer.getInstance().getCirculationService(), currentUser.getId());
             readerTabbedView = new TabbedViewPanel(
                 List.of("Phiếu mượn đang giữ", "Đăng ký mượn mới"),
-                List.of(myLoansView, readerBorrowView)
+                List.of(readerMyLoansView, readerBorrowView)
             );
             centerContainer.add(readerTabbedView, "SACH_CUA_TOI");
         }
@@ -285,7 +287,7 @@ public class MainDashboardFrame extends JFrame {
         JPanel userPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 0));
         userPanel.setOpaque(false);
         userPanel.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        userPanel.setToolTipText("Bấm để xem thông tin tài khoản, đổi mật khẩu và đăng xuất");
+        userPanel.setToolTipText("Tài khoản");
 
         JPanel avatar = new JPanel() {
             @Override
@@ -315,13 +317,13 @@ public class MainDashboardFrame extends JFrame {
         avatar.setPreferredSize(new Dimension(38, 38));
         avatar.setOpaque(false);
         avatar.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        avatar.setToolTipText("Bấm để xem thông tin tài khoản, đổi mật khẩu và đăng xuất");
+        avatar.setToolTipText("Tài khoản");
 
         JPanel greetingBox = new JPanel();
         greetingBox.setOpaque(false);
         greetingBox.setLayout(new BoxLayout(greetingBox, BoxLayout.Y_AXIS));
         greetingBox.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        greetingBox.setToolTipText("Bấm để xem thông tin tài khoản, đổi mật khẩu và đăng xuất");
+        greetingBox.setToolTipText("Tài khoản");
 
         JLabel lblName = new JLabel(currentUser.getFullName());
         lblName.setFont(UITheme.FONT_REGULAR.deriveFont(Font.BOLD, 13f));
@@ -403,7 +405,7 @@ public class MainDashboardFrame extends JFrame {
         if (isGuest) {
             JButton btnRegister = UITheme.createPillButton("Đăng Ký", UITheme.TINT, UITheme.ON_TINT);
             btnRegister.setFont(UITheme.FONT_REGULAR.deriveFont(Font.BOLD, 12f));
-            btnRegister.setToolTipText("Đăng ký tài khoản bạn đọc mới");
+            btnRegister.setToolTipText("Đăng ký");
             btnRegister.addActionListener(e -> {
                 dispose();
                 new com.ximilib.presentation.view.RegisterForm().setVisible(true);
@@ -412,7 +414,7 @@ public class MainDashboardFrame extends JFrame {
 
             JButton btnLogin = UITheme.createPillButton("Đăng Nhập", UITheme.PRIMARY, Color.WHITE);
             btnLogin.setFont(UITheme.FONT_REGULAR.deriveFont(Font.BOLD, 12f));
-            btnLogin.setToolTipText("Đăng nhập vào hệ thống thư viện");
+            btnLogin.setToolTipText("Đăng nhập");
             btnLogin.addActionListener(e -> {
                 dispose();
                 new com.ximilib.presentation.view.LoginForm().setVisible(true);
@@ -421,13 +423,13 @@ public class MainDashboardFrame extends JFrame {
         } else if (!isReader) {
             JButton btnCreateLoan = UITheme.createPillButton("+ Lập phiếu mượn", UITheme.PRIMARY, Color.WHITE);
             btnCreateLoan.setFont(UITheme.FONT_REGULAR.deriveFont(Font.BOLD, 12f));
-            btnCreateLoan.setToolTipText("Mở nhanh Bàn lưu hành để lập phiếu mượn mới");
+            btnCreateLoan.setToolTipText("Lập phiếu mượn");
             btnCreateLoan.addActionListener(e -> navigateTo("Mượn – Trả"));
             actionsPanel.add(btnCreateLoan);
         } else {
             JButton btnDigitalCard = UITheme.createPillButton("Thẻ Thư Viện", UITheme.TINT, UITheme.ON_TINT);
             btnDigitalCard.setFont(UITheme.FONT_REGULAR.deriveFont(Font.BOLD, 12f));
-            btnDigitalCard.setToolTipText("Hiển thị Thẻ thư viện điện tử và mã QR cá nhân");
+            btnDigitalCard.setToolTipText("Thẻ thư viện");
             btnDigitalCard.addActionListener(e -> {
                 String cardId = (currentUser.getCardNumber() != null && !currentUser.getCardNumber().isBlank())
                     ? currentUser.getCardNumber() : currentUser.getId();
@@ -464,7 +466,7 @@ public class MainDashboardFrame extends JFrame {
             bellPanel.setPreferredSize(new Dimension(38, 38));
             bellPanel.setOpaque(false);
             bellPanel.setCursor(new Cursor(Cursor.HAND_CURSOR));
-            bellPanel.setToolTipText("Xem hộp thư thông báo hệ thống");
+            bellPanel.setToolTipText("Thông báo");
             bellPanel.addMouseListener(new MouseAdapter() {
                 @Override
                 public void mousePressed(MouseEvent e) {
@@ -522,6 +524,10 @@ public class MainDashboardFrame extends JFrame {
     public void openBorrowRegistration(com.ximilib.application.dto.BookSummaryDto book) {
         if (currentUser.isGuest()) {
             promptGuestLogin(null);
+            return;
+        }
+        if (!currentUser.isReader()) {
+            navigateTo("Mượn – Trả");
             return;
         }
         if (readerBorrowView != null && book != null) {

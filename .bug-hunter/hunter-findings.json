@@ -1,0 +1,104 @@
+[
+  {
+    "bugId": "BUG-1",
+    "severity": "Medium",
+    "category": "logic",
+    "file": "sources\\src\\main\\java\\com\\ximilib\\application\\service\\impl\\CirculationServiceImpl.java",
+    "lines": "305-318",
+    "claim": "renewLoan() guards against null ticket.getDueDate() on line 305 but unconditionally dereferences ticket.getDueDate().plusDays(...) on line 317, causing a NullPointerException if Hantranhan is NULL in the database.",
+    "evidence": "CirculationServiceImpl.java:305 checks `if (ticket.getDueDate() != null && LocalDateTime.now().isAfter(ticket.getDueDate()))`, then line 317 calls `LocalDateTime newDueDate = ticket.getDueDate().plusDays(LibraryPolicy.getRenewDays());`.",
+    "runtimeTrigger": "Call renewLoan(borrowTicketId, reason) on an active VE_NHA loan ticket (Trangthai = 1) whose Hantranhan column is NULL.",
+    "crossReferences": [
+      "sources\\src\\main\\java\\com\\ximilib\\infrastructure\\persistence\\impl\\CirculationRepositoryImpl.java:850-852"
+    ],
+    "confidenceScore": 92,
+    "confidenceLabel": "high",
+    "stride": "N/A",
+    "cwe": "N/A"
+  },
+  {
+    "bugId": "BUG-2",
+    "severity": "Medium",
+    "category": "security",
+    "file": "sources\\src\\main\\java\\com\\ximilib\\infrastructure\\gateway\\SePayPaymentGateway.java",
+    "lines": "39-75",
+    "claim": "verifyPayment() and matchesPaymentCodeAndAmount() do not reject null/blank paymentCode or non-positive expectedAmount, and match paymentCode anywhere in a '{'-split JSON fragment instead of the transaction_content field.",
+    "evidence": "SePayPaymentGateway.java:63-74 builds `Pattern.compile(\"(?<![A-Za-z0-9])\" + Pattern.quote(paymentCode) + \"(?![A-Za-z0-9])\")` without checking for null/blank paymentCode, defaults null expectedAmount to BigDecimal.ZERO, and splits json on `\\{`.",
+    "runtimeTrigger": "Call verifyPayment(\"\", amount) or verifyPayment(code, null) or receive a SePay transaction JSON where paymentCode appears in another field (e.g., reference/metadata) of a '{'-delimited object.",
+    "crossReferences": [
+      "sources\\src\\main\\java\\com\\ximilib\\presentation\\component\\VietQrModalPanel.java:265"
+    ],
+    "confidenceScore": 84,
+    "confidenceLabel": "medium",
+    "stride": "Tampering",
+    "cwe": "CWE-345"
+  },
+  {
+    "bugId": "BUG-3",
+    "severity": "Medium",
+    "category": "logic",
+    "file": "sources\\src\\main\\java\\com\\ximilib\\application\\service\\impl\\CirculationServiceImpl.java",
+    "lines": "195-225",
+    "claim": "reportLoss() skips creating or updating the fine record when an unpaid fine already exists for the borrow detail, leaving the database fine at the stale amount while returning the newly calculated CompensationResultDto.",
+    "evidence": "CirculationServiceImpl.java:195-218 checks `if (existingFineId == null)` to call `repo.createFine(...)`, and in the `else` branch (lines 207-218) only updates ticket status and marks the copy lost without updating the existing fine amount.",
+    "runtimeTrigger": "Invoke reportLoss(copyBarcode) on a loan detail that already has an unpaid fine (Trangthai = 0) or invoke reportLoss() again on a later day after overdue fines have increased.",
+    "crossReferences": [
+      "sources\\src\\main\\java\\com\\ximilib\\infrastructure\\persistence\\impl\\CirculationRepositoryImpl.java:561-570"
+    ],
+    "confidenceScore": 88,
+    "confidenceLabel": "high",
+    "stride": "N/A",
+    "cwe": "N/A"
+  },
+  {
+    "bugId": "BUG-4",
+    "severity": "Medium",
+    "category": "logic",
+    "file": "sources\\src\\main\\java\\com\\ximilib\\application\\service\\impl\\CirculationServiceImpl.java",
+    "lines": "328-333",
+    "claim": "reserveBook() performs no validation on userId/bookId or patron eligibility (card active/expired, overdue loans, unpaid fines, duplicate reservation) and generates a 6-digit timestamp-modulo ID prone to primary-key collisions.",
+    "evidence": "CirculationServiceImpl.java:328-333 computes `String resId = \"DC-\" + System.currentTimeMillis() % 1000000;` and directly calls `getRepo().createReservation(resId, userId, bookId);`.",
+    "runtimeTrigger": "Call reserveBook(userId, bookId) for a patron with unpaid fines/expired card, or create two reservations within the same millisecond or ~16.6-minute modulo window.",
+    "crossReferences": [
+      "sources\\src\\main\\java\\com\\ximilib\\infrastructure\\persistence\\impl\\CirculationRepositoryImpl.java:813-825"
+    ],
+    "confidenceScore": 86,
+    "confidenceLabel": "high",
+    "stride": "N/A",
+    "cwe": "N/A"
+  },
+  {
+    "bugId": "BUG-5",
+    "severity": "Medium",
+    "category": "security",
+    "file": "sources\\src\\main\\java\\com\\ximilib\\presentation\\component\\LoginFormPanel.java",
+    "lines": "427-434",
+    "claim": "LoginFormPanel pre-fills hardcoded staff credentials ('kien.phan' / '123456') whenever no remembered username is stored in Preferences.",
+    "evidence": "LoginFormPanel.java:427-434 executes `txtIdentifier.setText(\"kien.phan\"); txtPassword.setText(\"123456\");` in the `else` branch of `loadRememberedUser()`.",
+    "runtimeTrigger": "Launch the application on any machine without a saved 'remembered_username' preference; the login form immediately populates and allows one-click sign-in with staff credentials.",
+    "crossReferences": [
+      "sources\\src\\main\\java\\com\\ximilib\\presentation\\util\\UserSession.java:26-30"
+    ],
+    "confidenceScore": 95,
+    "confidenceLabel": "high",
+    "stride": "InfoDisclosure",
+    "cwe": "CWE-798"
+  },
+  {
+    "bugId": "BUG-6",
+    "severity": "Medium",
+    "category": "security",
+    "file": "sources\\src\\main\\java\\com\\ximilib\\infrastructure\\security\\SecurityUtil.java",
+    "lines": "63-92",
+    "claim": "encryptAes() and decryptAes() use AES/ECB/PKCS5Padding without an initialization vector, producing deterministic ciphertext for identical CCCD values.",
+    "evidence": "SecurityUtil.java:67,84 calls `Cipher.getInstance(\"AES/ECB/PKCS5Padding\")` to encrypt and decrypt sensitive national ID (CCCD) numbers.",
+    "runtimeTrigger": "Register multiple readers or inspect the `nguoidung.Cccd` column; identical CCCD inputs always produce identical Base64 ciphertext blocks.",
+    "crossReferences": [
+      "sources\\src\\main\\java\\com\\ximilib\\infrastructure\\persistence\\impl\\UserRepositoryImpl.java:118-130"
+    ],
+    "confidenceScore": 91,
+    "confidenceLabel": "high",
+    "stride": "InfoDisclosure",
+    "cwe": "CWE-327"
+  }
+]

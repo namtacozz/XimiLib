@@ -315,8 +315,10 @@ public class VietQrModalPanel extends JPanel {
                             onConfirmed.run();
                         }
                     } else if (!qrPanel.paymentGateway.isAutoVerifyEnabled()) {
+                        controller.consume();
                         UiModalHelper.showToastWarning(qrPanel, "Chưa cấu hình SePay API Token. Vui lòng thanh toán trực tiếp tại quầy thủ thư.");
                     } else {
+                        controller.consume();
                         UiModalHelper.showToastWarning(qrPanel, "Chưa nhận được giao dịch chuyển khoản khớp mã XML" + fineTicketId + ".");
                     }
                 } else if (action == SimpleModalBorder.CANCEL_OPTION || action == SimpleModalBorder.CLOSE_OPTION) {

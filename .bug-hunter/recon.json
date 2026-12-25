@@ -1,0 +1,46 @@
+{
+  "critical": [
+    "sources\\src\\main\\java\\com\\ximilib\\application\\dto\\LoginResult.java",
+    "sources\\src\\main\\java\\com\\ximilib\\application\\dto\\RegisterRequestDto.java",
+    "sources\\src\\main\\java\\com\\ximilib\\application\\port\\PasswordHasher.java",
+    "sources\\src\\main\\java\\com\\ximilib\\application\\port\\PaymentGateway.java",
+    "sources\\src\\main\\java\\com\\ximilib\\application\\service\\AuthenticationService.java",
+    "sources\\src\\main\\java\\com\\ximilib\\application\\service\\impl\\AuthenticationServiceImpl.java",
+    "sources\\src\\main\\java\\com\\ximilib\\infrastructure\\gateway\\SePayPaymentGateway.java",
+    "sources\\src\\main\\java\\com\\ximilib\\infrastructure\\persistence\\connection\\TransactionCallback.java",
+    "sources\\src\\main\\java\\com\\ximilib\\infrastructure\\persistence\\connection\\VoidTransactionCallback.java",
+    "sources\\src\\main\\java\\com\\ximilib\\infrastructure\\security\\SecurityUtil.java",
+    "sources\\src\\main\\java\\com\\ximilib\\presentation\\component\\LoginFormPanel.java",
+    "sources\\src\\main\\java\\com\\ximilib\\presentation\\component\\PasswordPolicyChecklist.java",
+    "sources\\src\\main\\java\\com\\ximilib\\presentation\\util\\UserSession.java",
+    "sources\\src\\main\\java\\com\\ximilib\\presentation\\view\\LoginForm.java",
+    "sources\\src\\main\\java\\com\\ximilib\\presentation\\view\\RegisterForm.java"
+  ],
+  "high": [
+    "sources\\src\\main\\java\\com\\ximilib\\application\\port\\DashboardQueryPort.java",
+    "sources\\src\\main\\java\\com\\ximilib\\application\\service\\BookCatalogService.java",
+    "sources\\src\\main\\java\\com\\ximilib\\application\\service\\CirculationService.java",
+    "sources\\src\\main\\java\\com\\ximilib\\application\\service\\DashboardService.java",
+    "sources\\src\\main\\java\\com\\ximilib\\application\\service\\impl\\BookCatalogServiceImpl.java",
+    "sources\\src\\main\\java\\com\\ximilib\\application\\service\\impl\\CirculationServiceImpl.java",
+    "sources\\src\\main\\java\\com\\ximilib\\application\\service\\impl\\DashboardServiceImpl.java",
+    "sources\\src\\main\\java\\com\\ximilib\\domain\\model\\BookCopyStatus.java",
+    "sources\\src\\main\\java\\com\\ximilib\\domain\\model\\LibraryPolicy.java",
+    "sources\\src\\main\\java\\com\\ximilib\\domain\\model\\LoanDueClassification.java",
+    "sources\\src\\main\\java\\com\\ximilib\\domain\\model\\LoanTicketStatus.java",
+    "sources\\src\\main\\java\\com\\ximilib\\domain\\model\\LoanType.java",
+    "sources\\src\\main\\java\\com\\ximilib\\domain\\model\\User.java",
+    "sources\\src\\main\\java\\com\\ximilib\\domain\\repository\\BookRepository.java",
+    "sources\\src\\main\\java\\com\\ximilib\\domain\\repository\\CirculationRepository.java"
+  ],
+  "medium": [],
+  "contextOnly": [],
+  "notes": [
+    "sources/pom.xml:15-100 Java 21 desktop app using Swing + FlatLaf 3.5.4 + DJ-Raven UI, MySQL Connector/J 8.3.0 (JDBC DriverManager), jbcrypt 0.4, Apache POI 5.2.5.",
+    "DatabaseConnectionManager.java:32-71 opens a fresh DriverManager.getConnection() per call with 3x retry on transient errors.",
+    "AuthenticationServiceImpl.java:24-25 maintains in-memory ConcurrentHashMap FAILED_ATTEMPTS_CACHE and LOCKED_CACHE alongside DB lockout state.",
+    "SecurityUtil.java:63-92 uses AES/ECB/PKCS5Padding with SHA-256 derived key from DatabaseConfig.getAesKey() for CCCD encryption and BCrypt gensalt(10) for passwords.",
+    "SePayPaymentGateway.java:40-61 calls https://my.sepay.vn/userapi/transactions/list?limit=20 with Bearer token and regex-parses JSON response.",
+    "UserSession.java:9-60 holds in-memory CopyOnWriteArrayList USERS with hardcoded demo credentials and static volatile currentUser."
+  ]
+}

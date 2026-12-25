@@ -75,6 +75,7 @@ public class PatronManagementView extends BaseViewPanel {
         patronTable = new JTable(tableModel);
         patronTable.setFont(UITheme.FONT_REGULAR);
         JScrollPane scroll = styleStandardTable(patronTable, 48, 4);
+        enableJumpToItem(patronTable, 0);
 
         patronTable.getColumnModel().getColumn(0).setPreferredWidth(220);
         patronTable.getColumnModel().getColumn(1).setPreferredWidth(220);
@@ -157,17 +158,25 @@ public class PatronManagementView extends BaseViewPanel {
         String prompt = isLocked ? ("Mở khóa thẻ " + patron.getCardNumber() + "?") : ("Khóa thẻ " + patron.getCardNumber() + "?");
 
         UiModalHelper.showConfirm(this, "Xác nhận", prompt, () -> {
-            authService.updateCardStatus(patron.getCardNumber(), newStatus);
-            UiModalHelper.showToastSuccess(this, "Đã cập nhật trạng thái thẻ thành công!");
-            loadPatronsAsync(txtSearch.getText().trim());
+            try {
+                authService.updateCardStatus(patron.getCardNumber(), newStatus);
+                UiModalHelper.showToastSuccess(this, "Đã cập nhật trạng thái thẻ thành công!");
+                loadPatronsAsync(txtSearch.getText().trim());
+            } catch (Exception ex) {
+                UiModalHelper.showToastError(this, "Lỗi cập nhật thẻ: " + ex.getMessage());
+            }
         });
     }
 
     private void extendCard(PatronDto patron) {
         UiModalHelper.showConfirm(this, "Gia hạn thẻ", "Gia hạn thẻ " + patron.getCardNumber() + " thêm 365 ngày?", () -> {
-            authService.extendCardValidity(patron.getCardNumber(), 365);
-            UiModalHelper.showToastSuccess(this, "Đã gia hạn thẻ thêm 365 ngày thành công!");
-            loadPatronsAsync(txtSearch.getText().trim());
+            try {
+                authService.extendCardValidity(patron.getCardNumber(), 365);
+                UiModalHelper.showToastSuccess(this, "Đã gia hạn thẻ thêm 365 ngày thành công!");
+                loadPatronsAsync(txtSearch.getText().trim());
+            } catch (Exception ex) {
+                UiModalHelper.showToastError(this, "Lỗi gia hạn thẻ: " + ex.getMessage());
+            }
         });
     }
 
@@ -176,8 +185,8 @@ public class PatronManagementView extends BaseViewPanel {
         JPanel form = new JPanel(new GridLayout(6, 2, 8, 8));
         form.setPreferredSize(new Dimension(420, 260));
 
-        JTextField txtName = new JTextField(patron.getFullName());
-        JTextField txtEmail = new JTextField(patron.getEmail());
+        JLabel lblName = new JLabel(patron.getFullName());
+        JLabel lblEmail = new JLabel(patron.getEmail() != null ? patron.getEmail() : "-");
         JLabel lblCard = new JLabel(patron.getCardNumber() != null ? patron.getCardNumber() : "Chưa cấp");
         JLabel lblExpiry = new JLabel(patron.getExpiryDate() != null ? patron.getExpiryDate().toString() : "-");
         boolean isLocked = "KHOA".equalsIgnoreCase(patron.getCardStatus()) || "0".equals(patron.getCardStatus());
@@ -186,9 +195,9 @@ public class PatronManagementView extends BaseViewPanel {
         lblStatus.setForeground(isLocked ? UITheme.DANGER_TEXT : UITheme.SUCCESS_TEXT);
 
         form.add(new JLabel("Họ và tên:"));
-        form.add(txtName);
+        form.add(lblName);
         form.add(new JLabel("Email:"));
-        form.add(txtEmail);
+        form.add(lblEmail);
         form.add(new JLabel("Số thẻ:"));
         form.add(lblCard);
         form.add(new JLabel("Hạn thẻ:"));
@@ -200,9 +209,13 @@ public class PatronManagementView extends BaseViewPanel {
         btnDelete.addActionListener(e -> {
             UiModalHelper.closeModal("PATRON_EDIT");
             UiModalHelper.showConfirm(this, "Xác nhận", "Vô hiệu hóa bạn đọc " + patron.getFullName() + "?", () -> {
-                authService.toggleUserStatus(patron.getUserId(), false);
-                UiModalHelper.showToastSuccess(this, "Đã cập nhật trạng thái hồ sơ!");
-                loadPatronsAsync(txtSearch.getText().trim());
+                try {
+                    authService.toggleUserStatus(patron.getUserId(), false);
+                    UiModalHelper.showToastSuccess(this, "Đã cập nhật trạng thái hồ sơ!");
+                    loadPatronsAsync(txtSearch.getText().trim());
+                } catch (Exception ex) {
+                    UiModalHelper.showToastError(this, "Lỗi vô hiệu hóa hồ sơ: " + ex.getMessage());
+                }
             });
         });
         form.add(new JLabel("Thao tác nâng cao:"));
@@ -211,18 +224,10 @@ public class PatronManagementView extends BaseViewPanel {
         UiModalHelper.showCustomModal(
             this,
             "PATRON_EDIT",
-            "Chi tiết & Chỉnh sửa hồ sơ độc giả",
+            "Chi tiết hồ sơ độc giả",
             form,
-            raven.modal.component.SimpleModalBorder.OK_CANCEL_OPTION,
-            (controller, action) -> {
-                if (action == raven.modal.component.SimpleModalBorder.OK_OPTION) {
-                    controller.close();
-                    UiModalHelper.showToastSuccess(this, "Đã lưu cập nhật thông tin!");
-                    loadPatronsAsync(txtSearch.getText().trim());
-                } else if (action == raven.modal.component.SimpleModalBorder.CANCEL_OPTION || action == raven.modal.component.SimpleModalBorder.CLOSE_OPTION) {
-                    controller.close();
-                }
-            }
+            raven.modal.component.SimpleModalBorder.CLOSE_OPTION,
+            (controller, action) -> controller.close()
         );
     }
 
@@ -301,8 +306,8 @@ public class PatronManagementView extends BaseViewPanel {
                     ? IconFactory.createLockIcon(UITheme.DANGER_TEXT, 16)
                     : IconFactory.createUnlockIcon(UITheme.SUCCESS_TEXT, 16));
                 btnLock.setBackground(isLocked ? UITheme.DANGER_BG : UITheme.SUCCESS_BG);
-                btnLock.setToolTipText(noCard ? "Chưa cấp thẻ" : (isLocked ? "Thẻ đang bị khóa - Bấm để mở khóa" : "Thẻ đang mở khóa - Bấm để khóa thẻ"));
-                btnExtend.setToolTipText(noCard ? "Chưa cấp thẻ để gia hạn" : "Gia hạn thẻ (+365 ngày)");
+                btnLock.setToolTipText(noCard ? "Chưa cấp thẻ" : (isLocked ? "Mở khóa thẻ" : "Khóa thẻ"));
+                btnExtend.setToolTipText(noCard ? "Chưa cấp thẻ" : "Gia hạn thẻ");
                 btnExtend.setIcon(IconFactory.createClockIcon(noCard ? UITheme.TEXT_MUTED : UITheme.SUCCESS_TEXT, 16));
                 btnEdit.setIcon(IconFactory.createEditIcon(UITheme.PRIMARY, 16));
             }

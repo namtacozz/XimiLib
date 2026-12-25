@@ -205,7 +205,7 @@ public class BookCatalogView extends BaseViewPanel {
             JButton btnAddBook = UITheme.createPillButton("+ Thêm Sách Mới", UITheme.PRIMARY, Color.WHITE);
             btnAddBook.setFont(UITheme.FONT_BOLD);
             btnAddBook.setPreferredSize(new Dimension(155, 38));
-            btnAddBook.setToolTipText("Thêm một đầu sách mới vào kho thư viện");
+            btnAddBook.setToolTipText("Thêm sách mới");
             btnAddBook.addActionListener(e -> BookFormModalPanel.show(this, null, this::loadDataAsync));
             JPanel btnWrap = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 8));
             btnWrap.setOpaque(false);
@@ -326,7 +326,7 @@ public class BookCatalogView extends BaseViewPanel {
 
         btnBulkDelete = UITheme.createPillButton("Xóa đã chọn", UITheme.DANGER_BG, UITheme.DANGER_TEXT);
         btnBulkDelete.setFont(UITheme.FONT_BADGE);
-        btnBulkDelete.setToolTipText("Xóa mềm các đầu sách đang được tích chọn");
+        btnBulkDelete.setToolTipText("Xóa đã chọn");
         btnBulkDelete.setVisible(false);
         btnBulkDelete.addActionListener(e -> handleBulkDelete());
         if (canManage) {
@@ -338,7 +338,7 @@ public class BookCatalogView extends BaseViewPanel {
 
         txtSearch = new SearchField("Tìm theo tên sách, tác giả, mã sách...");
         txtSearch.setPreferredSize(new Dimension(220, 36));
-        txtSearch.setToolTipText("Nhập từ khóa tên sách, tác giả hoặc mã sách (Ctrl+F)");
+        txtSearch.setToolTipText("Tìm sách (Ctrl+F)");
         txtSearch.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
             @Override public void insertUpdate(javax.swing.event.DocumentEvent e) { triggerDebounceSearch(); }
             @Override public void removeUpdate(javax.swing.event.DocumentEvent e) { triggerDebounceSearch(); }
@@ -350,7 +350,7 @@ public class BookCatalogView extends BaseViewPanel {
         cmbCategory.setBackground(UITheme.CARD_BG);
         cmbCategory.setForeground(UITheme.TEXT_MAIN);
         cmbCategory.setPreferredSize(new Dimension(145, 36));
-        cmbCategory.setToolTipText("Lọc sách theo thể loại");
+        cmbCategory.setToolTipText("Lọc thể loại");
         cmbCategory.putClientProperty("JComponent.roundRect", true);
         cmbCategory.addItem(new CategoryItem(null, "Tất cả thể loại"));
 
@@ -368,7 +368,7 @@ public class BookCatalogView extends BaseViewPanel {
         cmbAvailability.setBackground(UITheme.CARD_BG);
         cmbAvailability.setForeground(UITheme.TEXT_MAIN);
         cmbAvailability.setPreferredSize(new Dimension(135, 36));
-        cmbAvailability.setToolTipText("Lọc theo tình trạng còn sách hoặc hết sách");
+        cmbAvailability.setToolTipText("Lọc tình trạng");
         cmbAvailability.putClientProperty("JComponent.roundRect", true);
         cmbAvailability.addItem(new AvailabilityItem(BookSearchCriteria.AvailabilityFilter.ALL, "Tất cả tình trạng"));
         cmbAvailability.addItem(new AvailabilityItem(BookSearchCriteria.AvailabilityFilter.AVAILABLE_ONLY, "Còn sách"));
@@ -446,8 +446,37 @@ public class BookCatalogView extends BaseViewPanel {
 
         bookTable.getTableHeader().setDefaultRenderer(new TableHeaderRenderer(tableModel, selectedBookIds, this::updateBulkDeleteButton));
         bookTable.getTableHeader().setPreferredSize(new Dimension(0, 42));
+        if (canManage) {
+            bookTable.getTableHeader().addMouseListener(new java.awt.event.MouseAdapter() {
+                @Override
+                public void mouseClicked(java.awt.event.MouseEvent e) {
+                    int viewCol = bookTable.getTableHeader().columnAtPoint(e.getPoint());
+                    if (viewCol >= 0 && bookTable.convertColumnIndexToModel(viewCol) == 0 && tableModel.getRowCount() > 0) {
+                        boolean allSelected = true;
+                        for (int r = 0; r < tableModel.getRowCount(); r++) {
+                            BookSummaryDto b = tableModel.getBookAt(r);
+                            if (b != null && !selectedBookIds.contains(b.getBookId())) {
+                                allSelected = false;
+                                break;
+                            }
+                        }
+                        for (int r = 0; r < tableModel.getRowCount(); r++) {
+                            BookSummaryDto b = tableModel.getBookAt(r);
+                            if (b != null) {
+                                if (allSelected) selectedBookIds.remove(b.getBookId());
+                                else selectedBookIds.add(b.getBookId());
+                            }
+                        }
+                        tableModel.fireTableDataChanged();
+                        bookTable.getTableHeader().repaint();
+                        updateBulkDeleteButton();
+                    }
+                }
+            });
+        }
 
         configureColumns();
+        enableJumpToItem(bookTable, canManage ? 1 : 0);
 
         javax.swing.table.TableRowSorter<BookTableModel> sorter = new javax.swing.table.TableRowSorter<>(tableModel);
         sorter.setSortable(0, false);
@@ -820,7 +849,11 @@ public class BookCatalogView extends BaseViewPanel {
                                 loadDataAsync();
                             });
                         } catch (Exception ex) {
-                            SwingUtilities.invokeLater(() -> loadDataAsync());
+                            Throwable cause = (ex.getCause() != null) ? ex.getCause() : ex;
+                            SwingUtilities.invokeLater(() -> {
+                                UiModalHelper.showToastError(BookCatalogView.this, "Lỗi xóa hàng loạt: " + cause.getMessage());
+                                loadDataAsync();
+                            });
                         }
                     }
                 };

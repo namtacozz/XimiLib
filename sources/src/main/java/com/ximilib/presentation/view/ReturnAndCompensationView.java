@@ -6,6 +6,8 @@ import com.ximilib.application.dto.PatronDto;
 import com.ximilib.application.dto.ReturnResultDto;
 import com.ximilib.application.service.AuthenticationService;
 import com.ximilib.application.service.CirculationService;
+import com.ximilib.domain.event.BookStockChangedEvent;
+import com.ximilib.domain.event.DomainEventPublisher;
 import com.ximilib.domain.repository.CirculationRepository.BorrowDetailInfo;
 import com.ximilib.presentation.component.VietQrModalPanel;
 import com.ximilib.presentation.util.UITheme;
@@ -37,6 +39,11 @@ public class ReturnAndCompensationView extends BaseViewPanel {
 
     private JComboBox<String> cmbBorrowedBooks;
     private final List<BorrowTicketDto> currentActiveLoans = new ArrayList<>();
+    private final DefaultListModel<CopyLoanOption> copyListModel = new DefaultListModel<>();
+    private final java.util.Set<String> selectedCopyBarcodes = new java.util.LinkedHashSet<>();
+    private final java.util.Map<String, String> copyConditions = new java.util.LinkedHashMap<>();
+    private JPanel perBookConditionPanel;
+    private JList<CopyLoanOption> copyCheckList;
     private JTextField txtBarcode;
 
     private JRadioButton radNormal;
@@ -57,10 +64,23 @@ public class ReturnAndCompensationView extends BaseViewPanel {
     private JLabel step1Badge;
     private JLabel step2Badge;
     private JLabel step3Badge;
+    private CardLayout wizardCardLayout;
+    private JPanel wizardStepsPanel;
+    private int currentStep = 1;
+    private JButton btnBack;
+    private JButton btnNext;
     private JButton btnExecute;
+    private boolean isUpdatingBorrowerField = false;
 
     private BorrowDetailInfo currentDetail;
     private BigDecimal currentTotalFee = BigDecimal.ZERO;
+    private JPanel mainSplit;
+    private JPanel leftWorkflowCard;
+    private JPanel rightDetailsCard;
+    private final DefaultListModel<PatronDto> borrowerListModel = new DefaultListModel<>();
+    private final List<PatronDto> allLoadedBorrowers = new ArrayList<>();
+    private final java.util.Map<String, Integer> activeLoanCounts = new java.util.HashMap<>();
+    private JList<PatronDto> borrowerList;
     private Timer borrowerSuggestTimer;
 
     public ReturnAndCompensationView() {
@@ -77,6 +97,10 @@ public class ReturnAndCompensationView extends BaseViewPanel {
 
         setLayout(new BorderLayout(0, 16));
         initUI();
+        DomainEventPublisher.subscribe(BookStockChangedEvent.class, ev -> SwingUtilities.invokeLater(() -> {
+            loadBorrowerListAsync("");
+            if (selectedPatron != null) loadPatronLoans(selectedPatron);
+        }));
     }
 
     private void initUI() {
@@ -97,28 +121,53 @@ public class ReturnAndCompensationView extends BaseViewPanel {
         headerPanel.add(lblSub);
         add(headerPanel, BorderLayout.NORTH);
 
-        JPanel mainSplit = new JPanel(new GridLayout(1, 2, 18, 0));
+        JPanel centerWrap = new JPanel(new BorderLayout(0, 12));
+        centerWrap.setOpaque(false);
+
+        JPanel stepperCard = createBaseCard();
+        stepperCard.setLayout(new GridLayout(1, 3, 12, 0));
+        stepperCard.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
+        stepperCard.add(createStepHeader(1, "Bạn đọc"));
+        stepperCard.add(createStepHeader(2, "Chọn sách"));
+        stepperCard.add(createStepHeader(3, "Tình trạng"));
+        centerWrap.add(stepperCard, BorderLayout.NORTH);
+
+        mainSplit = new JPanel(new BorderLayout(18, 0));
         mainSplit.setOpaque(false);
 
-        mainSplit.add(createLeftWorkflowCard());
-        mainSplit.add(createRightDetailsCard());
+        leftWorkflowCard = createLeftWorkflowCard();
+        rightDetailsCard = createRightDetailsCard();
+        mainSplit.add(leftWorkflowCard, BorderLayout.CENTER);
+        rightDetailsCard.setVisible(false);
 
-        add(mainSplit, BorderLayout.CENTER);
+        centerWrap.add(mainSplit, BorderLayout.CENTER);
+        add(centerWrap, BorderLayout.CENTER);
+        goToStep(1);
+        loadBorrowerListAsync("");
     }
 
     private JPanel createLeftWorkflowCard() {
         JPanel card = createBaseCard();
-        card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
+        card.setLayout(new BorderLayout(0, 12));
 
         JLabel lblCardTitle = new JLabel(UiText.TITLE_RECEIVE_RETURN);
         lblCardTitle.setFont(UITheme.FONT_TITLE);
         lblCardTitle.setForeground(UITheme.TEXT_MAIN);
-        lblCardTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
-        card.add(lblCardTitle);
-        card.add(Box.createVerticalStrut(14));
+        card.add(lblCardTitle, BorderLayout.NORTH);
 
-        card.add(createStepHeader(1, UiText.STEP_SELECT_BORROWER));
-        card.add(Box.createVerticalStrut(6));
+        wizardCardLayout = new CardLayout();
+        wizardStepsPanel = new JPanel(wizardCardLayout);
+        wizardStepsPanel.setOpaque(false);
+
+        JPanel step1 = new JPanel();
+        step1.setOpaque(false);
+        step1.setLayout(new BoxLayout(step1, BoxLayout.Y_AXIS));
+        JLabel lblS1 = new JLabel("Bước 1: Chọn bạn đọc cần trả sách");
+        lblS1.setFont(UITheme.FONT_BOLD);
+        lblS1.setForeground(UITheme.TEXT_MAIN);
+        lblS1.setAlignmentX(Component.LEFT_ALIGNMENT);
+        step1.add(lblS1);
+        step1.add(Box.createVerticalStrut(10));
 
         JPanel borrowerInputBox = new JPanel(new BorderLayout(8, 0));
         borrowerInputBox.setOpaque(false);
@@ -130,28 +179,17 @@ public class ReturnAndCompensationView extends BaseViewPanel {
         txtBorrower.setBorder(new UITheme.RoundedBorder(UITheme.BORDER, 8));
         txtBorrower.putClientProperty("JTextField.placeholderText", UiText.PH_SEARCH_BORROWER);
 
-        JPopupMenu suggestPopup = new JPopupMenu();
-        suggestPopup.setFocusable(false);
-
         txtBorrower.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
             @Override
-            public void insertUpdate(javax.swing.event.DocumentEvent e) { triggerBorrowerSuggest(suggestPopup); }
+            public void insertUpdate(javax.swing.event.DocumentEvent e) { triggerBorrowerFilter(); }
             @Override
-            public void removeUpdate(javax.swing.event.DocumentEvent e) { triggerBorrowerSuggest(suggestPopup); }
+            public void removeUpdate(javax.swing.event.DocumentEvent e) { triggerBorrowerFilter(); }
             @Override
-            public void changedUpdate(javax.swing.event.DocumentEvent e) { triggerBorrowerSuggest(suggestPopup); }
-        });
-        txtBorrower.addFocusListener(new java.awt.event.FocusAdapter() {
-            @Override
-            public void focusLost(java.awt.event.FocusEvent e) {
-                Timer t = new Timer(200, ev -> suggestPopup.setVisible(false));
-                t.setRepeats(false);
-                t.start();
-            }
+            public void changedUpdate(javax.swing.event.DocumentEvent e) { triggerBorrowerFilter(); }
         });
 
         JButton btnSearchBorrower = UITheme.createPillButton(UiText.BTN_SEARCH_SHORT, UITheme.PRIMARY, Color.WHITE);
-        btnSearchBorrower.setToolTipText("Tìm bạn đọc theo tên, email hoặc số thẻ");
+        btnSearchBorrower.setToolTipText("Tìm bạn đọc");
         btnSearchBorrower.setFont(new Font("Segoe UI", Font.BOLD, 12));
         btnSearchBorrower.setPreferredSize(new Dimension(80, 36));
         btnSearchBorrower.setCursor(new Cursor(Cursor.HAND_CURSOR));
@@ -159,31 +197,93 @@ public class ReturnAndCompensationView extends BaseViewPanel {
 
         borrowerInputBox.add(txtBorrower, BorderLayout.CENTER);
         borrowerInputBox.add(btnSearchBorrower, BorderLayout.EAST);
-        card.add(borrowerInputBox);
-        card.add(Box.createVerticalStrut(6));
+        step1.add(borrowerInputBox);
+        step1.add(Box.createVerticalStrut(10));
 
         lblSelectedBorrower = new JLabel(UiText.LBL_PATRON_UNSELECTED);
         lblSelectedBorrower.setFont(UITheme.FONT_SMALL);
         lblSelectedBorrower.setForeground(UITheme.TEXT_MUTED);
         lblSelectedBorrower.setAlignmentX(Component.LEFT_ALIGNMENT);
-        card.add(lblSelectedBorrower);
-        card.add(Box.createVerticalStrut(14));
+        step1.add(lblSelectedBorrower);
+        step1.add(Box.createVerticalStrut(10));
 
-        card.add(createStepHeader(2, UiText.STEP_SELECT_RETURN_BOOK));
-        card.add(Box.createVerticalStrut(6));
+        JLabel lblListTitle = new JLabel("Danh sách bạn đọc (nhấn để chọn):");
+        lblListTitle.setFont(UITheme.FONT_SMALL.deriveFont(Font.BOLD));
+        lblListTitle.setForeground(UITheme.TEXT_MUTED);
+        lblListTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
+        step1.add(lblListTitle);
+        step1.add(Box.createVerticalStrut(6));
+
+        borrowerList = new JList<>(borrowerListModel);
+        borrowerList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        borrowerList.setFixedCellHeight(42);
+        borrowerList.setBackground(UITheme.CARD_BG);
+        borrowerList.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        borrowerList.setCellRenderer((list, p, index, isSelected, cellHasFocus) -> {
+            JPanel row = new JPanel(new BorderLayout(10, 0));
+            row.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 0, 1, 0, UITheme.BORDER),
+                BorderFactory.createEmptyBorder(6, 12, 6, 12)
+            ));
+            row.setBackground(isSelected ? UITheme.TINT : UITheme.getStripedRowBg(false, index));
+            String name = p.getFullName() != null ? p.getFullName() : "";
+            String cardNo = p.getCardNumber() != null ? p.getCardNumber() : "Chưa cấp thẻ";
+            JLabel left = new JLabel(name + "  •  " + cardNo);
+            left.setFont(UITheme.FONT_REGULAR);
+            left.setForeground(UITheme.TEXT_MAIN);
+            int cnt = getActiveLoanCount(p);
+            JLabel right = new JLabel(cnt + " đang mượn");
+            right.setFont(UITheme.FONT_BADGE);
+            right.setForeground(cnt > 0 ? UITheme.PRIMARY : UITheme.TEXT_MUTED);
+            row.add(left, BorderLayout.CENTER);
+            row.add(right, BorderLayout.EAST);
+            return row;
+        });
+        borrowerList.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent e) {
+                PatronDto p = borrowerList.getSelectedValue();
+                if (p != null) {
+                    isUpdatingBorrowerField = true;
+                    try {
+                        txtBorrower.setText(p.getFullName());
+                    } finally {
+                        isUpdatingBorrowerField = false;
+                    }
+                    loadPatronLoans(p);
+                }
+            }
+        });
+        JScrollPane borrowerScroll = new JScrollPane(borrowerList);
+        borrowerScroll.setAlignmentX(Component.LEFT_ALIGNMENT);
+        borrowerScroll.setBorder(BorderFactory.createLineBorder(UITheme.BORDER, 1));
+        borrowerScroll.setPreferredSize(new Dimension(0, 240));
+        borrowerScroll.setMaximumSize(new Dimension(Integer.MAX_VALUE, Integer.MAX_VALUE));
+        borrowerScroll.getVerticalScrollBar().setUnitIncrement(14);
+        step1.add(borrowerScroll);
+
+        JPanel step2 = new JPanel();
+        step2.setOpaque(false);
+        step2.setLayout(new BoxLayout(step2, BoxLayout.Y_AXIS));
+        JLabel lblS2 = new JLabel("Bước 2: Chọn sách từ danh sách hoặc nhập tên / mã sách");
+        lblS2.setFont(UITheme.FONT_BOLD);
+        lblS2.setForeground(UITheme.TEXT_MAIN);
+        lblS2.setAlignmentX(Component.LEFT_ALIGNMENT);
+        step2.add(lblS2);
+        step2.add(Box.createVerticalStrut(10));
 
         cmbBorrowedBooks = new JComboBox<>(new String[]{UiText.PH_SELECT_BOOK_COMBO});
         cmbBorrowedBooks.setFont(UITheme.FONT_REGULAR);
         cmbBorrowedBooks.setBackground(Color.WHITE);
-        cmbBorrowedBooks.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
+        cmbBorrowedBooks.setMaximumSize(new Dimension(Integer.MAX_VALUE, 38));
         cmbBorrowedBooks.setAlignmentX(Component.LEFT_ALIGNMENT);
         cmbBorrowedBooks.addActionListener(e -> onSelectBookFromCombo());
-        card.add(cmbBorrowedBooks);
-        card.add(Box.createVerticalStrut(8));
+        step2.add(cmbBorrowedBooks);
+        step2.add(Box.createVerticalStrut(10));
 
         JPanel scanRow = new JPanel(new BorderLayout(8, 0));
         scanRow.setOpaque(false);
-        scanRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
+        scanRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 38));
         scanRow.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         txtBarcode = new JTextField();
@@ -193,47 +293,134 @@ public class ReturnAndCompensationView extends BaseViewPanel {
         txtBarcode.addActionListener(e -> checkDirectBarcode());
 
         JButton btnCheckBarcode = UITheme.createPillButton(UiText.BTN_CHECK, UITheme.TINT, UITheme.ON_TINT);
-        btnCheckBarcode.setToolTipText("Kiểm tra thông tin phiếu mượn từ mã vạch cuốn sách");
+        btnCheckBarcode.setToolTipText("Kiểm tra mã");
         btnCheckBarcode.setFont(UITheme.FONT_SMALL);
-        btnCheckBarcode.setPreferredSize(new Dimension(86, 36));
+        btnCheckBarcode.setPreferredSize(new Dimension(96, 36));
         btnCheckBarcode.setCursor(new Cursor(Cursor.HAND_CURSOR));
         btnCheckBarcode.addActionListener(e -> checkDirectBarcode());
 
         scanRow.add(txtBarcode, BorderLayout.CENTER);
         scanRow.add(btnCheckBarcode, BorderLayout.EAST);
-        card.add(scanRow);
-        card.add(Box.createVerticalStrut(14));
+        step2.add(scanRow);
+        step2.add(Box.createVerticalStrut(10));
 
-        card.add(createStepHeader(3, UiText.STEP_BOOK_CONDITION));
-        card.add(Box.createVerticalStrut(6));
+        JLabel lblCopyListTitle = new JLabel("Sách bạn đọc đang mượn (nhấn để chọn 1 hoặc nhiều cuốn):");
+        lblCopyListTitle.setFont(UITheme.FONT_SMALL.deriveFont(Font.BOLD));
+        lblCopyListTitle.setForeground(UITheme.TEXT_MUTED);
+        lblCopyListTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
+        step2.add(lblCopyListTitle);
+        step2.add(Box.createVerticalStrut(6));
+
+        copyCheckList = new JList<>(copyListModel);
+        copyCheckList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        copyCheckList.setFixedCellHeight(42);
+        copyCheckList.setBackground(UITheme.CARD_BG);
+        copyCheckList.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        copyCheckList.setCellRenderer((list, opt, index, isSelected, cellHasFocus) -> {
+            JPanel row = new JPanel(new BorderLayout(10, 0));
+            row.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 0, 1, 0, UITheme.BORDER),
+                BorderFactory.createEmptyBorder(6, 12, 6, 12)
+            ));
+            boolean checked = selectedCopyBarcodes.contains(opt.copyBarcode);
+            row.setBackground(checked ? UITheme.TINT : UITheme.getStripedRowBg(false, index));
+            JCheckBox chk = new JCheckBox();
+            chk.setSelected(checked);
+            chk.setOpaque(false);
+            JLabel lbl = new JLabel(opt.copyBarcode + "  •  " + opt.bookTitle + "  (" + opt.ticketId + ")");
+            lbl.setFont(UITheme.FONT_REGULAR);
+            lbl.setForeground(UITheme.TEXT_MAIN);
+            row.add(chk, BorderLayout.WEST);
+            row.add(lbl, BorderLayout.CENTER);
+            return row;
+        });
+        copyCheckList.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent e) {
+                int idx = copyCheckList.locationToIndex(e.getPoint());
+                if (idx >= 0 && idx < copyListModel.size()) {
+                    CopyLoanOption opt = copyListModel.get(idx);
+                    if (selectedCopyBarcodes.contains(opt.copyBarcode)) {
+                        selectedCopyBarcodes.remove(opt.copyBarcode);
+                    } else {
+                        selectedCopyBarcodes.add(opt.copyBarcode);
+                    }
+                    copyCheckList.repaint();
+                    if (!selectedCopyBarcodes.isEmpty()) {
+                        String first = selectedCopyBarcodes.iterator().next();
+                        loadCopyDetail(first);
+                    } else {
+                        clearDetail();
+                    }
+                }
+            }
+        });
+        JScrollPane copyScroll = new JScrollPane(copyCheckList);
+        copyScroll.setAlignmentX(Component.LEFT_ALIGNMENT);
+        copyScroll.setBorder(BorderFactory.createLineBorder(UITheme.BORDER, 1));
+        copyScroll.setPreferredSize(new Dimension(0, 220));
+        copyScroll.setMaximumSize(new Dimension(Integer.MAX_VALUE, Integer.MAX_VALUE));
+        copyScroll.getVerticalScrollBar().setUnitIncrement(14);
+        step2.add(copyScroll);
+
+        JPanel step3 = new JPanel();
+        step3.setOpaque(false);
+        step3.setLayout(new BoxLayout(step3, BoxLayout.Y_AXIS));
+        JLabel lblS3 = new JLabel("Bước 3: Đánh giá tình trạng sách hoàn trả");
+        lblS3.setFont(UITheme.FONT_BOLD);
+        lblS3.setForeground(UITheme.TEXT_MAIN);
+        lblS3.setAlignmentX(Component.LEFT_ALIGNMENT);
+        step3.add(lblS3);
+        step3.add(Box.createVerticalStrut(10));
+
+        perBookConditionPanel = new JPanel();
+        perBookConditionPanel.setLayout(new BoxLayout(perBookConditionPanel, BoxLayout.Y_AXIS));
+        perBookConditionPanel.setBackground(UITheme.CARD_BG);
+        JScrollPane condScroll = new JScrollPane(perBookConditionPanel);
+        condScroll.setAlignmentX(Component.LEFT_ALIGNMENT);
+        condScroll.setBorder(BorderFactory.createLineBorder(UITheme.BORDER, 1));
+        condScroll.setPreferredSize(new Dimension(0, 220));
+        condScroll.setMaximumSize(new Dimension(Integer.MAX_VALUE, Integer.MAX_VALUE));
+        condScroll.getVerticalScrollBar().setUnitIncrement(14);
+        step3.add(condScroll);
 
         radNormal = new JRadioButton(UiText.COND_NORMAL, true);
         radDamaged = new JRadioButton(UiText.COND_DAMAGED);
         radLost = new JRadioButton(UiText.COND_LOST);
-
-        radNormal.setFont(UITheme.FONT_REGULAR);
-        radDamaged.setFont(UITheme.FONT_REGULAR);
-        radLost.setFont(UITheme.FONT_REGULAR);
-        radNormal.setOpaque(false);
-        radDamaged.setOpaque(false);
-        radLost.setOpaque(false);
-
         ButtonGroup bg = new ButtonGroup();
         bg.add(radNormal);
         bg.add(radDamaged);
         bg.add(radLost);
 
-        radNormal.addActionListener(e -> recalculateFine());
-        radDamaged.addActionListener(e -> recalculateFine());
-        radLost.addActionListener(e -> recalculateFine());
+        wizardStepsPanel.add(step1, "STEP1");
+        wizardStepsPanel.add(step2, "STEP2");
+        wizardStepsPanel.add(step3, "STEP3");
+        card.add(wizardStepsPanel, BorderLayout.CENTER);
 
-        card.add(radNormal);
-        card.add(Box.createVerticalStrut(4));
-        card.add(radDamaged);
-        card.add(Box.createVerticalStrut(4));
-        card.add(radLost);
-        card.add(Box.createVerticalGlue());
+        JPanel navWrap = new JPanel(new BorderLayout(8, 0));
+        navWrap.setOpaque(false);
+        navWrap.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createMatteBorder(1, 0, 0, 0, UITheme.BORDER),
+            BorderFactory.createEmptyBorder(10, 0, 0, 0)
+        ));
 
+        btnBack = UITheme.createPillButton("← Quay lại", UITheme.TINT_LIGHT, UITheme.TEXT_MAIN);
+        btnBack.setToolTipText("Quay lại");
+        btnBack.setFont(UITheme.FONT_SMALL);
+        btnBack.setPreferredSize(new Dimension(108, 38));
+        btnBack.addActionListener(e -> goToStep(Math.max(1, currentStep - 1)));
+
+        btnNext = UITheme.createPillButton("Tiếp tục →", UITheme.PRIMARY, Color.WHITE);
+        btnNext.setToolTipText("Tiếp tục");
+        btnNext.setFont(UITheme.FONT_BOLD);
+        btnNext.setPreferredSize(new Dimension(126, 38));
+        btnNext.addActionListener(e -> handleNextStep());
+
+        navWrap.add(btnBack, BorderLayout.WEST);
+        navWrap.add(btnNext, BorderLayout.EAST);
+        card.add(navWrap, BorderLayout.SOUTH);
+
+        goToStep(1);
         return card;
     }
 
@@ -330,15 +517,16 @@ public class ReturnAndCompensationView extends BaseViewPanel {
         JPanel btnGroup = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         btnGroup.setOpaque(false);
 
-        JButton btnReset = UITheme.createPillButton("Làm mới", UITheme.TINT_LIGHT, UITheme.TEXT_MAIN);
-        btnReset.setToolTipText("Xóa dữ liệu đang chọn để kiểm tra cuốn khác");
-        btnReset.setFont(UITheme.FONT_SMALL);
-        btnReset.setPreferredSize(new Dimension(105, 42));
+        JButton btnReset = UITheme.createPillButton("", UITheme.TINT_LIGHT, UITheme.TEXT_MAIN);
+        btnReset.setIcon(IconFactory.createRefreshIcon(UITheme.TEXT_MAIN, 16));
+        btnReset.setToolTipText("Làm mới");
+        btnReset.setPreferredSize(new Dimension(42, 42));
+        btnReset.setMargin(new Insets(0, 0, 0, 0));
         btnReset.setCursor(new Cursor(Cursor.HAND_CURSOR));
         btnReset.addActionListener(e -> resetForm());
 
         btnExecute = UITheme.createPillButton(UiText.BTN_CONFIRM_UPPER, UITheme.PRIMARY, Color.WHITE);
-        btnExecute.setToolTipText("Xác nhận hoàn tất trả sách hoặc thu phạt bồi thường");
+        btnExecute.setToolTipText("Xác nhận trả sách");
         btnExecute.setFont(UITheme.FONT_BOLD);
         btnExecute.setPreferredSize(new Dimension(220, 42));
         btnExecute.setEnabled(false);
@@ -388,83 +576,179 @@ public class ReturnAndCompensationView extends BaseViewPanel {
         text.setFont(new Font("Segoe UI", Font.BOLD, 11));
         text.setForeground(UITheme.PRIMARY);
 
+        p.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        p.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent e) {
+                if (step < currentStep) goToStep(step);
+            }
+        });
         p.add(badge);
         p.add(text);
         return p;
     }
 
     private void updateSequenceMap() {
-        boolean hasPatron = (selectedPatron != null);
-        boolean hasDetail = (currentDetail != null);
-        updateStepBadge(step1Badge, hasPatron ? 2 : (hasDetail ? 2 : 1));
-        updateStepBadge(step2Badge, hasDetail ? 2 : (hasPatron ? 1 : 0));
-        updateStepBadge(step3Badge, hasDetail ? 1 : 0);
+        updateStepBadge(step1Badge, currentStep > 1 ? 2 : 1);
+        updateStepBadge(step2Badge, currentStep > 2 ? 2 : (currentStep == 2 ? 1 : 0));
+        updateStepBadge(step3Badge, currentStep == 3 ? (currentDetail != null ? 2 : 1) : 0);
+        if (btnNext != null) {
+            if (currentStep == 1) btnNext.setEnabled(selectedPatron != null);
+            else if (currentStep == 2) btnNext.setEnabled(currentDetail != null);
+            else btnNext.setEnabled(false);
+        }
+    }
+
+    private void goToStep(int step) {
+        currentStep = step;
+        if (wizardCardLayout != null && wizardStepsPanel != null) {
+            wizardCardLayout.show(wizardStepsPanel, "STEP" + step);
+        }
+        if (btnBack != null) btnBack.setVisible(step > 1);
+        if (btnNext != null) btnNext.setVisible(step < 3);
+        if (mainSplit != null && leftWorkflowCard != null && rightDetailsCard != null) {
+            mainSplit.removeAll();
+            if (step == 3) {
+                rebuildPerBookConditionPanel();
+                recalculateFine();
+                leftWorkflowCard.setPreferredSize(new Dimension(440, 0));
+                mainSplit.add(leftWorkflowCard, BorderLayout.WEST);
+                rightDetailsCard.setVisible(true);
+                mainSplit.add(rightDetailsCard, BorderLayout.CENTER);
+            } else {
+                leftWorkflowCard.setPreferredSize(null);
+                mainSplit.add(leftWorkflowCard, BorderLayout.CENTER);
+                rightDetailsCard.setVisible(false);
+            }
+            mainSplit.revalidate();
+            mainSplit.repaint();
+        }
+        UITheme.setFieldError(null, lblInlineError, null);
+        updateSequenceMap();
+    }
+
+    private void handleNextStep() {
+        if (currentStep == 1) {
+            if (selectedPatron == null) {
+                UITheme.setFieldError(txtBorrower, lblInlineError, "Vui lòng chọn bạn đọc trước khi tiếp tục.");
+                return;
+            }
+            goToStep(2);
+            if (txtBarcode != null) txtBarcode.requestFocusInWindow();
+        } else if (currentStep == 2) {
+            if (currentDetail == null) {
+                UITheme.setFieldError(txtBarcode, lblInlineError, UiText.ERR_SELECT_BOOK_PROMPT);
+                return;
+            }
+            goToStep(3);
+        }
     }
 
     public void loadCopyByBarcode(String barcode) {
         if (barcode == null || barcode.isBlank()) return;
         txtBarcode.setText(barcode.trim());
         loadCopyDetail(barcode.trim());
+        if (currentDetail != null) goToStep(3);
     }
 
-    private void triggerBorrowerSuggest(JPopupMenu popup) {
+    private void triggerBorrowerFilter() {
+        if (isUpdatingBorrowerField) return;
         if (borrowerSuggestTimer != null && borrowerSuggestTimer.isRunning()) {
             borrowerSuggestTimer.stop();
         }
-        borrowerSuggestTimer = new Timer(200, ev -> executeBorrowerSuggest(popup));
+        borrowerSuggestTimer = new Timer(200, ev -> applyBorrowerFilter());
         borrowerSuggestTimer.setRepeats(false);
         borrowerSuggestTimer.start();
     }
 
-    private void executeBorrowerSuggest(JPopupMenu popup) {
-        String query = txtBorrower.getText().trim();
-        if (query.isEmpty()) {
-            popup.setVisible(false);
-            return;
-        }
-        SwingWorker<List<PatronDto>, Void> worker = new SwingWorker<>() {
+    private int getActiveLoanCount(PatronDto p) {
+        if (p == null) return 0;
+        Integer byCard = (p.getCardNumber() != null) ? activeLoanCounts.get(p.getCardNumber()) : null;
+        if (byCard != null) return byCard;
+        Integer byId = (p.getUserId() != null) ? activeLoanCounts.get(p.getUserId()) : null;
+        return byId != null ? byId : 0;
+    }
+
+    private void loadBorrowerListAsync(String query) {
+        new SwingWorker<List<PatronDto>, Void>() {
+            private final java.util.Map<String, Integer> counts = new java.util.HashMap<>();
             @Override
             protected List<PatronDto> doInBackground() {
+                try {
+                    List<BorrowTicketDto> loans = circulationService.getAllLoans("", 1);
+                    if (loans != null) {
+                        for (BorrowTicketDto t : loans) {
+                            if (t.getStatus() == 1 || t.getStatus() == 3 || t.getStatus() == 4) {
+                                int copyCount = 0;
+                                String rawBc = t.getCopyBarcode() != null ? t.getCopyBarcode() : "";
+                                if (!rawBc.isBlank()) {
+                                    for (String s : rawBc.split(";")) {
+                                        if (!s.trim().isEmpty()) copyCount++;
+                                    }
+                                }
+                                if (copyCount == 0) copyCount = 1;
+                                if (t.getCardNumber() != null && !t.getCardNumber().isBlank()) {
+                                    counts.put(t.getCardNumber(), counts.getOrDefault(t.getCardNumber(), 0) + copyCount);
+                                } else if (t.getUserId() != null && !t.getUserId().isBlank()) {
+                                    counts.put(t.getUserId(), counts.getOrDefault(t.getUserId(), 0) + copyCount);
+                                }
+                            }
+                        }
+                    }
+                } catch (Exception ignored) {
+                }
                 return authService.searchPatrons(query);
             }
             @Override
             protected void done() {
                 try {
                     List<PatronDto> patrons = get();
-                    popup.removeAll();
-                    if (patrons != null && !patrons.isEmpty() && txtBorrower.isFocusOwner()) {
-                        int limit = Math.min(patrons.size(), 10);
-                        for (int i = 0; i < limit; i++) {
-                            PatronDto p = patrons.get(i);
-                            JMenuItem item = new JMenuItem(p.getFullName() + " (" + p.getCardNumber() + ")");
-                            item.setFont(UITheme.FONT_REGULAR);
-                            item.addActionListener(e -> {
-                                txtBorrower.setText(p.getFullName());
-                                popup.setVisible(false);
-                                loadPatronLoans(p);
-                            });
-                            popup.add(item);
-                        }
-                        popup.show(txtBorrower, 0, txtBorrower.getHeight());
-                    } else {
-                        popup.setVisible(false);
+                    activeLoanCounts.clear();
+                    activeLoanCounts.putAll(counts);
+                    allLoadedBorrowers.clear();
+                    if (patrons != null) {
+                        allLoadedBorrowers.addAll(patrons);
+                        allLoadedBorrowers.sort((a, b) -> {
+                            int cDiff = Integer.compare(getActiveLoanCount(b), getActiveLoanCount(a));
+                            if (cDiff != 0) return cDiff;
+                            String na = a.getFullName() != null ? a.getFullName() : "";
+                            String nb = b.getFullName() != null ? b.getFullName() : "";
+                            return na.compareToIgnoreCase(nb);
+                        });
                     }
+                    applyBorrowerFilter();
                 } catch (Exception ignored) {
                 }
             }
-        };
-        worker.execute();
+        }.execute();
+    }
+
+    private void applyBorrowerFilter() {
+        String kw = (txtBorrower != null) ? txtBorrower.getText().trim().toLowerCase() : "";
+        borrowerListModel.clear();
+        for (PatronDto p : allLoadedBorrowers) {
+            String name = p.getFullName() != null ? p.getFullName().toLowerCase() : "";
+            String cardNo = p.getCardNumber() != null ? p.getCardNumber().toLowerCase() : "";
+            String email = p.getEmail() != null ? p.getEmail().toLowerCase() : "";
+            if (kw.isEmpty() || name.contains(kw) || cardNo.contains(kw) || email.contains(kw)) {
+                borrowerListModel.addElement(p);
+            }
+        }
     }
 
     private void searchBorrowerDirect() {
         String query = txtBorrower.getText().trim();
         if (query.isEmpty()) return;
         UITheme.setFieldError(txtBorrower, lblInlineError, null);
-        List<PatronDto> patrons = authService.searchPatrons(query);
-        if (patrons != null && !patrons.isEmpty()) {
-            loadPatronLoans(patrons.get(0));
-        } else {
-            UITheme.setFieldError(txtBorrower, lblInlineError, UiText.ERR_BORROWER_NOT_FOUND + query);
+        try {
+            List<PatronDto> patrons = authService.searchPatrons(query);
+            if (patrons != null && !patrons.isEmpty()) {
+                loadPatronLoans(patrons.get(0));
+            } else {
+                UITheme.setFieldError(txtBorrower, lblInlineError, UiText.ERR_BORROWER_NOT_FOUND + query);
+            }
+        } catch (Exception ex) {
+            UITheme.setFieldError(txtBorrower, lblInlineError, "Lỗi tìm bạn đọc: " + ex.getMessage());
         }
     }
 
@@ -472,6 +756,7 @@ public class ReturnAndCompensationView extends BaseViewPanel {
         selectedPatron = patron;
         lblSelectedBorrower.setText("Bạn đọc: " + patron.getFullName() + " (" + patron.getCardNumber() + ")");
         lblSelectedBorrower.setForeground(UITheme.PRIMARY);
+        updateSequenceMap();
 
         SwingWorker<List<BorrowTicketDto>, Void> worker = new SwingWorker<>() {
             @Override
@@ -483,24 +768,41 @@ public class ReturnAndCompensationView extends BaseViewPanel {
                 try {
                     List<BorrowTicketDto> loans = get();
                     currentActiveLoans.clear();
+                    copyListModel.clear();
+                    selectedCopyBarcodes.clear();
                     cmbBorrowedBooks.removeAllItems();
                     if (loans != null && !loans.isEmpty()) {
                         for (BorrowTicketDto ticket : loans) {
-                            if (ticket.getStatus() == 1) {
+                            if (ticket.getStatus() == 1 || ticket.getStatus() == 3 || ticket.getStatus() == 4) {
                                 currentActiveLoans.add(ticket);
-                                String itemText = (ticket.getCopyBarcode() != null ? ticket.getCopyBarcode() : ticket.getTicketId())
-                                    + " - " + ticket.getBookTitle();
-                                cmbBorrowedBooks.addItem(itemText);
+                                String rawBarcodes = ticket.getCopyBarcode() != null ? ticket.getCopyBarcode() : "";
+                                String rawTitles = ticket.getBookTitle() != null ? ticket.getBookTitle() : "";
+                                String[] bcs = rawBarcodes.split(";");
+                                String[] titles = rawTitles.split(";");
+                                for (int i = 0; i < bcs.length; i++) {
+                                    String bc = bcs[i].trim();
+                                    if (!bc.isEmpty()) {
+                                        String t = (i < titles.length) ? titles[i].trim() : rawTitles.trim();
+                                        CopyLoanOption opt = new CopyLoanOption(bc, t, ticket.getTicketId());
+                                        copyListModel.addElement(opt);
+                                        cmbBorrowedBooks.addItem(bc + " - " + t);
+                                    }
+                                }
                             }
                         }
                     }
-                    if (currentActiveLoans.isEmpty()) {
+                    if (copyListModel.isEmpty()) {
                         cmbBorrowedBooks.addItem(UiText.ERR_NO_ACTIVE_LOANS);
                         clearDetail();
                     } else {
-                        onSelectBookFromCombo();
+                        CopyLoanOption first = copyListModel.get(0);
+                        selectedCopyBarcodes.add(first.copyBarcode);
+                        copyCheckList.repaint();
+                        loadCopyDetail(first.copyBarcode);
                     }
-                } catch (Exception ignored) {
+                } catch (Exception ex) {
+                    Throwable cause = (ex.getCause() != null) ? ex.getCause() : ex;
+                    UiModalHelper.showToastError(ReturnAndCompensationView.this, "Lỗi tải phiếu mượn: " + cause.getMessage());
                 }
             }
         };
@@ -509,10 +811,23 @@ public class ReturnAndCompensationView extends BaseViewPanel {
 
     private void onSelectBookFromCombo() {
         int idx = cmbBorrowedBooks.getSelectedIndex();
-        if (idx < 0 || idx >= currentActiveLoans.size()) return;
-        BorrowTicketDto ticket = currentActiveLoans.get(idx);
-        if (ticket.getCopyBarcode() != null) {
-            loadCopyDetail(ticket.getCopyBarcode());
+        if (idx < 0 || idx >= copyListModel.size()) return;
+        CopyLoanOption opt = copyListModel.get(idx);
+        if (opt != null && !opt.copyBarcode.isEmpty()) {
+            selectedCopyBarcodes.add(opt.copyBarcode);
+            if (copyCheckList != null) copyCheckList.repaint();
+            loadCopyDetail(opt.copyBarcode);
+        }
+    }
+
+    private static class CopyLoanOption {
+        final String copyBarcode;
+        final String bookTitle;
+        final String ticketId;
+        CopyLoanOption(String copyBarcode, String bookTitle, String ticketId) {
+            this.copyBarcode = copyBarcode;
+            this.bookTitle = bookTitle;
+            this.ticketId = ticketId;
         }
     }
 
@@ -524,25 +839,82 @@ public class ReturnAndCompensationView extends BaseViewPanel {
 
     private void loadCopyDetail(String barcode) {
         UITheme.setFieldError(txtBarcode, lblInlineError, null);
-        BorrowDetailInfo detail = circulationService.findActiveLoanByCopy(barcode);
-        if (detail == null) {
-            clearDetail();
-            UITheme.setFieldError(txtBarcode, lblInlineError, UiText.ERR_LOAN_NOT_FOUND);
-            return;
+        try {
+            BorrowDetailInfo detail = circulationService.findActiveLoanByCopy(barcode);
+            if (detail == null) {
+                clearDetail();
+                UITheme.setFieldError(txtBarcode, lblInlineError, UiText.ERR_LOAN_NOT_FOUND);
+                return;
+            }
+
+            currentDetail = detail;
+            lblBookTitle.setText("Đầu sách: " + detail.bookTitle());
+            lblCopyBarcode.setText("Mã cuốn: " + detail.copyId());
+            lblTicketId.setText("Mã phiếu: " + detail.ticketId() + " (Mã ĐG: " + detail.userId() + ")");
+            lblDueDate.setText("Hạn hoàn trả: " + (detail.dueDate() != null ? detail.dueDate().format(dateFormatter) : "-"));
+
+            recalculateFine();
+            updateSequenceMap();
+        } catch (Exception ex) {
+            UITheme.setFieldError(txtBarcode, lblInlineError, "Lỗi tra cứu mã cuốn: " + ex.getMessage());
         }
+    }
 
-        currentDetail = detail;
-        lblBookTitle.setText("Đầu sách: " + detail.bookTitle());
-        lblCopyBarcode.setText("Mã cuốn: " + detail.copyId());
-        lblTicketId.setText("Mã phiếu: " + detail.ticketId() + " (Mã ĐG: " + detail.userId() + ")");
-        lblDueDate.setText("Hạn hoàn trả: " + (detail.dueDate() != null ? detail.dueDate().format(dateFormatter) : "-"));
+    private void rebuildPerBookConditionPanel() {
+        if (perBookConditionPanel == null) return;
+        perBookConditionPanel.removeAll();
+        List<String> batch = new ArrayList<>();
+        if (!selectedCopyBarcodes.isEmpty()) batch.addAll(selectedCopyBarcodes);
+        else if (currentDetail != null) batch.add(currentDetail.copyId());
 
-        recalculateFine();
-        updateSequenceMap();
+        for (int i = 0; i < batch.size(); i++) {
+            String bc = batch.get(i);
+            String title = bc;
+            for (int j = 0; j < copyListModel.size(); j++) {
+                CopyLoanOption opt = copyListModel.get(j);
+                if (bc.equals(opt.copyBarcode)) {
+                    title = opt.bookTitle;
+                    break;
+                }
+            }
+            copyConditions.putIfAbsent(bc, "NORMAL");
+            JPanel row = new JPanel(new BorderLayout(8, 0));
+            row.setBackground(UITheme.getStripedRowBg(false, i));
+            row.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 0, 1, 0, UITheme.BORDER),
+                BorderFactory.createEmptyBorder(8, 10, 8, 10)
+            ));
+            row.setMaximumSize(new Dimension(Integer.MAX_VALUE, 48));
+
+            JLabel lbl = new JLabel("<html><b>" + bc + "</b><br>" + title + "</html>");
+            lbl.setFont(UITheme.FONT_SMALL);
+            lbl.setForeground(UITheme.TEXT_MAIN);
+
+            JComboBox<String> cmbCond = new JComboBox<>(new String[]{"Bình thường", "Hư hại nhẹ", "Mất sách"});
+            cmbCond.setFont(UITheme.FONT_SMALL);
+            cmbCond.setPreferredSize(new Dimension(126, 30));
+            String cur = copyConditions.get(bc);
+            cmbCond.setSelectedIndex("LOST".equals(cur) ? 2 : ("DAMAGED".equals(cur) ? 1 : 0));
+            cmbCond.addActionListener(e -> {
+                int sel = cmbCond.getSelectedIndex();
+                copyConditions.put(bc, sel == 2 ? "LOST" : (sel == 1 ? "DAMAGED" : "NORMAL"));
+                recalculateFine();
+            });
+
+            row.add(lbl, BorderLayout.CENTER);
+            row.add(cmbCond, BorderLayout.EAST);
+            perBookConditionPanel.add(row);
+        }
+        perBookConditionPanel.revalidate();
+        perBookConditionPanel.repaint();
     }
 
     private void recalculateFine() {
-        if (currentDetail == null) {
+        List<String> batch = new ArrayList<>();
+        if (!selectedCopyBarcodes.isEmpty()) batch.addAll(selectedCopyBarcodes);
+        else if (currentDetail != null) batch.add(currentDetail.copyId());
+
+        if (batch.isEmpty()) {
             financeCard.setVisible(false);
             lblCleanReturnNotice.setVisible(true);
             lblCleanReturnNotice.setText(UiText.NOTICE_SCAN_PROMPT);
@@ -550,14 +922,43 @@ public class ReturnAndCompensationView extends BaseViewPanel {
             return;
         }
 
-        boolean isLost = radLost.isSelected();
-        boolean isDamaged = radDamaged.isSelected();
+        BigDecimal sumOverdue = BigDecimal.ZERO;
+        BigDecimal sumDamage = BigDecimal.ZERO;
+        BigDecimal sumLoss = BigDecimal.ZERO;
+        int maxOverdueDays = 0;
+        int cntNormal = 0;
+        int cntDamaged = 0;
+        int cntLost = 0;
 
-        CompensationResultDto calc = circulationService.calculateCompensation(currentDetail.copyId(), isLost, isDamaged);
-        currentTotalFee = calc.getTotalAmount() != null ? calc.getTotalAmount() : BigDecimal.ZERO;
+        try {
+            for (String bc : batch) {
+                String cond = copyConditions.getOrDefault(bc, "NORMAL");
+                boolean isLost = "LOST".equals(cond);
+                boolean isDamaged = "DAMAGED".equals(cond);
+                if (isLost) cntLost++;
+                else if (isDamaged) cntDamaged++;
+                else cntNormal++;
 
-        if (calc.getOverdueDays() > 0) {
-            lblOverdueStatus.setText("<html><font color='#dc2626'><b>" + UiText.OVERDUE_PREFIX + calc.getOverdueDays() + UiText.OVERDUE_SUFFIX + "</b></font></html>");
+                CompensationResultDto calc = circulationService.calculateCompensation(bc, isLost, isDamaged);
+                if (calc.getOverdueDays() > maxOverdueDays) maxOverdueDays = calc.getOverdueDays();
+                if (calc.getOverdueFine() != null) sumOverdue = sumOverdue.add(calc.getOverdueFine());
+                if (calc.getTechFee() != null) sumDamage = sumDamage.add(calc.getTechFee());
+                if (calc.getBookLossAmount() != null) sumLoss = sumLoss.add(calc.getBookLossAmount());
+            }
+        } catch (Exception ex) {
+            UITheme.setFieldError(null, lblInlineError, "Lỗi tính phí phạt: " + ex.getMessage());
+            return;
+        }
+
+        currentTotalFee = sumOverdue.add(sumDamage).add(sumLoss);
+        if (batch.size() > 1) {
+            lblBookTitle.setText("Tổng hợp trả: " + batch.size() + " cuốn sách");
+            lblCopyBarcode.setText("Mã cuốn: " + String.join(", ", batch));
+            lblTicketId.setText("Hiện trạng: " + cntNormal + " tốt • " + cntDamaged + " hư hại • " + cntLost + " mất");
+        }
+
+        if (maxOverdueDays > 0) {
+            lblOverdueStatus.setText("<html><font color='#dc2626'><b>" + UiText.OVERDUE_PREFIX + maxOverdueDays + UiText.OVERDUE_SUFFIX + "</b></font></html>");
         } else {
             lblOverdueStatus.setText("<html><font color='#16a34a'>" + UiText.STATUS_IN_LOAN_TERM + "</font></html>");
         }
@@ -565,11 +966,11 @@ public class ReturnAndCompensationView extends BaseViewPanel {
         if (currentTotalFee.compareTo(BigDecimal.ZERO) > 0) {
             financeCard.setVisible(true);
             lblCleanReturnNotice.setVisible(false);
-            lblFineDetail.setText(UiText.FINE_OVERDUE_PREFIX + currencyFormat.format(calc.getOverdueFine())
-                + UiText.FINE_FEE_PREFIX + currencyFormat.format(calc.getTechFee())
-                + (calc.getBookLossAmount().compareTo(BigDecimal.ZERO) > 0 ? UiText.FINE_LOSS_PREFIX + currencyFormat.format(calc.getBookLossAmount()) : ""));
+            lblFineDetail.setText(UiText.FINE_OVERDUE_PREFIX + currencyFormat.format(sumOverdue)
+                + UiText.FINE_FEE_PREFIX + currencyFormat.format(sumDamage)
+                + (sumLoss.compareTo(BigDecimal.ZERO) > 0 ? UiText.FINE_LOSS_PREFIX + currencyFormat.format(sumLoss) : ""));
             lblTotalAmount.setText(UiText.TOTAL_PAY_PREFIX + currencyFormat.format(currentTotalFee));
-            btnExecute.setText("THU PHẠT & XÁC NHẬN TRẢ");
+            btnExecute.setText("THU PHẠT & XÁC NHẬN");
         } else {
             financeCard.setVisible(false);
             lblCleanReturnNotice.setVisible(true);
@@ -582,46 +983,76 @@ public class ReturnAndCompensationView extends BaseViewPanel {
     }
 
     private void executeReturnOrLoss() {
-        if (currentDetail == null) {
+        List<String> batch = new ArrayList<>();
+        if (!selectedCopyBarcodes.isEmpty()) batch.addAll(selectedCopyBarcodes);
+        else if (currentDetail != null) batch.add(currentDetail.copyId());
+
+        if (batch.isEmpty()) {
             UITheme.setFieldError(null, lblInlineError, UiText.ERR_SELECT_BOOK_PROMPT);
             return;
         }
 
-        String barcode = currentDetail.copyId();
+        try {
+            BigDecimal sumFine = BigDecimal.ZERO;
+            List<String> fineIds = new ArrayList<>();
+            for (String bc : batch) {
+                String cond = copyConditions.getOrDefault(bc, "NORMAL");
+                if ("LOST".equals(cond)) {
+                    CompensationResultDto loss = circulationService.reportLoss(bc);
+                    if (loss.getTotalAmount() != null && loss.getTotalAmount().compareTo(BigDecimal.ZERO) > 0) {
+                        sumFine = sumFine.add(loss.getTotalAmount());
+                        if (loss.getFineTicketId() != null) fineIds.add(loss.getFineTicketId());
+                    }
+                } else {
+                    String condLabel = "DAMAGED".equals(cond) ? UiText.COND_LABEL_DAMAGED : UiText.COND_LABEL_NORMAL;
+                    ReturnResultDto ret = circulationService.returnBook(bc, condLabel);
+                    if (ret.getTotalFine() != null && ret.getTotalFine().compareTo(BigDecimal.ZERO) > 0) {
+                        sumFine = sumFine.add(ret.getTotalFine());
+                        if (ret.getFineId() != null) fineIds.add(ret.getFineId());
+                    }
+                }
+            }
 
-        if (radLost.isSelected()) {
-            UiModalHelper.showConfirm(
-                this,
-                "Xác nhận báo mất sách",
-                "Ghi nhận mất cuốn \"" + currentDetail.bookTitle() + "\" (" + barcode + ") và lập phiếu bồi thường?",
-                () -> processLostReturn(barcode)
-            );
-        } else {
-            String cond = radDamaged.isSelected() ? UiText.COND_LABEL_DAMAGED : UiText.COND_LABEL_NORMAL;
-            ReturnResultDto ret = circulationService.returnBook(barcode, cond);
-            if (ret.getTotalFine() != null && ret.getTotalFine().compareTo(BigDecimal.ZERO) > 0) {
-                VietQrModalPanel.show(this, "P-" + barcode, ret.getTotalFine(), true, () -> {
-                    UiModalHelper.showToastSuccess(this, UiText.MSG_RETURN_FINE_PAID + currencyFormat.format(ret.getTotalFine()));
-                    resetForm();
+            if (sumFine.compareTo(BigDecimal.ZERO) > 0) {
+                BigDecimal finalSum = sumFine;
+                String qrRef = fineIds.isEmpty() ? ("P-" + batch.get(0)) : fineIds.get(0);
+                VietQrModalPanel.show(this, qrRef, finalSum, true, () -> {
+                    try {
+                        for (String fid : fineIds) circulationService.payFine(fid, UiText.METHOD_VIETQR);
+                        UiModalHelper.showToastSuccess(this, "Đã xử lý " + batch.size() + " cuốn & thu " + currencyFormat.format(finalSum));
+                        resetForm();
+                    } catch (Exception ex) {
+                        UiModalHelper.showToastError(this, "Lỗi cập nhật thanh toán phạt: " + ex.getMessage());
+                    }
                 });
             } else {
-                UiModalHelper.showToastSuccess(this, UiText.MSG_RETURN_NO_FINE);
+                UiModalHelper.showToastSuccess(this, "Đã hoàn trả thành công " + batch.size() + " cuốn sách!");
                 resetForm();
             }
+        } catch (Exception ex) {
+            UITheme.setFieldError(null, lblInlineError, "Lỗi xử lý trả sách: " + ex.getMessage());
         }
     }
 
     private void processLostReturn(String barcode) {
-        CompensationResultDto loss = circulationService.reportLoss(barcode);
-        if (loss.getTotalAmount() != null && loss.getTotalAmount().compareTo(BigDecimal.ZERO) > 0) {
-            VietQrModalPanel.show(this, loss.getFineTicketId(), loss.getTotalAmount(), true, () -> {
-                circulationService.payFine(loss.getFineTicketId(), UiText.METHOD_VIETQR);
-                UiModalHelper.showToastSuccess(this, UiText.MSG_COMPENSATION_PAID + currencyFormat.format(loss.getTotalAmount()));
+        try {
+            CompensationResultDto loss = circulationService.reportLoss(barcode);
+            if (loss.getTotalAmount() != null && loss.getTotalAmount().compareTo(BigDecimal.ZERO) > 0) {
+                VietQrModalPanel.show(this, loss.getFineTicketId(), loss.getTotalAmount(), true, () -> {
+                    try {
+                        circulationService.payFine(loss.getFineTicketId(), UiText.METHOD_VIETQR);
+                        UiModalHelper.showToastSuccess(this, UiText.MSG_COMPENSATION_PAID + currencyFormat.format(loss.getTotalAmount()));
+                        resetForm();
+                    } catch (Exception ex) {
+                        UiModalHelper.showToastError(this, "Lỗi cập nhật thanh toán bồi thường: " + ex.getMessage());
+                    }
+                });
+            } else {
+                UiModalHelper.showToastSuccess(this, UiText.MSG_LOSS_RECORDED);
                 resetForm();
-            });
-        } else {
-            UiModalHelper.showToastSuccess(this, UiText.MSG_LOSS_RECORDED);
-            resetForm();
+            }
+        } catch (Exception ex) {
+            UITheme.setFieldError(null, lblInlineError, "Lỗi báo mất sách: " + ex.getMessage());
         }
     }
 
@@ -653,9 +1084,12 @@ public class ReturnAndCompensationView extends BaseViewPanel {
         lblSelectedBorrower.setText(UiText.LBL_PATRON_UNSELECTED);
         lblSelectedBorrower.setForeground(UITheme.TEXT_MUTED);
         currentActiveLoans.clear();
+        copyListModel.clear();
+        selectedCopyBarcodes.clear();
+        copyConditions.clear();
         cmbBorrowedBooks.removeAllItems();
         cmbBorrowedBooks.addItem(UiText.PH_SELECT_BOOK_COMBO);
         radNormal.setSelected(true);
-        updateSequenceMap();
+        goToStep(1);
     }
 }

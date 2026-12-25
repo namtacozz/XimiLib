@@ -499,6 +499,38 @@ public class CirculationRepositoryImpl extends BaseJdbcRepository implements Cir
     }
 
     @Override
+    public void updateFine(String fineId, String reason, BigDecimal amount, String notes) {
+        updateFine(null, fineId, reason, amount, notes);
+    }
+
+    @Override
+    public void updateFine(com.ximilib.domain.repository.TransactionContext tx, String fineId, String reason, BigDecimal amount, String notes) {
+        String sql = "UPDATE phieuphat SET Lydophat = ?, Sotienphat = ?, Ghichuphat = ? WHERE Maphieuphat = ? AND Trangthai = 0";
+        if (tx instanceof com.ximilib.infrastructure.persistence.connection.JdbcTransactionContext jdbcTx) {
+            try (PreparedStatement ps = jdbcTx.getConnection().prepareStatement(sql)) {
+                ps.setString(1, reason);
+                ps.setBigDecimal(2, amount);
+                ps.setString(3, notes != null ? notes : "");
+                ps.setString(4, fineId);
+                ps.executeUpdate();
+            } catch (SQLException e) {
+                throw new RuntimeException("Lỗi cập nhật phiếu phạt: " + e.getMessage(), e);
+            }
+            return;
+        }
+        try (Connection conn = connectionManager.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, reason);
+            ps.setBigDecimal(2, amount);
+            ps.setString(3, notes != null ? notes : "");
+            ps.setString(4, fineId);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException("Lỗi cập nhật phiếu phạt: " + e.getMessage(), e);
+        }
+    }
+
+    @Override
     public void updateTicketStatus(String ticketId, int status) {
         updateTicketStatus(null, ticketId, status);
     }
@@ -734,6 +766,22 @@ public class CirculationRepositoryImpl extends BaseJdbcRepository implements Cir
             return 0;
         }
         return 0;
+    }
+
+    @Override
+    public boolean hasActiveReservation(String userId, String bookId) {
+        if (userId == null || userId.isBlank() || bookId == null || bookId.isBlank()) return false;
+        String sql = "SELECT 1 FROM datcho WHERE ID = ? AND Masach = ? AND Trangthai = 1 AND Ngayhethan >= NOW() LIMIT 1";
+        try (Connection conn = connectionManager.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, userId.trim());
+            ps.setString(2, bookId.trim());
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        } catch (SQLException e) {
+            return false;
+        }
     }
 
     @Override

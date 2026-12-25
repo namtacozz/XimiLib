@@ -80,8 +80,8 @@ public class RegisterForm extends JFrame {
         card.setOpaque(false);
         card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
         card.setBorder(BorderFactory.createEmptyBorder(16, 26, 16, 26));
-        card.setPreferredSize(new Dimension(620, 710));
-        card.setMaximumSize(new Dimension(640, 730));
+        card.setMinimumSize(new Dimension(580, 0));
+        card.setMaximumSize(new Dimension(640, Integer.MAX_VALUE));
 
         JLabel lblHeading = new JLabel("Đăng Ký Tài Khoản Bạn Đọc");
         lblHeading.setFont(UITheme.FONT_TITLE_LARGE);
@@ -112,12 +112,12 @@ public class RegisterForm extends JFrame {
 
         card.add(createSectionHeader("2. Thông tin liên hệ"));
         card.add(Box.createVerticalStrut(6));
-        card.add(createFieldGroup("Địa chỉ cư trú hiện tại", txtAddress));
-        card.add(Box.createVerticalStrut(6));
         card.add(createPairRow(
             createFieldGroup("Email *", txtEmail),
             createFieldGroup("Số điện thoại *", txtPhone)
         ));
+        card.add(Box.createVerticalStrut(6));
+        card.add(createFieldGroup("Địa chỉ cư trú hiện tại", txtAddress));
         card.add(Box.createVerticalStrut(10));
 
         card.add(createSectionHeader("3. Tài khoản & Bảo mật"));
@@ -131,6 +131,7 @@ public class RegisterForm extends JFrame {
         card.add(Box.createVerticalStrut(6));
 
         policyChecklist.setAlignmentX(Component.CENTER_ALIGNMENT);
+        policyChecklist.setMaximumSize(new Dimension(Integer.MAX_VALUE, 64));
         card.add(policyChecklist);
 
         lblError = new JLabel(" ");
@@ -151,6 +152,7 @@ public class RegisterForm extends JFrame {
 
         JPanel loginLinkRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 4, 0));
         loginLinkRow.setOpaque(false);
+        loginLinkRow.setAlignmentX(Component.CENTER_ALIGNMENT);
         JLabel lblHaveAcc = new JLabel("Đã có tài khoản?");
         lblHaveAcc.setFont(UITheme.FONT_SMALL);
         lblHaveAcc.setForeground(UITheme.TEXT_MUTED);
@@ -264,39 +266,47 @@ public class RegisterForm extends JFrame {
     }
 
     private JPanel createSectionHeader(String title) {
-        JPanel p = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        JPanel p = new JPanel(new BorderLayout(8, 0));
         p.setOpaque(false);
         p.setAlignmentX(Component.CENTER_ALIGNMENT);
-        p.setMaximumSize(new Dimension(Integer.MAX_VALUE, 20));
+        p.setMaximumSize(new Dimension(Integer.MAX_VALUE, 22));
         JLabel lbl = new JLabel(title.toUpperCase());
         lbl.setFont(new Font("Segoe UI", Font.BOLD, 11));
         lbl.setForeground(UITheme.PRIMARY);
-        p.add(lbl);
+        JSeparator sep = new JSeparator();
+        sep.setForeground(UITheme.BORDER);
+        JPanel sepWrap = new JPanel(new GridBagLayout());
+        sepWrap.setOpaque(false);
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.weightx = 1.0;
+        sepWrap.add(sep, gbc);
+        p.add(lbl, BorderLayout.WEST);
+        p.add(sepWrap, BorderLayout.CENTER);
         return p;
     }
 
     private JPanel createFieldGroup(String label, JComponent field) {
-        JPanel p = new JPanel();
+        JPanel p = new JPanel(new BorderLayout(0, 4));
         p.setOpaque(false);
-        p.setLayout(new BoxLayout(p, BoxLayout.Y_AXIS));
+        p.setAlignmentX(Component.CENTER_ALIGNMENT);
+        p.setPreferredSize(new Dimension(560, 56));
         p.setMaximumSize(new Dimension(Integer.MAX_VALUE, 56));
 
         JLabel lbl = new JLabel(label);
         lbl.setFont(UITheme.FONT_SMALL.deriveFont(Font.BOLD));
         lbl.setForeground(UITheme.TEXT_MAIN);
-        lbl.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        field.setAlignmentX(Component.LEFT_ALIGNMENT);
-
-        p.add(lbl);
-        p.add(Box.createVerticalStrut(3));
-        p.add(field);
+        p.add(lbl, BorderLayout.NORTH);
+        p.add(field, BorderLayout.CENTER);
         return p;
     }
 
     private JPanel createPairRow(JPanel left, JPanel right) {
         JPanel row = new JPanel(new GridLayout(1, 2, 12, 0));
         row.setOpaque(false);
+        row.setAlignmentX(Component.CENTER_ALIGNMENT);
+        row.setPreferredSize(new Dimension(560, 56));
         row.setMaximumSize(new Dimension(Integer.MAX_VALUE, 56));
         row.add(left);
         row.add(right);

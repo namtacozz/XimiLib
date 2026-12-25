@@ -48,7 +48,7 @@ public class CategoryManagementView extends BaseViewPanel {
         JButton btnAdd = UITheme.createPillButton("+ Thêm thể loại", UITheme.PRIMARY, Color.WHITE);
         btnAdd.setFont(UITheme.FONT_BOLD);
         btnAdd.setPreferredSize(new Dimension(150, 36));
-        btnAdd.setToolTipText("Thêm thể loại sách mới vào danh mục");
+        btnAdd.setToolTipText("Thêm thể loại");
         btnAdd.addActionListener(e -> showAddCategoryDialog());
 
         rightBox.add(txtSearch);
@@ -77,6 +77,7 @@ public class CategoryManagementView extends BaseViewPanel {
         categoryTable = new JTable(tableModel);
         categoryTable.setFont(UITheme.FONT_REGULAR);
         JScrollPane scroll = styleStandardTable(categoryTable, 44, 2);
+        enableJumpToItem(categoryTable, 1);
 
         categoryTable.getColumnModel().getColumn(0).setPreferredWidth(80);
         categoryTable.getColumnModel().getColumn(0).setMaxWidth(100);
@@ -84,9 +85,8 @@ public class CategoryManagementView extends BaseViewPanel {
         categoryTable.getColumnModel().getColumn(2).setPreferredWidth(140);
         categoryTable.getColumnModel().getColumn(2).setMaxWidth(160);
 
-        ActionCell actionCell = new ActionCell();
-        categoryTable.getColumnModel().getColumn(2).setCellRenderer(actionCell);
-        categoryTable.getColumnModel().getColumn(2).setCellEditor(actionCell);
+        categoryTable.getColumnModel().getColumn(2).setCellRenderer(new ActionCell());
+        categoryTable.getColumnModel().getColumn(2).setCellEditor(new ActionCell());
 
         tableCardLayout = new CardLayout();
         tableCardPanel = new JPanel(tableCardLayout);
@@ -184,18 +184,25 @@ public class CategoryManagementView extends BaseViewPanel {
                 if (action == raven.modal.component.SimpleModalBorder.OK_OPTION) {
                     String name = txtName.getText().trim();
                     if (name.isEmpty()) {
+                        controller.consume();
                         UITheme.setFieldError(txtName, lblErr, "Tên thể loại không được để trống.");
                         return;
                     }
-                    controller.close();
-                    if (isEdit) {
-                        bookCatalogService.updateCategory(id, name, "");
-                        UiModalHelper.showToastSuccess(this, "Đã cập nhật thể loại.");
-                    } else {
-                        bookCatalogService.addCategory(name, "");
-                        UiModalHelper.showToastSuccess(this, "Đã thêm thể loại: " + name);
+                    try {
+                        if (isEdit) {
+                            bookCatalogService.updateCategory(id, name, "");
+                            controller.close();
+                            UiModalHelper.showToastSuccess(this, "Đã cập nhật thể loại.");
+                        } else {
+                            bookCatalogService.addCategory(name, "");
+                            controller.close();
+                            UiModalHelper.showToastSuccess(this, "Đã thêm thể loại: " + name);
+                        }
+                        loadCategoriesAsync();
+                    } catch (Exception ex) {
+                        controller.consume();
+                        UITheme.setFieldError(txtName, lblErr, ex.getMessage());
                     }
-                    loadCategoriesAsync();
                 } else if (action == raven.modal.component.SimpleModalBorder.CANCEL_OPTION || action == raven.modal.component.SimpleModalBorder.CLOSE_OPTION) {
                     controller.close();
                 }
@@ -260,16 +267,18 @@ public class CategoryManagementView extends BaseViewPanel {
             panel.setOpaque(false);
             styleButton(btnEdit);
             styleButton(btnDel);
-            btnEdit.setToolTipText("Chỉnh sửa tên thể loại");
-            btnDel.setToolTipText("Xóa thể loại sách này");
+            btnEdit.setToolTipText("Sửa");
+            btnDel.setToolTipText("Xóa");
 
             btnEdit.addActionListener(e -> {
+                CategoryEntry target = currentEntry;
                 fireEditingStopped();
-                if (currentEntry != null) showEditCategoryDialog(currentEntry.id, currentEntry.name);
+                if (target != null) showEditCategoryDialog(target.id, target.name);
             });
             btnDel.addActionListener(e -> {
+                CategoryEntry target = currentEntry;
                 fireEditingStopped();
-                if (currentEntry != null) handleDeleteCategory(currentEntry.id, currentEntry.name);
+                if (target != null) handleDeleteCategory(target.id, target.name);
             });
 
             panel.add(btnEdit);

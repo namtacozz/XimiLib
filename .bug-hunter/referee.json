@@ -1,0 +1,62 @@
+[
+  {
+    "bugId": "BUG-1",
+    "verdict": "REAL_BUG",
+    "trueSeverity": "Medium",
+    "confidenceScore": 93,
+    "confidenceLabel": "high",
+    "verificationMode": "INDEPENDENTLY_VERIFIED",
+    "analysisSummary": "Medium: crash on a reachable subset of valid inputs. CirculationServiceImpl.java:305 guards `ticket.getDueDate() != null`, but line 317 unconditionally calls `ticket.getDueDate().plusDays(...)`. db/migrations/V2__srs_schema_updates.sql:26 makes Hantranhan nullable and db/seed/seed_demo_loans.sql inserts loans with NULL Hantranhan.",
+    "suggestedFix": "If ticket.getDueDate() is null in CirculationServiceImpl.renewLoan(), throw an IllegalStateException or fall back to LocalDateTime.now().plusDays(LibraryPolicy.getRenewDays()) before calling plusDays()."
+  },
+  {
+    "bugId": "BUG-2",
+    "verdict": "REAL_BUG",
+    "trueSeverity": "Medium",
+    "confidenceScore": 86,
+    "confidenceLabel": "high",
+    "verificationMode": "INDEPENDENTLY_VERIFIED",
+    "analysisSummary": "Medium: weak payment verification boundary. Reachability: AUTHENTICATED. Exploitability: MEDIUM. SePayPaymentGateway.java:39-75 does not reject null/blank paymentCode or non-positive expectedAmount and splits JSON by '{' without scoping the match to transaction_content, allowing false-positive verification if paymentCode appears in another field or is blank.",
+    "suggestedFix": "Reject null/blank paymentCode and expectedAmount <= 0 at the top of verifyPayment(), and parse JSON properly (or extract the `transaction_content` field per transaction object) before matching."
+  },
+  {
+    "bugId": "BUG-3",
+    "verdict": "REAL_BUG",
+    "trueSeverity": "Medium",
+    "confidenceScore": 89,
+    "confidenceLabel": "high",
+    "verificationMode": "INDEPENDENTLY_VERIFIED",
+    "analysisSummary": "Medium: wrong persisted state for a reachable edge case. CirculationServiceImpl.java:195-218 skips updating the existing unpaid fine in the `else` branch when findUnpaidFineByDetailId() returns a fineId, while returning the newly computed CompensationResultDto.",
+    "suggestedFix": "Add a repository method to update the existing unpaid fine amount and reason in the `else` branch of reportLoss() inside the same transaction."
+  },
+  {
+    "bugId": "BUG-4",
+    "verdict": "REAL_BUG",
+    "trueSeverity": "Medium",
+    "confidenceScore": 88,
+    "confidenceLabel": "high",
+    "verificationMode": "INDEPENDENTLY_VERIFIED",
+    "analysisSummary": "Medium: missing business-rule enforcement and collision-prone ID generation. CirculationServiceImpl.java:328-333 and its UI callers (BookDetailModalPanel.java:312-335, ReaderBorrowRegistrationView.java:580-605) perform no card, overdue, fine, or duplicate-reservation checks and use `DC-` + 6-digit timestamp modulo.",
+    "suggestedFix": "Validate userId/bookId, card status/expiry, unpaid fines, and duplicate active reservations in CirculationServiceImpl.reserveBook(), and use a UUID or DB sequence for Madatcho."
+  },
+  {
+    "bugId": "BUG-5",
+    "verdict": "REAL_BUG",
+    "trueSeverity": "Medium",
+    "confidenceScore": 95,
+    "confidenceLabel": "high",
+    "verificationMode": "INDEPENDENTLY_VERIFIED",
+    "analysisSummary": "Medium: hardcoded staff credentials exposed in UI. Reachability: EXTERNAL. Exploitability: EASY. LoginFormPanel.java:427-434 pre-fills 'kien.phan' / '123456' whenever no remembered_username preference exists.",
+    "suggestedFix": "Remove the hardcoded username/password fallback in LoginFormPanel.loadRememberedUser() (and remove hardcoded demo credentials from UserSession.java) for production builds."
+  },
+  {
+    "bugId": "BUG-6",
+    "verdict": "MANUAL_REVIEW",
+    "trueSeverity": "Medium",
+    "confidenceScore": 72,
+    "confidenceLabel": "medium",
+    "verificationMode": "INDEPENDENTLY_VERIFIED",
+    "analysisSummary": "SecurityUtil.java:67,84 uses AES/ECB/PKCS5Padding (CWE-327), which leaks CCCD equality via deterministic ciphertext. However, UserRepositoryImpl.java:118-130 (existsByCccd) relies on deterministic encryptAes() for SQL equality lookup. Requires architectural decision to add a keyed HMAC-SHA256 blind-index column and migrate existing Cccd rows before switching to AES/GCM/NoPadding.",
+    "suggestedFix": "Add a Cccd_hash (keyed HMAC-SHA256) column for existsByCccd() lookups, migrate existing Cccd rows, and switch SecurityUtil to AES/GCM/NoPadding with a random 12-byte IV."
+  }
+]

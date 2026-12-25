@@ -3,7 +3,6 @@ package com.ximilib.presentation.component.table;
 import com.ximilib.application.dto.BookSummaryDto;
 import com.ximilib.presentation.util.UITheme;
 import java.awt.*;
-import java.awt.event.ItemEvent;
 import java.util.Set;
 import javax.swing.*;
 import javax.swing.table.DefaultTableCellRenderer;
@@ -11,31 +10,13 @@ import javax.swing.table.DefaultTableCellRenderer;
 public class TableHeaderRenderer extends DefaultTableCellRenderer {
 
     private final JCheckBox chkAll = new JCheckBox();
-    private final BookTableModel tableModel;
     private final Set<String> selectedBookIds;
-    private final Runnable onSelectionChanged;
 
     public TableHeaderRenderer(BookTableModel tableModel, Set<String> selectedBookIds, Runnable onSelectionChanged) {
-        this.tableModel = tableModel;
         this.selectedBookIds = selectedBookIds;
-        this.onSelectionChanged = onSelectionChanged;
 
         chkAll.setOpaque(false);
         chkAll.setHorizontalAlignment(SwingConstants.CENTER);
-        chkAll.addItemListener(e -> {
-            boolean checked = (e.getStateChange() == ItemEvent.SELECTED);
-            for (int r = 0; r < tableModel.getRowCount(); r++) {
-                BookSummaryDto b = tableModel.getBookAt(r);
-                if (b != null) {
-                    if (checked) selectedBookIds.add(b.getBookId());
-                    else selectedBookIds.remove(b.getBookId());
-                }
-            }
-            tableModel.fireTableDataChanged();
-            if (this.onSelectionChanged != null) {
-                this.onSelectionChanged.run();
-            }
-        });
     }
 
     @Override

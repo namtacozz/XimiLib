@@ -62,6 +62,7 @@ public class ReaderHomePanel extends JPanel {
     private JScrollPane newBooksScroll;
     private SectionHeader loanHeader;
     private javax.swing.Timer autoSlideTimer;
+    private javax.swing.Timer carouselScrollTimer;
 
     private final DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private final NumberFormat currencyFormatter = NumberFormat.getCurrencyInstance(Locale.forLanguageTag("vi-VN"));
@@ -90,30 +91,47 @@ public class ReaderHomePanel extends JPanel {
     }
 
     private void initUI() {
-        JPanel scrollContent = new JPanel();
-        scrollContent.setLayout(new BoxLayout(scrollContent, BoxLayout.Y_AXIS));
-        scrollContent.setBackground(UITheme.PAGE_BG);
-        scrollContent.setBorder(new EmptyBorder(20, 28, 28, 28));
+        setBorder(new EmptyBorder(14, 24, 14, 24));
+        setLayout(new BorderLayout(0, 12));
 
-        scrollContent.add(createHeaderBar());
-        scrollContent.add(Box.createVerticalStrut(14));
+        JPanel topPanel = new JPanel();
+        topPanel.setOpaque(false);
+        topPanel.setLayout(new BoxLayout(topPanel, BoxLayout.Y_AXIS));
+
+        JPanel headerBar = createHeaderBar();
+        headerBar.setAlignmentX(Component.LEFT_ALIGNMENT);
+        headerBar.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
+        topPanel.add(headerBar);
 
         setupAlertBanner();
-        scrollContent.add(alertBanner);
-        scrollContent.add(Box.createVerticalStrut(16));
+        alertBanner.setAlignmentX(Component.LEFT_ALIGNMENT);
+        topPanel.add(Box.createVerticalStrut(10));
+        topPanel.add(alertBanner);
+        add(topPanel, BorderLayout.NORTH);
+
+        JPanel centerPanel = new JPanel(new BorderLayout(0, 8));
+        centerPanel.setOpaque(false);
 
         loanHeader = new SectionHeader(
             "Sách bạn đang mượn",
             "Xem tất cả phiếu mượn",
             () -> navigationCallback.accept("MY_LOANS")
         );
-        scrollContent.add(loanHeader);
-        scrollContent.add(Box.createVerticalStrut(10));
+        centerPanel.add(loanHeader, BorderLayout.NORTH);
 
         loansContentPanel.setOpaque(false);
         loansContentPanel.setLayout(new BoxLayout(loansContentPanel, BoxLayout.Y_AXIS));
-        scrollContent.add(loansContentPanel);
-        scrollContent.add(Box.createVerticalStrut(24));
+        JScrollPane loansScroll = new JScrollPane(loansContentPanel);
+        loansScroll.setBorder(BorderFactory.createEmptyBorder());
+        loansScroll.setOpaque(false);
+        loansScroll.getViewport().setOpaque(false);
+        loansScroll.getVerticalScrollBar().setUnitIncrement(16);
+        loansScroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        centerPanel.add(loansScroll, BorderLayout.CENTER);
+        add(centerPanel, BorderLayout.CENTER);
+
+        JPanel bottomPanel = new JPanel(new BorderLayout(0, 8));
+        bottomPanel.setOpaque(false);
 
         JPanel booksTopRow = new JPanel(new BorderLayout(8, 0));
         booksTopRow.setOpaque(false);
@@ -138,17 +156,26 @@ public class ReaderHomePanel extends JPanel {
         carouselNav.add(btnNext);
         booksTopRow.add(booksHeader, BorderLayout.CENTER);
         booksTopRow.add(carouselNav, BorderLayout.EAST);
-        scrollContent.add(booksTopRow);
-        scrollContent.add(Box.createVerticalStrut(10));
+        bottomPanel.add(booksTopRow, BorderLayout.NORTH);
 
-        newBooksGrid.setOpaque(false);
+        newBooksGrid.setOpaque(true);
+        newBooksGrid.setBackground(UITheme.PAGE_BG);
         newBooksScroll = new JScrollPane(newBooksGrid);
         newBooksScroll.setBorder(BorderFactory.createEmptyBorder());
-        newBooksScroll.setOpaque(false);
-        newBooksScroll.getViewport().setOpaque(false);
-        newBooksScroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_AS_NEEDED);
+        newBooksScroll.setOpaque(true);
+        newBooksScroll.setBackground(UITheme.PAGE_BG);
+        newBooksScroll.getViewport().setOpaque(true);
+        newBooksScroll.getViewport().setBackground(UITheme.PAGE_BG);
+        newBooksScroll.getViewport().setScrollMode(JViewport.BLIT_SCROLL_MODE);
+        newBooksScroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
         newBooksScroll.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_NEVER);
-        newBooksScroll.setPreferredSize(new Dimension(800, 240));
+        newBooksScroll.getHorizontalScrollBar().setUnitIncrement(24);
+        newBooksScroll.setPreferredSize(new Dimension(800, 236));
+        newBooksScroll.setMaximumSize(new Dimension(Integer.MAX_VALUE, 240));
+        newBooksScroll.addMouseWheelListener(e -> {
+            smoothScrollBooks(newBooksScroll, e.getWheelRotation() * 140);
+            e.consume();
+        });
         newBooksScroll.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseEntered(MouseEvent e) {
@@ -160,16 +187,8 @@ public class ReaderHomePanel extends JPanel {
                 startAutoSlide();
             }
         });
-        scrollContent.add(newBooksScroll);
-
-        JScrollPane scrollPane = new JScrollPane(scrollContent);
-        scrollPane.setBorder(BorderFactory.createEmptyBorder());
-        scrollPane.getVerticalScrollBar().setUnitIncrement(16);
-        scrollPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
-        scrollPane.setOpaque(false);
-        scrollPane.getViewport().setOpaque(false);
-
-        add(scrollPane, BorderLayout.CENTER);
+        bottomPanel.add(newBooksScroll, BorderLayout.CENTER);
+        add(bottomPanel, BorderLayout.SOUTH);
     }
 
     private JPanel createHeaderBar() {
@@ -648,25 +667,32 @@ public class ReaderHomePanel extends JPanel {
 
     private void smoothScrollBooks(JScrollPane scroll, int delta) {
         if (scroll == null) return;
+        if (carouselScrollTimer != null && carouselScrollTimer.isRunning()) {
+            carouselScrollTimer.stop();
+        }
         JScrollBar bar = scroll.getHorizontalScrollBar();
-        int target = Math.max(0, Math.min(bar.getMaximum(), bar.getValue() + delta));
-        javax.swing.Timer timer = new javax.swing.Timer(15, null);
-        timer.addActionListener(new java.awt.event.ActionListener() {
+        int maxVal = Math.max(0, bar.getMaximum() - bar.getVisibleAmount());
+        int target = Math.max(0, Math.min(maxVal, bar.getValue() + delta));
+        int start = bar.getValue();
+        int diff = target - start;
+        if (diff == 0) return;
+
+        carouselScrollTimer = new javax.swing.Timer(15, null);
+        carouselScrollTimer.addActionListener(new java.awt.event.ActionListener() {
             int step = 0;
             final int totalSteps = 12;
-            final int start = bar.getValue();
-            final int diff = target - start;
             @Override
             public void actionPerformed(java.awt.event.ActionEvent e) {
                 step++;
                 float progress = (float) step / totalSteps;
                 bar.setValue((int) (start + diff * progress));
                 if (step >= totalSteps) {
-                    timer.stop();
+                    bar.setValue(target);
+                    carouselScrollTimer.stop();
                 }
             }
         });
-        timer.start();
+        carouselScrollTimer.start();
     }
 
     private void startAutoSlide() {
@@ -688,6 +714,9 @@ public class ReaderHomePanel extends JPanel {
     public void removeNotify() {
         if (autoSlideTimer != null) {
             autoSlideTimer.stop();
+        }
+        if (carouselScrollTimer != null) {
+            carouselScrollTimer.stop();
         }
         super.removeNotify();
     }

@@ -1,0 +1,3956 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>62 Design Patterns: Giao Tiếp Người - Máy (HCI)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --canvas: #FAF2E6;
+      --rail: #EED7B8;
+      --card: #FFFDF8;
+      --input: #FFF9F0;
+      --band: #F6E7D2;
+      --hover: #F6E7D2;
+      --active: #EEF7E6;
+      --threshold: #FFF3D6;
+      --danger: #FDE6E9;
+      --info: #E8F3FD;
+      --ink: #342923;
+      --ink-2: #66554A;
+      --ink-3: #7A6658;
+      --on-accent: #342923;
+      --line: #342923;
+      --line-active: #342923;
+      --line-soft: #CBB59B;
+      --line-control: #CBB59B;
+      --honey-line: #342923;
+      --focus: #7AB8E8;
+      --honey: #F7CA63;
+      --honey-hover: #FAD67F;
+      --honey-press: #E6B548;
+      --matcha: #7DB36B;
+      --matcha-soft: #BFE4B0;
+      --sky: #7AB8E8;
+      --sky-soft: #CBE6FB;
+      --peach: #F2A679;
+      --peach-soft: #FDE9DA;
+      --coral: #E46B7A;
+      --coral-soft: #F7B4BE;
+      --lav: #B9A4E0;
+      --lav-soft: #E6DDF7;
+      --mascot-butter: #FFF9CC;
+      --mascot-caramel: #D9A47B;
+      --overlay: rgba(52, 41, 35, 0.45);
+      --font-ui: 'Nunito', 'Quicksand', 'Segoe UI', sans-serif;
+      --font-mono: 'Cascadia Mono', Consolas, monospace;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --canvas: #000000;
+        --rail: #080808;
+        --card: #0F0F0F;
+        --input: #141414;
+        --band: #1A1A1A;
+        --hover: #222222;
+        --active: #0C1A10;
+        --threshold: #141414;
+        --danger: #1F0B0F;
+        --info: #09151F;
+        --ink: #EDEDED;
+        --ink-2: #B4B4B4;
+        --ink-3: #8A8A8A;
+        --on-accent: #141414;
+        --line: #333333;
+        --line-active: #8A8A8A;
+        --line-soft: #242424;
+        --line-control: #666666;
+        --honey-line: #F2C14E;
+        --focus: #6FB4E8;
+        --honey: #F2C14E;
+        --honey-hover: #F7CE70;
+        --honey-press: #D9A93A;
+        --matcha: #7FBF7A;
+        --matcha-soft: #102416;
+        --sky: #6FB4E8;
+        --sky-soft: #0D1F2E;
+        --peach: #F0A070;
+        --peach-soft: #1C1C1C;
+        --coral: #EE7C8A;
+        --coral-soft: #2B1015;
+        --lav: #B7A5E6;
+        --lav-soft: #1B152B;
+        --mascot-butter: #F3E7A8;
+        --mascot-caramel: #C48E66;
+        --overlay: rgba(0, 0, 0, 0.75);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --canvas: #000000;
+      --rail: #080808;
+      --card: #0F0F0F;
+      --input: #141414;
+      --band: #1A1A1A;
+      --hover: #222222;
+      --active: #0C1A10;
+      --threshold: #141414;
+      --danger: #1F0B0F;
+      --info: #09151F;
+      --ink: #EDEDED;
+      --ink-2: #B4B4B4;
+      --ink-3: #8A8A8A;
+      --on-accent: #141414;
+      --line: #333333;
+      --line-active: #8A8A8A;
+      --line-soft: #242424;
+      --line-control: #666666;
+      --honey-line: #F2C14E;
+      --focus: #6FB4E8;
+      --honey: #F2C14E;
+      --honey-hover: #F7CE70;
+      --honey-press: #D9A93A;
+      --matcha: #7FBF7A;
+      --matcha-soft: #102416;
+      --sky: #6FB4E8;
+      --sky-soft: #0D1F2E;
+      --peach: #F0A070;
+      --peach-soft: #1C1C1C;
+      --coral: #EE7C8A;
+      --coral-soft: #2B1015;
+      --lav: #B7A5E6;
+      --lav-soft: #1B152B;
+      --mascot-butter: #F3E7A8;
+      --mascot-caramel: #C48E66;
+      --overlay: rgba(0, 0, 0, 0.75);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-ui);
+      background: var(--canvas);
+      color: var(--ink);
+      display: flex;
+      min-height: 100vh;
+      font-size: 15px;
+      font-weight: 500;
+      line-height: 1.6;
+      transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out);
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Left Navigation Rail (96px) */
+    .rail {
+      width: 96px;
+      background: var(--rail);
+      border-right: 2.5px solid var(--line);
+      padding: 16px 8px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      overflow-y: auto;
+      transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out);
+    }
+
+    .rail-nav {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .nav-tile {
+      width: 68px;
+      min-height: 64px;
+      padding: 8px 4px;
+      border-radius: 14px;
+      border: 2px solid transparent;
+      background: transparent;
+      color: var(--ink);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.2;
+      transition: background-color 120ms var(--ease-out), border-color 120ms var(--ease-out), transform 120ms var(--ease-out);
+    }
+
+    .nav-tile:hover {
+      background: var(--hover);
+      border-color: var(--line-soft);
+    }
+
+    .nav-tile:active { transform: translateY(2px); }
+
+    .nav-tile.active {
+      background: var(--honey);
+      border: 3px solid var(--line-active);
+      color: var(--on-accent);
+    }
+
+    .nav-tile svg {
+      width: 22px;
+      height: 22px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .rail-spacer { flex: 1; }
+
+    /* Main Content */
+    .main-wrap {
+      flex: 1;
+      min-width: 0;
+      padding: 28px 24px 64px;
+    }
+
+    .main {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .header-bar {
+      background: var(--card);
+      border: 2.5px solid var(--line);
+      border-radius: 18px;
+      padding: 20px 24px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .header-top h1 {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+
+    .header-top p {
+      margin: 6px 0 0;
+      font-size: 15px;
+      color: var(--ink-2);
+      max-width: 68ch;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .search-wrap {
+      flex: 1;
+      min-width: 220px;
+      position: relative;
+    }
+
+    .search-box {
+      width: 100%;
+      height: 44px;
+      padding: 0 38px 0 14px;
+      background: var(--input);
+      border: 2px solid var(--line-control);
+      border-radius: 11px;
+      font-family: var(--font-ui);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      transition: border-color 120ms, background-color 180ms;
+    }
+
+    .search-box::placeholder { color: var(--ink-3); }
+    .search-box:focus { border-color: var(--line); outline: none; }
+    .search-box:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+    .search-kbd {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-2);
+      background: var(--band);
+      border: 2px solid var(--line-soft);
+      border-radius: 6px;
+      padding: 1px 6px;
+      pointer-events: none;
+    }
+
+    .count-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 2px solid var(--line);
+      background: var(--sky-soft);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .btn-primary-main {
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 11px;
+      border: 2px solid var(--line);
+      background: var(--honey);
+      color: var(--on-accent);
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 3px 0 var(--line-soft);
+      transition: background-color 120ms, transform 120ms;
+      white-space: nowrap;
+    }
+
+    .btn-primary-main:hover { background: var(--honey-hover); }
+    .btn-primary-main:active {
+      background: var(--honey-press);
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+
+    .btn-primary-main.on {
+      background: var(--matcha-soft);
+      color: var(--ink);
+    }
+
+    /* Chapter Section Heading (Sticky Floating Bar) */
+    .chapter-heading {
+      position: sticky;
+      top: 14px;
+      z-index: 40;
+      margin: 0 64px 16px 0;
+      padding: 10px 16px 13px;
+      background: var(--card);
+      border: 2.5px solid var(--line);
+      border-radius: 16px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14), 0 4px 0 var(--line-soft);
+      overflow: hidden;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out);
+    }
+
+    .chapter-progress {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 4px;
+      background: var(--band);
+    }
+
+    .chapter-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--matcha);
+      transition: width 220ms var(--ease-out);
+    }
+
+    .rail-mastery {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 2px solid var(--line);
+      background: var(--matcha-soft);
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .mastery-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 2px solid var(--line-soft);
+      background: var(--card);
+      color: var(--ink-2);
+      font-family: var(--font-ui);
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.25;
+      cursor: pointer;
+      transition: background-color 120ms, border-color 120ms, color 120ms;
+    }
+
+    .mastery-btn:hover {
+      background: var(--hover);
+      border-color: var(--line);
+      color: var(--ink);
+    }
+
+    .mastery-btn.on {
+      background: var(--matcha-soft);
+      border-color: var(--line);
+      color: var(--ink);
+    }
+
+    .card.is-mastered {
+      border-color: var(--matcha);
+    }
+
+    body.quiz-mode .card-title {
+      cursor: pointer;
+      transition: filter 140ms var(--ease-out), opacity 140ms var(--ease-out);
+    }
+
+    body.quiz-mode .card-title:not(.revealed) {
+      filter: blur(6px);
+      user-select: none;
+      opacity: 0.45;
+    }
+
+    .pattern-xref {
+      display: inline-block;
+      margin: 0 2px;
+      padding: 0 6px;
+      border-radius: 7px;
+      border: 1.5px solid var(--line);
+      background: var(--sky-soft);
+      color: var(--ink);
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.45;
+      cursor: pointer;
+      vertical-align: baseline;
+    }
+
+    .pattern-xref:hover {
+      background: var(--honey);
+      color: var(--on-accent);
+    }
+
+    @keyframes cardPulse {
+      0% { box-shadow: 0 0 0 0 var(--honey); }
+      40% { box-shadow: 0 0 0 6px var(--honey); }
+      100% { box-shadow: 0 0 0 0 transparent; }
+    }
+
+    .card.card-pulse {
+      animation: cardPulse 1.3s var(--ease-out);
+    }
+
+    /* Flashcard Active-Recall Modal */
+    .fc-dialog {
+      max-width: 680px;
+      max-height: 92vh;
+    }
+
+    .fc-scope {
+      display: inline-flex;
+      border: 2px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--card);
+    }
+
+    .fc-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .fc-prompt-note {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-2);
+    }
+
+    .fc-answer {
+      display: none;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 2.5px solid var(--line);
+      background: var(--threshold);
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .fc-answer.open {
+      display: flex;
+    }
+
+    .fc-answer-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .fc-cite-mini {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 2px solid var(--line-soft);
+      background: var(--card);
+    }
+
+    .fc-cite-mini img {
+      width: 112px;
+      height: 68px;
+      object-fit: contain;
+      border-radius: 8px;
+      border: 1.5px solid var(--line);
+      background: var(--band);
+      flex-shrink: 0;
+    }
+
+    .chapter-heading h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+
+    .chapter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 2px solid var(--line);
+      background: var(--band);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 12-Column Bento Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      grid-column: span 6;
+      background: var(--card);
+      border: 2.5px solid var(--line);
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out);
+    }
+
+    .card:hover {
+      box-shadow: 0 0 0 0.5px var(--line);
+    }
+
+    .card.featured {
+      grid-column: span 12;
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+    }
+
+    .card-left {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .card.featured .card-left {
+      border-right: 2px solid var(--line);
+    }
+
+    .card-head {
+      padding: 14px 18px;
+      background: var(--band);
+      border-bottom: 2px solid var(--line);
+    }
+
+    .card-head-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .card-group {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      border: 2px solid var(--line);
+      background: var(--card);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .card-index {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-2);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card-title {
+      margin: 4px 0 0;
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+
+    .card-desc {
+      margin: 6px 0 0;
+      font-size: 14px;
+      color: var(--ink-2);
+      line-height: 1.55;
+      max-width: 70ch;
+    }
+
+    .demo-stage {
+      padding: 16px 18px;
+      background: var(--canvas);
+      min-height: 176px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      font-size: 13px;
+    }
+
+    .card.featured .demo-stage {
+      border-bottom: none;
+      min-height: 100%;
+    }
+
+    .confusion-box {
+      padding: 12px 18px 14px;
+      background: var(--threshold);
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--ink);
+      margin-top: auto;
+      border-top: 2px dashed var(--line-soft);
+    }
+
+    :root[data-theme="dark"] .confusion-box {
+      border-top: 2px dashed var(--honey-line);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .confusion-box {
+        border-top: 2px dashed var(--honey-line);
+      }
+    }
+
+    .confusion-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .confusion-title-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .confusion-title svg {
+      width: 15px;
+      height: 15px;
+      stroke: var(--ink);
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .confusion-hint {
+      display: none;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+
+    body.quiz-mode .confusion-box { cursor: pointer; }
+    body.quiz-mode .confusion-box:not(.revealed) .confusion-body {
+      filter: blur(5px);
+      user-select: none;
+      opacity: 0.4;
+    }
+    body.quiz-mode .confusion-box:not(.revealed) .confusion-hint { display: inline; }
+
+    /* Reusable Mini-UI Helpers (100% token-based) */
+    .mini-win {
+      background: var(--card);
+      border: 2px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .mini-bar {
+      background: var(--band);
+      border-bottom: 2px solid var(--line);
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-sm {
+      min-height: 32px;
+      padding: 4px 10px;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 700;
+      border: 2px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      border-radius: 11px;
+      cursor: pointer;
+      box-shadow: 0 2px 0 var(--line-soft);
+      transition: background-color 120ms, transform 120ms;
+    }
+
+    .btn-sm:hover { background: var(--hover); }
+    .btn-sm:active { transform: translateY(2px); box-shadow: none; }
+    .btn-sm:disabled { opacity: 0.5; border-color: var(--line-soft); cursor: not-allowed; box-shadow: none; }
+
+    .btn-primary {
+      background: var(--honey);
+      color: var(--on-accent);
+      border-color: var(--line);
+    }
+    .btn-primary:hover { background: var(--honey-hover); }
+
+    .btn-danger {
+      background: var(--coral-soft);
+      color: var(--ink);
+      border-color: var(--line);
+    }
+
+    .inp-sm {
+      padding: 6px 10px;
+      border: 2px solid var(--line-control);
+      border-radius: 11px;
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--input);
+      outline: none;
+    }
+    .inp-sm:focus { border-color: var(--line); }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 12px;
+      border: 2px solid var(--line);
+      background: var(--sky-soft);
+      color: var(--ink);
+    }
+
+    .row { display: flex; gap: 8px; align-items: center; }
+    .col { display: flex; flex-direction: column; gap: 6px; }
+    .muted { color: var(--ink-2); font-size: 12px; }
+
+    /* Mini-demos */
+    .two-panel { display: flex; height: 128px; }
+    .two-panel-list { width: 44%; border-right: 2px solid var(--line); overflow-y: auto; }
+    .two-panel-item { padding: 7px 10px; cursor: pointer; border-bottom: 2px dashed var(--line-soft); font-size: 12px; font-weight: 600; color: var(--ink); }
+    .two-panel-item:hover { background: var(--hover); }
+    .two-panel-item.active { background: var(--honey); color: var(--on-accent); font-weight: 700; }
+    .two-panel-detail { flex: 1; padding: 10px 12px; font-size: 12.5px; }
+
+    .tabs-row { display: flex; border-bottom: 2px solid var(--line); background: var(--band); }
+    .tab-btn {
+      padding: 7px 11px; border: none; background: transparent; cursor: pointer;
+      font-family: var(--font-ui); font-size: 12px; font-weight: 700; color: var(--ink-2);
+      border-bottom: 3px solid transparent;
+    }
+    .tab-btn.active { background: var(--card); color: var(--ink); border-bottom-color: var(--honey); }
+
+    .hover-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 7px 10px; border-bottom: 2px dashed var(--line-soft);
+    }
+    .hover-row:hover { background: var(--hover); }
+    .hover-actions { opacity: 0; transition: opacity 120ms; display: flex; gap: 4px; }
+    .hover-row:hover .hover-actions { opacity: 1; }
+
+    .stripe-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .stripe-table th, .stripe-table td { padding: 6px 9px; text-align: left; border-bottom: 2px solid var(--line-soft); }
+    .stripe-table th { background: var(--band); font-weight: 700; color: var(--ink); border-bottom: 2px solid var(--line); }
+    .stripe-table.striped tbody tr:nth-child(even) { background: var(--band); }
+
+    .spotlight-chart { display: flex; align-items: flex-end; gap: 8px; height: 95px; padding: 8px 10px; }
+    .sp-bar {
+      flex: 1; border-radius: 10px 10px 0 0; border: 2px solid var(--line); cursor: pointer;
+      transition: opacity 150ms, transform 150ms;
+      display: flex; align-items: flex-end; justify-content: center;
+      color: var(--on-accent); font-size: 11px; padding-bottom: 3px; font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .spotlight-chart:hover .sp-bar { opacity: 0.25; }
+    .spotlight-chart .sp-bar:hover { opacity: 1; transform: scaleY(1.04); }
+
+    .dock { display: flex; align-items: flex-end; justify-content: center; gap: 6px; height: 68px; padding: 8px; background: var(--band); border: 2px solid var(--line); border-radius: 14px; }
+    .dock-item {
+      width: 30px; height: 30px; border-radius: 10px; border: 2px solid var(--line);
+      background: var(--sky-soft); color: var(--ink);
+      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px;
+      transition: transform 150ms var(--ease-bounce), background-color 150ms; cursor: pointer;
+    }
+    .dock-item:hover { transform: scale(1.55) translateY(-5px); background: var(--honey); color: var(--on-accent); z-index: 2; }
+
+    .cascading { display: flex; height: 118px; border: 2px solid var(--line); border-radius: 14px; background: var(--card); overflow: hidden; }
+    .cas-col { flex: 1; border-right: 2px solid var(--line); overflow-y: auto; }
+    .cas-col:last-child { border-right: none; }
+    .cas-item { padding: 6px 9px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .cas-item.active { background: var(--honey); color: var(--on-accent); font-weight: 700; }
+
+    .treemap { display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: 60px 52px; gap: 4px; background: var(--card); padding: 4px; border: 2px solid var(--line); border-radius: 14px; }
+    .tm-cell { color: var(--on-accent); font-size: 12px; font-weight: 700; padding: 6px 8px; border-radius: 10px; border: 2px solid var(--line); display: flex; flex-direction: column; justify-content: space-between; }
+
+    .pal-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 3px; border: 1.5px solid var(--line); vertical-align: middle; margin-right: 4px; }
+
+    /* Empty State with Monoline Mascot */
+    .empty-state {
+      background: var(--card);
+      border: 2.5px solid var(--line);
+      border-radius: 18px;
+      padding: 40px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* XimiLib App Citation Styles */
+    .card-head-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .app-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 2px solid var(--line);
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+
+    .app-status-pill.present {
+      background: var(--matcha-soft);
+      color: var(--ink);
+    }
+
+    .app-status-pill.absent {
+      background: var(--band);
+      border-color: var(--line-soft);
+      color: var(--ink-2);
+    }
+
+    .app-citation {
+      padding: 12px 18px 14px;
+      background: var(--card);
+      border-top: 2px dashed var(--line-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card.featured .card-right {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .card.featured .card-right .demo-stage {
+      min-height: 176px;
+      flex: 1;
+    }
+
+    .app-citation-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .app-citation-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      border: 2px solid var(--line);
+      background: var(--lav-soft);
+      color: var(--ink);
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .app-citation-screen {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-2);
+      font-weight: 600;
+    }
+
+    .app-citation-note {
+      margin: 0;
+      font-size: 13px;
+      color: var(--ink-2);
+      line-height: 1.5;
+    }
+
+    .app-citation-figure {
+      margin: 0;
+      border: 2px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--band);
+    }
+
+    .app-citation-figure img {
+      display: block;
+      width: 100%;
+      max-height: 220px;
+      object-fit: contain;
+      background: var(--band);
+      cursor: zoom-in;
+      transition: transform 150ms var(--ease-out);
+    }
+
+    .app-citation-figure img:hover {
+      transform: scale(1.015);
+    }
+
+    .app-citation-figure figcaption {
+      padding: 6px 10px;
+      font-size: 11.5px;
+      color: var(--ink-2);
+      border-top: 2px dashed var(--line-soft);
+      background: var(--input);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lightbox-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: var(--overlay);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .lightbox-backdrop.open {
+      display: flex;
+    }
+
+    .lightbox-dialog {
+      background: var(--card);
+      border: 3px solid var(--line);
+      border-radius: 18px;
+      max-width: 1040px;
+      max-height: 92vh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .lightbox-bar {
+      padding: 12px 16px;
+      background: var(--band);
+      border-bottom: 2px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .lightbox-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .lightbox-body {
+      padding: 16px;
+      overflow: auto;
+      background: var(--canvas);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .lightbox-body img {
+      max-width: 100%;
+      max-height: 74vh;
+      border: 2px solid var(--line);
+      border-radius: 12px;
+      background: var(--card);
+    }
+
+    .lightbox-cap {
+      font-size: 13px;
+      color: var(--ink-2);
+      text-align: center;
+      max-width: 78ch;
+    }
+
+    /* Settings Modal & Display Config */
+    .settings-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: var(--overlay);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .settings-backdrop.open {
+      display: flex;
+    }
+
+    .settings-dialog {
+      background: var(--card);
+      border: 3px solid var(--line);
+      border-radius: 18px;
+      max-width: 540px;
+      max-height: 88vh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .settings-bar {
+      padding: 13px 18px;
+      background: var(--band);
+      border-bottom: 2px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .settings-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .settings-title svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .nav-tile.on {
+      background: var(--matcha-soft);
+      border-color: var(--line);
+      color: var(--ink);
+    }
+
+    .settings-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .settings-section-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-2);
+      padding-bottom: 6px;
+      border-bottom: 2px dashed var(--line-soft);
+      margin: 0 0 8px;
+    }
+
+    .setting-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: var(--input);
+      border: 2px solid var(--line-soft);
+    }
+
+    .setting-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .setting-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    .setting-desc {
+      font-size: 12px;
+      color: var(--ink-2);
+      line-height: 1.35;
+    }
+
+    .toggle-switch {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 46px;
+      height: 26px;
+      border-radius: 999px;
+      border: 2px solid var(--line);
+      background: var(--band);
+      position: relative;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 140ms var(--ease-out);
+    }
+
+    .toggle-switch::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--card);
+      border: 2px solid var(--line);
+      transition: transform 140ms var(--ease-out);
+    }
+
+    .toggle-switch:checked {
+      background: var(--matcha);
+    }
+
+    .toggle-switch:checked::after {
+      transform: translateX(20px);
+    }
+
+    .seg-group {
+      display: inline-flex;
+      border: 2px solid var(--line);
+      border-radius: 11px;
+      overflow: hidden;
+      background: var(--card);
+      flex-shrink: 0;
+    }
+
+    .seg-btn {
+      border: none;
+      border-right: 2px solid var(--line);
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      cursor: pointer;
+      transition: background-color 120ms;
+    }
+
+    .seg-btn:last-child {
+      border-right: none;
+    }
+
+    .seg-btn:hover {
+      background: var(--hover);
+    }
+
+    .seg-btn.active {
+      background: var(--honey);
+      color: var(--on-accent);
+    }
+
+    .settings-footer {
+      padding: 12px 18px;
+      background: var(--band);
+      border-top: 2px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Display Configuration Body Modifiers */
+    body.hide-citations .app-citation { display: none; }
+    body.hide-demos .demo-stage { display: none; }
+    body.hide-confusion .confusion-box { display: none; }
+
+    body.layout-grid2 .card.featured {
+      grid-column: span 6;
+      display: flex;
+      flex-direction: column;
+    }
+    body.layout-grid2 .card.featured .card-left {
+      border-right: none;
+    }
+
+    body.layout-list .card,
+    body.layout-list .card.featured {
+      grid-column: span 12;
+      display: flex;
+      flex-direction: column;
+    }
+    body.layout-list .card.featured .card-left {
+      border-right: none;
+    }
+
+    body.font-sm { font-size: 13.5px; }
+    body.font-lg { font-size: 16.5px; }
+
+    /* Rail HCI Brand Logo */
+    .rail-brand {
+      width: 68px;
+      min-height: 52px;
+      border-radius: 14px;
+      border: 2.5px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-family: var(--font-ui);
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      line-height: 1;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--line-soft);
+      transition: transform 120ms var(--ease-out), background-color 120ms var(--ease-out);
+      flex-shrink: 0;
+    }
+
+    .rail-brand:hover {
+      background: var(--hover);
+      transform: translateY(-1px);
+    }
+
+    .rail-brand:active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+
+    .rail-brand-bar {
+      width: 24px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--honey);
+      border: 1.5px solid var(--line);
+    }
+
+    .chapter-section {
+      scroll-margin-top: 14px;
+      margin-bottom: 32px;
+    }
+
+    /* Floating Hover-Expand Search */
+    .floating-search {
+      position: fixed;
+      top: 18px;
+      right: 24px;
+      z-index: 60;
+      width: 48px;
+      height: 48px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 2.5px solid var(--line);
+      box-shadow: 0 4px 0 var(--line-soft);
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      transition: width 260ms var(--ease-out), background-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
+    }
+
+    .floating-search:hover,
+    .floating-search:focus-within,
+    .floating-search.has-query {
+      width: min(390px, calc(100vw - 136px));
+      box-shadow: 0 5px 0 var(--line-soft);
+    }
+
+    .floating-search-icon {
+      width: 43px;
+      height: 43px;
+      flex-shrink: 0;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .floating-search-icon svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .floating-search-input {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-ui);
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 0 6px 0 2px;
+      outline: none;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms var(--ease-out);
+    }
+
+    .floating-search-input::placeholder {
+      color: var(--ink-3);
+    }
+
+    .floating-search:hover .floating-search-input,
+    .floating-search:focus-within .floating-search-input,
+    .floating-search.has-query .floating-search-input {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .floating-search-count {
+      display: none;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--sky-soft);
+      border: 1.5px solid var(--line);
+      border-radius: 999px;
+      padding: 2px 7px;
+      white-space: nowrap;
+      margin-right: 6px;
+      flex-shrink: 0;
+    }
+
+    .floating-search:hover .floating-search-count,
+    .floating-search:focus-within .floating-search-count,
+    .floating-search.has-query .floating-search-count {
+      display: inline-block;
+    }
+
+    .floating-search-clear {
+      display: none;
+      width: 26px;
+      height: 26px;
+      margin-right: 8px;
+      border-radius: 999px;
+      border: 2px solid var(--line);
+      background: var(--band);
+      color: var(--ink);
+      font-family: var(--font-ui);
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .floating-search.has-query .floating-search-clear {
+      display: inline-flex;
+    }
+
+    .floating-search-clear:hover {
+      background: var(--coral-soft);
+    }
+
+    @media (max-width: 960px) {
+      .card { grid-column: span 12; }
+      .card.featured { grid-template-columns: 1fr; }
+      .card.featured .card-left { border-right: none; border-bottom: 2px solid var(--line); }
+      .card.featured .demo-stage { border-bottom: 2px dashed var(--line-soft); }
+    }
+
+    @media (max-width: 820px) {
+      body { flex-direction: column; }
+      .rail {
+        width: 100%;
+        height: auto;
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        flex-direction: row;
+        border-right: none;
+        border-bottom: 2.5px solid var(--line);
+        padding: 8px 12px;
+        overflow-x: auto;
+      }
+      .rail-nav { flex-direction: row; width: auto; }
+      .rail-brand { min-width: 58px; min-height: 44px; padding: 4px 8px; font-size: 15px; }
+      .nav-tile { min-width: 60px; min-height: 44px; padding: 6px 10px; flex-direction: row; border-radius: 999px; }
+      .rail-spacer { display: none; }
+      .main-wrap { padding: 16px 14px 48px; }
+      .floating-search { top: 74px; right: 14px; }
+      .floating-search:hover,
+      .floating-search:focus-within,
+      .floating-search.has-query { width: calc(100vw - 28px); }
+      .chapter-section { scroll-margin-top: 72px; }
+      .chapter-heading { top: 72px; margin-right: 58px; padding: 8px 12px; }
+      .chapter-heading h2 { font-size: 15.5px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <aside class="rail" aria-label="Điều hướng chương">
+    <button id="railBrandBtn" class="rail-brand" type="button" title="62 HCI Design Patterns — Về đầu trang">
+      <span>HCI</span>
+      <span class="rail-brand-bar" aria-hidden="true"></span>
+    </button>
+    <div id="railMasteryBadge" class="rail-mastery" title="Tiến độ đã thuộc">0/62</div>
+    <div id="chapterNav" class="rail-nav"></div>
+    <div class="rail-spacer"></div>
+    <button id="flashcardBtn" class="nav-tile" type="button" title="Luyện Flashcard (Active Recall)" aria-haspopup="dialog" aria-controls="flashcardModal">
+      <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h10M7 13h6"/></svg>
+      <span>Ôn thi</span>
+    </button>
+    <button id="settingsBtn" class="nav-tile" type="button" title="Cài đặt hiển thị" aria-haspopup="dialog" aria-controls="settingsModal">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span id="settingsBtnText">Cài đặt</span>
+    </button>
+  </aside>
+
+  <div id="floatingSearch" class="floating-search" role="search">
+    <button id="searchFocusBtn" class="floating-search-icon" type="button" title="Tìm kiếm nhanh (phím /)" aria-label="Tìm kiếm pattern">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+    </button>
+    <input id="searchInput" class="floating-search-input" type="text" placeholder="Tìm nhanh pattern, nhóm, XimiLib..." />
+    <span id="searchCountPill" class="floating-search-count">62/62</span>
+    <button id="searchClearBtn" class="floating-search-clear" type="button" title="Xóa tìm kiếm">×</button>
+  </div>
+
+  <div class="main-wrap">
+    <main class="main">
+      <div id="contentRoot"></div>
+    </main>
+  </div>
+
+  <div id="settingsModal" class="settings-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="settings-dialog">
+      <div class="settings-bar">
+        <span id="settingsModalTitle" class="settings-title">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Cài đặt hiển thị
+        </span>
+        <button id="settingsClose" class="btn-sm" type="button">× Đóng</button>
+      </div>
+      <div class="settings-body">
+        <div>
+          <h3 class="settings-section-title">Lọc & Nội dung thẻ</h3>
+          <div class="setting-list">
+            <label class="setting-row" for="setAppOnly">
+              <div class="setting-info">
+                <span class="setting-name">Chỉ hiện pattern XimiLib có</span>
+                <span class="setting-desc">Ẩn 17 mẫu chưa áp dụng, chỉ giữ 45 mẫu có trong ứng dụng.</span>
+              </div>
+              <input id="setAppOnly" class="toggle-switch" type="checkbox" />
+            </label>
+            <label class="setting-row" for="setUnmasteredOnly">
+              <div class="setting-info">
+                <span class="setting-name">Chỉ hiện pattern chưa thuộc</span>
+                <span class="setting-desc">Tạm ẩn các mẫu bạn đã bấm "✓ Đã thuộc" để tập trung ôn phần còn lại.</span>
+              </div>
+              <input id="setUnmasteredOnly" class="toggle-switch" type="checkbox" />
+            </label>
+            <label class="setting-row" for="setShowCitations">
+              <div class="setting-info">
+                <span class="setting-name">Hiển thị ảnh trích dẫn XimiLib</span>
+                <span class="setting-desc">Hiện khối ảnh chụp thực tế và màn hình tương ứng trên mỗi thẻ.</span>
+              </div>
+              <input id="setShowCitations" class="toggle-switch" type="checkbox" checked />
+            </label>
+            <label class="setting-row" for="setShowDemos">
+              <div class="setting-info">
+                <span class="setting-name">Hiển thị mô hình tương tác (Mini-demo)</span>
+                <span class="setting-desc">Tắt để xem gọn hơn khi chỉ cần đối chiếu lý thuyết và ảnh app.</span>
+              </div>
+              <input id="setShowDemos" class="toggle-switch" type="checkbox" checked />
+            </label>
+            <label class="setting-row" for="setShowConfusion">
+              <div class="setting-info">
+                <span class="setting-name">Hiển thị khung "Lưu ý phân biệt"</span>
+                <span class="setting-desc">Hiện hoặc ẩn ghi chú phân biệt ở cuối mỗi thẻ pattern.</span>
+              </div>
+              <input id="setShowConfusion" class="toggle-switch" type="checkbox" checked />
+            </label>
+            <label class="setting-row" for="setQuizMode">
+              <div class="setting-info">
+                <span class="setting-name">Chế độ tự kiểm tra</span>
+                <span class="setting-desc">Làm mờ phần Lưu ý phân biệt, bấm vào từng thẻ để lật đáp án.</span>
+              </div>
+              <input id="setQuizMode" class="toggle-switch" type="checkbox" />
+            </label>
+          </div>
+        </div>
+        <div>
+          <h3 class="settings-section-title">Bố cục & Giao diện</h3>
+          <div class="setting-list">
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-name">Kiểu bố cục thẻ</span>
+                <span class="setting-desc">Chọn Bento (mẫu đầu nổi bật), 2 cột đều hoặc 1 cột rộng.</span>
+              </div>
+              <div id="setLayout" class="seg-group" role="group" aria-label="Kiểu bố cục">
+                <button class="seg-btn active" type="button" data-val="bento">Bento</button>
+                <button class="seg-btn" type="button" data-val="grid2">2 cột</button>
+                <button class="seg-btn" type="button" data-val="list">1 cột</button>
+              </div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-name">Cỡ chữ đọc</span>
+                <span class="setting-desc">Điều chỉnh kích thước chữ mô tả tổng thể trên trang.</span>
+              </div>
+              <div id="setFontSize" class="seg-group" role="group" aria-label="Cỡ chữ">
+                <button class="seg-btn" type="button" data-val="sm">Nhỏ</button>
+                <button class="seg-btn active" type="button" data-val="md">Chuẩn</button>
+                <button class="seg-btn" type="button" data-val="lg">Lớn</button>
+              </div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-name">Chế độ màu</span>
+                <span class="setting-desc">Chuyển nhanh giữa giao diện Sáng (Kem) và Tối (Đen).</span>
+              </div>
+              <div id="setTheme" class="seg-group" role="group" aria-label="Chế độ màu">
+                <button class="seg-btn" type="button" data-val="light">Sáng</button>
+                <button class="seg-btn" type="button" data-val="dark">Tối</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="settings-footer">
+        <div class="row">
+          <button id="settingsReset" class="btn-sm" type="button">Đặt lại mặc định</button>
+          <button id="resetMasteryBtn" class="btn-sm btn-danger" type="button">Xóa tiến độ thuộc</button>
+        </div>
+        <button id="settingsDone" class="btn-sm btn-primary" type="button">Xong</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="flashcardModal" class="settings-backdrop" role="dialog" aria-modal="true" aria-labelledby="fcTitle">
+    <div class="settings-dialog fc-dialog">
+      <div class="settings-bar">
+        <span id="fcTitle" class="settings-title">Luyện Flashcard (Active Recall)</span>
+        <div class="row">
+          <div id="fcScope" class="fc-scope" role="group" aria-label="Phạm vi ôn tập">
+            <button class="seg-btn active" type="button" data-scope="unmastered">Chưa thuộc</button>
+            <button class="seg-btn" type="button" data-scope="app">XimiLib</button>
+            <button class="seg-btn" type="button" data-scope="all">Tất cả</button>
+          </div>
+          <span id="fcCounter" class="chapter-pill">1 / 62</span>
+          <button id="fcClose" class="btn-sm" type="button">× Đóng</button>
+        </div>
+      </div>
+      <div class="settings-body">
+        <div class="fc-meta">
+          <div class="row">
+            <span id="fcChapterPill" class="card-group">Ch. 3</span>
+            <span id="fcGroupPill" class="card-group">Nhóm</span>
+          </div>
+          <span class="fc-prompt-note">Nhìn mô hình bên dưới &amp; đoán tên Pattern!</span>
+        </div>
+        <div id="fcDemoStage" class="demo-stage" style="border:2px solid var(--line);border-radius:14px;min-height:150px"></div>
+        <div id="fcCiteMini" class="fc-cite-mini" style="display:none">
+          <img id="fcCiteImg" src="" alt="" />
+          <div>
+            <div style="font-size:11.5px;font-weight:800;color:var(--ink)">Gợi ý từ XimiLib: <span id="fcCiteScreen"></span></div>
+            <div class="muted" id="fcCiteCaption"></div>
+          </div>
+        </div>
+        <div id="fcAnswer" class="fc-answer">
+          <h3 id="fcAnsTitle" class="fc-answer-title"></h3>
+          <p id="fcAnsDesc" class="card-desc" style="margin:0"></p>
+          <div style="border-top:2px dashed var(--line-soft);padding-top:6px;font-size:13px">
+            <strong>Lưu ý phân biệt:</strong> <span id="fcAnsConfusion"></span>
+          </div>
+        </div>
+      </div>
+      <div class="settings-footer">
+        <button id="fcSkip" class="btn-sm" type="button">Bỏ qua →</button>
+        <div id="fcPreFlipBtns" class="row">
+          <button id="fcFlipBtn" class="btn-sm btn-primary" type="button">Xem đáp án (Space)</button>
+        </div>
+        <div id="fcPostFlipBtns" class="row" style="display:none">
+          <button id="fcAgainBtn" class="btn-sm btn-danger" type="button">Chưa nhớ · Ôn lại (1)</button>
+          <button id="fcKnowBtn" class="btn-sm" style="background:var(--matcha-soft)" type="button">Đã thuộc ✓ (2)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="imgLightbox" class="lightbox-backdrop" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
+    <div class="lightbox-dialog">
+      <div class="lightbox-bar">
+        <span id="lightboxTitle" class="lightbox-title">Trích dẫn giao diện XimiLib</span>
+        <button id="lightboxClose" class="btn-sm" type="button">× Đóng</button>
+      </div>
+      <div class="lightbox-body">
+        <img id="lightboxImg" src="" alt="" />
+        <div id="lightboxCap" class="lightbox-cap"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ICONS = {
+      all: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+      ch3: '<path d="M4 6h16M4 12h10M4 18h14"/>',
+      ch4: '<circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>',
+      ch5: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>',
+      ch6: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+      ch7: '<path d="M3 3v18h18"/><path d="M7 15l4-4 4 3 5-7"/>',
+      ch8: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h6M7 14h10"/>',
+      sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>',
+      moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
+      note: '<circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/>'
+    };
+
+    const normText = (s) => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+
+    const CHAPTERS = [
+      { id: 'ch3', short: 'Ch. 3', title: 'Chương 3: Tổ chức nội dung giao diện (IA)', orig: 'Chapter4-ToChucNoiDungGiaoDien.pdf' },
+      { id: 'ch4', short: 'Ch. 4', title: 'Chương 4: Định hướng giao diện (Navigation)', orig: 'Chapter7-DinhHuongGiaoDien.pdf' },
+      { id: 'ch5', short: 'Ch. 5', title: 'Chương 5: Bố cục giao diện (Page Layout)', orig: 'Chapter3.BoCucGiaoDien.pdf' },
+      { id: 'ch6', short: 'Ch. 6', title: 'Chương 6: Tổ chức các tác vụ (Actions)', orig: 'Chapter6-TochucCacTacVu.pdf' },
+      { id: 'ch7', short: 'Ch. 7', title: 'Chương 7: Đồ họa thông tin (Info Graphics)', orig: 'Chapter5-DoHoaThongTin.pdf' },
+      { id: 'ch8', short: 'Ch. 8', title: 'Chương 8: Giao diện nhập liệu (Forms)', orig: 'chapter8-GiaoDienNhapLieu.pdf' }
+    ];
+
+    const PATTERNS = [
+      // ================= CHƯƠNG 3 (7) =================
+      {
+        ch: 'ch3', group: 'Cấu trúc vật lý', name: '1. Two-Panel Selector',
+        desc: 'Chia 2 vùng hiển thị đồng thời: một bên là danh sách chọn, bên kia là nội dung chi tiết.',
+        confusion: 'Không nhất thiết phải chia Trái - Phải! Chia Trên - Dưới (như Outlook cũ: danh sách email ở trên, nội dung ở dưới) vẫn là Two-Panel Selector, miễn là danh sách và chi tiết hiện ĐỒNG THỜI.',
+        render: (el) => {
+          const items = [
+            { t: 'Thông báo học bổng', b: 'Chúc mừng bạn nhận học bổng học kỳ 7.' },
+            { t: 'Lịch thi cuối kỳ HCI', b: 'Thi vấn đáp vào sáng thứ Bảy tại phòng C201.' },
+            { t: 'Nhóm đồ án XimiLib', b: '20h tối nay họp chốt bản mẫu giao diện.' }
+          ];
+          let idx = 0;
+          const draw = () => {
+            el.innerHTML = `<div class="mini-win"><div class="two-panel">
+              <div class="two-panel-list">${items.map((it,i)=>`<div class="two-panel-item ${i===idx?'active':''}" data-i="${i}">${it.t}</div>`).join('')}</div>
+              <div class="two-panel-detail"><strong>${items[idx].t}</strong><p style="margin:6px 0 0;color:var(--ink-2)">${items[idx].b}</p></div>
+            </div></div>`;
+            el.querySelectorAll('.two-panel-item').forEach(n => n.onclick = () => { idx = +n.dataset.i; draw(); });
+          };
+          draw();
+        }
+      },
+      {
+        ch: 'ch3', group: 'Cấu trúc vật lý', name: '2. Canvas Plus Palette',
+        desc: 'Vùng làm việc lớn (Canvas) đặt cạnh bảng công cụ/đối tượng (Palette) để tạo và chỉnh sửa.',
+        confusion: 'Không chỉ dành cho phần mềm vẽ như Photoshop! PowerPoint, Figma, Draw.io hay trình kéo-thả khối lệnh đều là Canvas Plus Palette. Palette có thể nằm trái, trên hoặc thả nổi.',
+        render: (el) => {
+          const shapes = [];
+          const draw = () => {
+            el.innerHTML = `<div class="mini-win" style="display:flex;height:125px">
+              <div style="width:86px;background:var(--band);border-right:2px solid var(--line);padding:6px;display:flex;flex-direction:column;gap:5px">
+                <span class="muted" style="font-size:11px;font-weight:700">Bảng công cụ</span>
+                <button class="btn-sm" data-s="rect"><span class="pal-swatch" style="background:var(--sky)"></span>Khối</button>
+                <button class="btn-sm" data-s="circle"><span class="pal-swatch" style="background:var(--peach);border-radius:50%"></span>Tròn</button>
+                <button class="btn-sm" data-s="text"><span class="pal-swatch" style="background:var(--matcha)"></span>Chữ</button>
+              </div>
+              <div style="flex:1;padding:8px;background:var(--card);overflow:auto">
+                <div class="muted" style="font-size:11px;margin-bottom:6px">Vùng vẽ (bấm công cụ bên trái)</div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${shapes.length ? shapes.map(s =>
+                  s==='rect' ? '<span style="width:24px;height:20px;background:var(--sky);border:2px solid var(--line);border-radius:4px;display:inline-block"></span>' :
+                  s==='circle' ? '<span style="width:22px;height:22px;background:var(--peach);border:2px solid var(--line);border-radius:50%;display:inline-block"></span>' :
+                  '<span style="padding:1px 7px;background:var(--matcha-soft);border:2px solid var(--line);color:var(--ink);font-size:11px;font-weight:700;border-radius:6px">Aa</span>'
+                ).join('') : '<span class="muted">Trống...</span>'}</div>
+              </div>
+            </div>`;
+            el.querySelectorAll('button').forEach(b => b.onclick = () => { shapes.push(b.dataset.s); draw(); });
+          };
+          draw();
+        }
+      },
+      {
+        ch: 'ch3', group: 'Cấu trúc vật lý', name: '3. One-Window Drilldown',
+        desc: 'Chỉ hiện 1 màn hình tại 1 thời điểm; bấm vào mục sẽ thay thế toàn bộ màn hình bằng trang chi tiết kèm nút Back.',
+        confusion: 'Khác với chuyển link web ngẫu nhiên: One-Window Drilldown đi sâu theo nhánh phân cấp trong cùng 1 khung nhỏ (rất phổ biến trên Mobile/Cài đặt điện thoại) và luôn có nút Back quay lại cấp trên.',
+        render: (el) => {
+          let page = null;
+          const items = ['Wi-Fi (Đang bật)', 'Bluetooth (Tắt)', 'Thông báo (12 ứng dụng)'];
+          const draw = () => {
+            el.innerHTML = `<div class="mini-win" style="max-width:250px;margin:0 auto">
+              <div class="mini-bar">${page ? `<button class="btn-sm" id="bk">← Quay lại</button><span>Chi tiết</span>` : `<span>Cài đặt</span><span></span>`}</div>
+              <div style="padding:8px">${page ? `<div style="padding:10px 4px"><strong>${page}</strong><p class="muted" style="margin:6px 0 0">Toàn bộ màn hình đã thay bằng trang con.</p></div>`
+              : items.map(it=>`<div class="two-panel-item" style="display:flex;justify-content:space-between" data-p="${it}"><span>${it}</span><span>›</span></div>`).join('')}</div>
+            </div>`;
+            const bk = el.querySelector('#bk'); if (bk) bk.onclick = () => { page = null; draw(); };
+            el.querySelectorAll('[data-p]').forEach(n => n.onclick = () => { page = n.dataset.p; draw(); });
+          };
+          draw();
+        }
+      },
+      {
+        ch: 'ch3', group: 'Cấu trúc vật lý', name: '4. Alternative Views',
+        desc: 'Cho phép xem cùng một tập dữ liệu dưới nhiều chế độ hiển thị khác nhau (Danh sách, Lưới, Bản đồ...).',
+        confusion: 'Không phải là "lọc bớt dữ liệu" hay "chuyển sang mục khác". Tập dữ liệu gốc giữ NGUYÊN 100%, chỉ đổi hình thức trình bày cho phù hợp ngữ cảnh xem.',
+        render: (el) => {
+          let mode = 'list';
+          const files = ['BaoCao.docx', 'Slide.pdf', 'AnhBia.png', 'BangDiem.xlsx'];
+          const draw = () => {
+            el.innerHTML = `<div class="mini-win">
+              <div class="mini-bar"><span>Tài liệu (4)</span>
+                <div class="row"><button class="btn-sm ${mode==='list'?'btn-primary':''}" data-m="list">Danh sách</button><button class="btn-sm ${mode==='grid'?'btn-primary':''}" data-m="grid">Lưới</button></div>
+              </div>
+              <div style="padding:8px;${mode==='grid'?'display:grid;grid-template-columns:1fr 1fr;gap:6px':''}">
+                ${files.map(f=>`<div style="padding:5px 8px;border:2px solid var(--line-soft);border-radius:8px;margin-bottom:${mode==='list'?'4px':'0'};text-align:${mode==='grid'?'center':'left'};font-family:var(--font-mono);font-size:11.5px;background:var(--input)">${f}</div>`).join('')}
+              </div>
+            </div>`;
+            el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { mode = b.dataset.m; draw(); });
+          };
+          draw();
+        }
+      },
+      {
+        ch: 'ch3', group: 'Kiến trúc thông tin', name: '5. Wizard',
+        desc: 'Chia nhỏ một tác vụ phức tạp thành từng bước tuần tự (Bước 1 → Bước 2 → Hoàn tất).',
+        confusion: 'Không chỉ là hộp thoại cài đặt phần mềm Windows! Quy trình đặt hàng 3 bước trên web hay form khai báo nhiều trang nối tiếp đều là Wizard.',
+        render: (el) => {
+          let step = 1;
+          const steps = ['Nhập thông tin cá nhân', 'Chọn gói dịch vụ', 'Xác nhận và hoàn tất'];
+          const draw = () => {
+            el.innerHTML = `<div class="mini-win">
+              <div class="mini-bar"><span>Trình hướng dẫn: Bước ${step}/3</span></div>
+              <div style="padding:12px">
+                <div style="font-weight:700;margin-bottom:8px">Bước ${step}: ${steps[step-1]}</div>
+                <div class="row" style="justify-content:space-between">
+                  <button class="btn-sm" id="prev" ${step===1?'disabled':''}>← Quay lại</button>
+                  <button class="btn-sm btn-primary" id="next">${step===3?'Hoàn tất':'Tiếp theo →'}</button>
+                </div>
+              </div>
+            </div>`;
+            el.querySelector('#prev').onclick = () => { if (step>1) { step--; draw(); } };
+            el.querySelector('#next').onclick = () => { step = step < 3 ? step+1 : 1; draw(); };
+          };
+          draw();
+        }
+      },
+      {
+        ch: 'ch3', group: 'Kiến trúc thông tin', name: '6. Extras on Demand',
+        desc: 'Chỉ hiện các thiết lập cơ bản nhất; giấu các tùy chọn nâng cao sau nút "Mở rộng / Nâng cao".',
+        confusion: 'Dễ nhầm với Responsive Disclosure (Ch.5): Extras on Demand dùng để giấu TÙY CHỌN PHỤ không bắt buộc (người thường không cần đụng tới), còn Responsive Disclosure mở ra phần tiếp theo BẮT BUỘC dựa trên lựa chọn vừa rồi.',
+        render: (el) => {
+          let open = false;
+          const draw = () => {
+            el.innerHTML = `<div class="mini-win" style="padding:10px">
+              <div class="row" style="justify-content:space-between"><strong>In tài liệu</strong><button class="btn-sm btn-primary">In ngay</button></div>
+              <div style="margin-top:8px"><button class="btn-sm" id="tog">${open?'▴ Ẩn tùy chọn nâng cao':'▾ Tùy chọn nâng cao...'}</button></div>
+              ${open ? `<div style="margin-top:8px;padding:7px 10px;background:var(--band);border:2px dashed var(--line-soft);border-radius:10px;font-size:12px">Khổ giấy: A4 | In 2 mặt: Có | Lề: Chuẩn</div>` : ''}
+            </div>`;
+            el.querySelector('#tog').onclick = () => { open = !open; draw(); };
+          };
+          draw();
+        }
+      },
+      {
+        ch: 'ch3', group: 'Kiến trúc thông tin', name: '7. Intriguing Branches',
+        desc: 'Đặt các gợi ý nhánh nội dung liên quan hấp dẫn ngay cạnh nội dung chính để kích thích khám phá.',
+        confusion: 'Không phải thanh menu điều hướng chính (Global Nav). Intriguing Branches nằm gắn liền theo ngữ cảnh bài đang xem (VD: "Có thể bạn cũng thích", "Bài viết liên quan").',
+        render: (el) => {
+          const articles = {
+            main: { t: 'Đang đọc: Giới thiệu HCI', b: 'Giao tiếp người - máy nghiên cứu sự tương tác giữa con người và phần mềm...' },
+            b1: { t: 'Đang đọc: 14 Tâm lý người dùng', b: 'Người dùng thường quét mắt theo mẫu chữ F và tránh đọc đoạn văn dài.' },
+            b2: { t: 'Đang đọc: Vì sao ứng dụng khó dùng?', b: 'Thiếu phản hồi tức thì và nhồi nhét quá nhiều nút vào cùng một màn hình.' }
+          };
+          let cur = 'main';
+          const draw = () => {
+            el.innerHTML = `<div class="mini-win" style="padding:10px">
+              <div class="row" style="justify-content:space-between">
+                <div style="font-weight:700">${articles[cur].t}</div>
+                ${cur !== 'main' ? '<button class="btn-sm" id="ib-back">← Bài gốc</button>' : ''}
+              </div>
+              <p class="muted" style="margin:4px 0 8px">${articles[cur].b}</p>
+              <div style="border-top:2px dashed var(--line-soft);padding-top:7px">
+                <div style="font-size:12px;font-weight:700;color:var(--ink);margin-bottom:4px">Khám phá thêm (Intriguing Branches)</div>
+                <div class="row" style="flex-wrap:wrap">
+                  <button class="btn-sm ${cur==='b1'?'btn-primary':''}" data-b="b1">→ 14 Tâm lý người dùng</button>
+                  <button class="btn-sm ${cur==='b2'?'btn-primary':''}" data-b="b2">→ Vì sao ứng dụng khó dùng?</button>
+                </div>
+              </div>
+            </div>`;
+            const bk = el.querySelector('#ib-back');
+            if (bk) bk.onclick = () => { cur = 'main'; draw(); };
+            el.querySelectorAll('[data-b]').forEach(n => n.onclick = () => { cur = n.dataset.b; draw(); });
+          };
+          draw();
+        }
+      },
+
+      // ================= CHƯƠNG 4 (10) =================
+      {
+        ch: 'ch4', group: 'Cấu trúc định hướng', name: '1. Global Navigation',
+        desc: 'Một vùng cố định trên mọi trang chứa liên kết đến các khu vực chính của ứng dụng/web.',
+        confusion: 'Không nhất thiết phải là thanh ngang trên cùng (Header)! Sidebar cố định bên trái (như Notion, Admin Dashboard, Facebook) cũng là Global Navigation miễn nó đi theo xuyên suốt mọi trang.',
+        render: (el) => {
+          let active = 'Trang chủ';
+          const links = ['Trang chủ', 'Sản phẩm', 'Tin tức', 'Liên hệ'];
+          const draw = () => {
+            el.innerHTML = `<div class="mini-win">
+              <div style="display:flex;gap:4px;padding:6px 8px;background:var(--band);border-bottom:2px solid var(--line);flex-wrap:wrap">${links.map(l=>`<button class="btn-sm ${active===l?'btn-primary':''}" data-l="${l}">${l}</button>`).join('')}</div>
+              <div style="padding:12px">Đang ở khu vực: <strong>${active}</strong> <span class="muted">(Thanh cố định giữ nguyên trên mọi trang)</span></div>
+            </div>`;
+            el.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { active = b.dataset.l; draw(); });
+          };
+          draw();
+        }
+      },
+      {
+        ch: 'ch4', group: 'Cấu trúc định hướng', name: '2. Clear Entry Points',
+        desc: 'Chỉ trình bày một vài điểm bắt đầu/chức năng cốt lõi nổi bật nhất trên màn hình đầu tiên.',
+        confusion: 'Không có nghĩa là phần mềm ít chức năng! Ý nghĩa là tránh bày hàng trăm nút ra trang chủ, chỉ giữ 2 đến 4 lối vào rõ ràng nhất cho tác vụ phổ biến.',
+        render: (el) => {
+          let chosen = null;
+          const draw = () => {
+            el.innerHTML = `<div class="mini-win" style="padding:12px;text-align:center">
+              ${chosen ? `
+                <div style="font-weight:700;margin-bottom:6px">Đã vào luồng: ${chosen}</div>
+                <div class="muted" style="margin-bottom:8px">Màn hình bắt đầu chỉ tập trung đúng 1 tác vụ chính.</div>
+                <button class="btn-sm" id="cep-bk">← Chọn lại</button>
+              ` : `
+                <div style="font-weight:700;margin-bottom:8px">Bạn muốn bắt đầu tác vụ nào?</div>
+                <div class="row" style="justify-content:center;flex-wrap:wrap">
+                  <button class="btn-sm" style="background:var(--sky-soft);padding:8px 14px" data-c="Đặt vé máy bay">Đặt vé máy bay</button>
+                  <button class="btn-sm" style="background:var(--matcha-soft);padding:8px 14px" data-c="Đặt phòng khách sạn">Đặt phòng khách sạn</button>
+                </div>
+              `}
+            </div>`;
+            const bk = el.querySelector('#cep-bk');
+            if (bk) bk.onclick = () => { chosen = null; draw(); };
+            el.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { chosen = b.dataset.c; draw(); });
+          };
+          draw();
+        }
+      },
+      {
+        ch: 'ch4', group: 'Cấu trúc định hướng', name: '3. Menu Page (Hub & Spoke)',
+        desc: 'Dành trọn một trang/màn hình chỉ làm mục lục liên kết sang các chức năng khác.',
+        confusion: 'Khác với Global Navigation: Menu Page chiếm NGUYÊN 1 màn hình riêng không kèm nội dung chính (như màn hình Home điện thoại hay menu máy ATM). Muốn sang mục khác thường phải quay lại Hub.',
+        render: (el) => {
+          let app = null;
+          const apps = ['Gọi điện', 'Tin nhắn', 'Thư viện', 'Bản đồ', 'Âm nhạc', 'Cài đặt'];
+          const draw = () => {
+            el.innerHTML = `<div class="mini-win" style="max-width:240px;margin:0 auto;padding:10px">
+              ${app ? `
+                <div class="row" style="justify-content:space-between;margin-bottom:8px">
+                  <button class="btn-sm" id="hub-bk">← Về Hub</button>
+                  <strong>${app}</strong>
+                </div>
+                <div class="muted" style="padding:8px 0;text-align:center">Muốn sang mục khác phải quay lại màn hình Hub.</div>
+              ` : `
+                <div style="font-size:11.5px;font-weight:700;text-align:center;margin-bottom:7px;color:var(--ink-2)">Màn hình chính (Hub)</div>
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;text-align:center">
+                  ${apps.map(a => `<button class="btn-sm" style="padding:6px 4px;background:var(--band)" data-a="${a}">${a}</button>`).join('')}
+                </div>
+              `}
+            </div>`;
+            const bk = el.querySelector('#hub-bk');
+            if (bk) bk.onclick = () => { app = null; draw(); };
+            el.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { app = b.dataset.a; draw(); });
+          };
+          draw();
+        }
+      },
+      {
+        ch: 'ch4', group: 'Cấu trúc định hướng', name: '4. Fat Menus',
+        desc: 'Bảng menu xổ xuống kích thước lớn hiển thị nhiều cột và nhiều cấp danh mục cùng lúc.',
+        confusion: 'Không phải Menu Page (vì không chuyển trang) và cũng không phải menu xổ dọc 1 cột hẹp. Fat Menu xổ đè lên trang hiện tại để user nhìn thấy toàn bộ danh mục sâu trong 1 lần mở.',
+        render: (el) => {
+          let open = true;
+          const draw = () => {
+            el.innerHTML = `<div class="mini-win">
+              <div class="mini-bar"><button class="btn-sm btn-primary" id="fm">Danh mục ${open?'▴':'▾'}</button><span class="muted">Bấm để đóng/mở</span></div>
+              ${open ? `<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:9px 12px;background:var(--card);font-size:12px">
+                <div><strong>Điện thoại</strong><br>Apple<br>Samsung<br>Xiaomi</div>
+                <div><strong>Laptop</strong><br>MacBook<br>Dell<br>Asus</div>
+                <div><strong>Phụ kiện</strong><br>Tai nghe<br>Sạc nhanh<br>Ốp lưng</div>
+              </div>` : `<div style="padding:12px" class="muted">Nội dung trang bên dưới...</div>`}
+            </div>`;
+            el.querySelector('#fm').onclick = () => { open = !open; draw(); };
+          };
+          draw();
+        }
+      },
+      {
+        ch: 'ch4', group: 'Cấu trúc định hướng', name: '5. Pyramid',
+        desc: 'Kết hợp 1 trang Mục lục trung tâm với chuỗi trang con liên kết tuần tự bằng Back / Next.',
+        confusion: 'Đừng nghĩ hình tam giác theo nghĩa giao diện vẽ hình tam giác! "Pyramid" là sơ đồ liên kết: đỉnh là Trang mục lục, đáy là chuỗi trang 1 ↔ 2 ↔ 3 (như Ebook).',
+        render: (el) => {
+          let cur = 0;
+          const draw = () => {
+            el.innerHTML = `<div class="mini-win" style="padding:10px">
+              ${cur===0 ? `<div><strong>Mục lục (Đỉnh Pyramid)</strong><div class="row" style="margin-top:8px"><button class="btn-sm" data-g="1">Trang 1</button><button class="btn-sm" data-g="2">Trang 2</button><button class="btn-sm" data-g="3">Trang 3</button></div></div>`
+              : `<div><div class="row" style="justify-content:space-between"><strong>Trang ${cur}/3</strong><button class="btn-sm" data-g="0">↑ Về Mục lục</button></div>
+                <div class="row" style="margin-top:10px;justify-content:space-between">
+                  <button class="btn-sm" data-g="${cur>1?cur-1:0}">← Trước</button>
+                  <button class="btn-sm btn-primary" data-g="${cur<3?cur+1:0}">Sau →</button>
+                </div></div>`}
+            </div>`;
+            el.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { cur = +b.dataset.g; draw(); });
+          };
+          draw();
+        }
+      },
+      {
+        ch: 'ch4', group: 'Cấu trúc định hướng', name: '6. Modal Panel',
+        desc: 'Hiển thị 1 hộp thoại/màn hình duy nhất và khóa mọi tùy chọn điều hướng bên ngoài cho đến khi user xử lý xong.',
+        confusion: 'Không nhất thiết phải là popup nhỏ ở giữa màn hình; một màn hình toàn trang tạm thời khóa mọi menu khác (như màn hình nhập OTP bắt buộc) cũng là Modal Panel.',
+        render: (el) => {
+          let show = true;
+          const draw = () => {
+            el.innerHTML = `<div class="mini-win" style="position:relative;height:122px;padding:10px">
+              <div class="muted">Nội dung trang nền (bị khóa khi hộp thoại mở)</div>
+              <button class="btn-sm" id="op" style="margin-top:8px">Mở hộp thoại</button>
+              ${show ? `<div style="position:absolute;inset:0;background:var(--overlay);display:flex;align-items:center;justify-content:center">
+                <div style="background:var(--card);padding:10px 14px;border:3px solid var(--line);border-radius:14px;width:82%;text-align:center">
+                  <div style="font-weight:700;margin-bottom:8px">Lưu thay đổi trước khi thoát?</div>
+                  <div class="row" style="justify-content:center"><button class="btn-sm" id="cl2">Không lưu</button><button class="btn-sm btn-primary" id="cl1">Lưu</button></div>
+                </div>
+              </div>` : ''}
+            </div>`;
+            el.querySelector('#op').onclick = () => { show = true; draw(); };
+            if (show) { el.querySelector('#cl1').onclick = el.querySelector('#cl2').onclick = () => { show = false; draw(); }; }
+          };
+          draw();
+        }
+      },
+      {
+        ch: 'ch4', group: 'Biển chỉ đường', name: '7. Sequence Map',
+        desc: 'Hiển thị thanh trình tự các bước trên mỗi trang và tô sáng bước hiện tại.',
+        confusion: 'Dễ nhầm với Breadcrumbs! Sequence Map mô tả THỨ TỰ THỜI GIAN / QUY TRÌNH TUYẾN TÍNH (Bước 1 → Bước 2 → Bước 3), không phải quan hệ thư mục cha-con.',
+        render: (el) => {
+          let s = 2;
+          const draw = () => {
+            el.innerHTML = `<div class="mini-win" style="padding:12px">
+              <div class="row" style="justify-content:space-between;flex-wrap:wrap">${['1. Giỏ hàng','2. Địa chỉ','3. Thanh toán'].map((t,i)=>`<span style="padding:4px 9px;border-radius:999px;border:2px solid var(--line);font-size:11.5px;font-weight:700;cursor:pointer;background:${s===i+1?'var(--honey)':'var(--band)'};color:${s===i+1?'var(--on-accent)':'var(--ink)'}" data-s="${i+1}">${t}</span>`).join('<span>→</span>')}</div>
+              <div class="muted" style="margin-top:8px;text-align:center">Bấm vào từng bước để xem trạng thái đánh dấu</div>
+            </div>`;
+            el.querySelectorAll('[data-s]').forEach(n => n.onclick = () => { s = +n.dataset.s; draw(); });
+          };
+          draw();
+        }
+      },
+      {
+        ch: 'ch4', group: 'Biển chỉ đường', name: '8. Breadcrumbs',
+        desc: 'Hiển thị đường dẫn phân cấp từ gốc qua các cấp cha đến trang hiện tại.',
+        confusion: 'Breadcrumbs thể hiện CẤU TRÚC PHÂN CẤP CHA → CON của dữ liệu (Trang chủ > Điện thoại > Apple), KHÔNG phải lịch sử các trang bạn vừa bấm qua lại!',
+        render: (el) => {
+          const levels = ['Trang chủ', 'Laptop', 'Apple', 'MacBook Air M3'];
+          let depth = 3;
+          const draw = () => {
+            el.innerHTML = `<div class="mini-win" style="padding:12px">
+              <div style="font-size:12.5px;display:flex;flex-wrap:wrap;gap:4px;align-items:center">${levels.slice(0, depth + 1).map((lv, i) =>
+                i < depth ? `<button class="btn-sm" style="padding:2px 7px;min-height:24px" data-d="${i}">${lv}</button><span>›</span>` : `<strong>${lv}</strong>`
+              ).join('')}</div>
+              <div class="row" style="justify-content:space-between;margin-top:8px">
+                <span class="muted">Đang xem cấp: <strong>${levels[depth]}</strong></span>
+                ${depth < 3 ? '<button class="btn-sm" id="bc-rst">Mở lại MacBook Air M3</button>' : ''}
+              </div>
+            </div>`;
+            el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { depth = +b.dataset.d; draw(); });
+            const rst = el.querySelector('#bc-rst');
+            if (rst) rst.onclick = () => { depth = 3; draw(); };
+          };
+          draw();
+        }
+      },
+      {
+        ch: 'ch4', group: 'Biển chỉ đường', name: '9. Annotated Scrollbar',
+        desc: 'Gắn ghi chú, số trang hoặc vạch đánh dấu trực tiếp trên thanh cuộn của tài liệu dài.',
+        confusion: 'Không chỉ là ô hiện "Trang 5/20" khi kéo thanh cuộn Word; các vạch đỏ báo lỗi hay vạch vàng đánh dấu từ khóa tìm kiếm trên thanh cuộn VS Code / Chrome chính là Annotated Scrollbar.',
+        render: (el) => {
+          let focus = 'none';
+          const draw = () => {
+            const msg = focus === 'search' ? 'Đang nhảy tới dòng 13: Từ khóa tìm kiếm "HCI"' : focus === 'err' ? 'Đang nhảy tới dòng 14: Lỗi biến chưa khai báo' : 'Bấm vạch vàng hoặc đỏ trên thanh cuộn bên phải';
+            el.innerHTML = `<div class="mini-win" style="display:flex;height:115px">
+              <div style="flex:1;padding:8px;font-family:var(--font-mono);font-size:11.5px;color:var(--ink-2);display:flex;flex-direction:column;justify-content:space-between">
+                <div>
+                  12: const total = 0;<br>
+                  <span style="${focus==='search'?'background:var(--honey);color:var(--on-accent);padding:0 3px;border-radius:3px':''}">13: searchTerm = "HCI";</span><br>
+                  <span style="${focus==='err'?'background:var(--danger);color:var(--coral);padding:0 3px;border-radius:3px;font-weight:700':'text-decoration:underline wavy var(--coral)'}">14: undeclaredVar++; // Lỗi</span>
+                </div>
+                <div class="muted" style="font-family:var(--font-ui);font-size:11px">${msg}</div>
+              </div>
+              <div style="width:22px;background:var(--band);position:relative;border-left:2px solid var(--line)" title="Thanh cuộn có đánh dấu">
+                <div style="position:absolute;top:12px;left:3px;right:3px;height:28px;background:var(--line-soft);border-radius:4px"></div>
+                <button type="button" data-f="search" style="position:absolute;top:46px;left:0;right:0;height:8px;background:var(--honey);border:1px solid var(--line);cursor:pointer;padding:0" title="Kết quả tìm kiếm"></button>
+                <button type="button" data-f="err" style="position:absolute;top:80px;left:0;right:0;height:8px;background:var(--coral);border:1px solid var(--line);cursor:pointer;padding:0" title="Lỗi cú pháp"></button>
+              </div>
+            </div>`;
+            el.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { focus = b.dataset.f; draw(); });
+          };
+          draw();
+        }
+      },
+      {
+        ch: 'ch4', group: 'Biển chỉ đường', name: '10. Escape Hatch',
+        desc: 'Đặt nút thoát rõ ràng (Home, Hủy, ×) trên màn hình bị giới hạn điều hướng để user quay về an toàn.',
+        confusion: 'Không chỉ là nút dấu ×! Logo trang web đặt ở góc trên-trái cho bấm về Trang chủ giữa quy trình thanh toán cũng là một Escape Hatch kinh điển.',
+        render: (el) => {
+          let exited = false;
+          const draw = () => {
+            el.innerHTML = `<div class="mini-win">
+              ${exited ? `
+                <div class="mini-bar"><span>Trang chủ</span><button class="btn-sm btn-primary" id="eh-in">Vào lại Thanh toán</button></div>
+                <div style="padding:12px" class="muted">Đã thoát an toàn khỏi luồng bị khóa về Trang chủ.</div>
+              ` : `
+                <div class="mini-bar"><span>Thanh toán: Bước 2/3</span><button class="btn-sm btn-danger" id="eh-out">× Thoát về Trang chủ</button></div>
+                <div style="padding:12px" class="muted">Menu chính đã ẩn để tập trung, nhưng luôn có nút thoát rõ ràng ở góc trên phải.</div>
+              `}
+            </div>`;
+            const outBtn = el.querySelector('#eh-out'); if (outBtn) outBtn.onclick = () => { exited = true; draw(); };
+            const inBtn = el.querySelector('#eh-in'); if (inBtn) inBtn.onclick = () => { exited = false; draw(); };
+          };
+          draw();
+        }
+      },
+
+      // ================= CHƯƠNG 5 (11) =================
+      {
+        ch: 'ch5', group: 'Phân cấp trực quan', name: '1. Visual Framework',
+        desc: 'Dùng chung 1 bộ khung bố cục, màu sắc và font chữ xuyên suốt mọi trang của ứng dụng.',
+        confusion: 'Không có nghĩa mọi trang phải giống hệt nhau 100%! Nội dung vùng giữa thay đổi theo từng trang, còn khung Header/Sidebar/Bảng màu/Font chữ giữ cố định.',
+        render: (el) => {
+          el.innerHTML = `<div class="row" style="justify-content:center">
+            ${['Trang A','Trang B'].map(t=>`<div class="mini-win" style="width:48%">
+              <div style="height:20px;background:var(--honey);color:var(--on-accent);border-bottom:2px solid var(--line);font-size:10px;font-weight:800;padding:2px 8px">Header chung</div>
+              <div style="display:flex;height:75px">
+                <div style="width:30%;background:var(--band);border-right:2px solid var(--line);font-size:10px;font-weight:700;padding:5px">Nav</div>
+                <div style="flex:1;padding:8px;font-size:12px;font-weight:700">${t}</div>
+              </div>
+            </div>`).join('')}
+          </div>`;
+        }
+      },
+      {
+        ch: 'ch5', group: 'Phân cấp trực quan', name: '2. Center Stage',
+        desc: 'Đặt nội dung quan trọng nhất ở vùng trung tâm lớn nhất (ít nhất gấp đôi vùng xung quanh).',
+        confusion: 'Không nhất thiết phải căn giữa toán học 50%-50%! Miễn là vùng nội dung chính chiếm diện tích áp đảo và các thanh công cụ phụ vây quanh nhỏ gọn.',
+        render: (el) => {
+          el.innerHTML = `<div class="mini-win" style="display:grid;grid-template-columns:52px 1fr 52px;height:110px;text-align:center;font-size:11px;font-weight:700">
+            <div style="background:var(--band);border-right:2px solid var(--line);padding:6px">Tools</div>
+            <div style="background:var(--sky-soft);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--ink);font-size:12.5px">Center Stage<br>(Nội dung chính)</div>
+            <div style="background:var(--band);border-left:2px solid var(--line);padding:6px">Props</div>
+          </div>`;
+        }
+      },
+      {
+        ch: 'ch5', group: 'Phân nhóm', name: '3. Titled Sections',
+        desc: 'Chia nội dung trên cùng 1 trang thành các nhóm rõ ràng, mỗi nhóm có tiêu đề riêng.',
+        confusion: 'Không bắt buộc phải vẽ khung viền (border) bọc kín từng nhóm! Chỉ cần tiêu đề in đậm nổi bật kết hợp khoảng trắng (whitespace) tách nhóm đã là Titled Sections.',
+        render: (el) => {
+          el.innerHTML = `<div class="mini-win" style="padding:10px;font-size:12px">
+            <div style="font-weight:800;color:var(--ink);border-bottom:2px dashed var(--line-soft);padding-bottom:3px;margin-bottom:4px">1. Thông tin tài khoản</div>
+            <div class="muted" style="margin-bottom:8px">Tên hiển thị, Email, Ảnh đại diện</div>
+            <div style="font-weight:800;color:var(--ink);border-bottom:2px dashed var(--line-soft);padding-bottom:3px;margin-bottom:4px">2. Bảo mật và mật khẩu</div>
+            <div class="muted">Đổi mật khẩu, Xác thực 2 lớp (2FA)</div>
+          </div>`;
+        }
+      },
+      {
+        ch: 'ch5', group: 'Phân nhóm', name: '4. Card Stack (Tabs)',
+        desc: 'Đặt từng nhóm nội dung vào các tab trong cùng một vùng không gian; tại 1 thời điểm chỉ xem 1 nhóm.',
+        confusion: 'ĐIỂM RẤT DỄ BỐI RỐI: Tên là "Card Stack" nhưng KHÔNG nhất thiết phải vẽ kiểu các thẻ xếp chồng 3D! Thanh Tab nằm hàng ngang (hoặc dọc) chính là Card Stack, miễn là khi bấm chỉ ĐỔI NỘI DUNG bên trong vùng đó chứ KHÔNG ĐỔI NGỮ CẢNH/TRANG.',
+        render: (el) => {
+          let tab = 0; let vertical = false;
+          const names = ['Chung', 'Hiển thị', 'Âm thanh'];
+          const bodies = ['Cài đặt ngôn ngữ và múi giờ.', 'Độ sáng, chế độ tối (Dark Mode).', 'Âm lượng loa và micro.'];
+          const draw = () => {
+            el.innerHTML = `<div class="mini-win">
+              <div class="mini-bar"><span>Ví dụ Card Stack</span><button class="btn-sm" id="ori">Đổi kiểu: ${vertical?'Dọc':'Ngang'}</button></div>
+              <div style="display:flex;flex-direction:${vertical?'row':'column'}">
+                <div class="tabs-row" style="flex-direction:${vertical?'column':'row'};border-right:${vertical?'2px solid var(--line)':'none'};border-bottom:${vertical?'none':'2px solid var(--line)'}">
+                  ${names.map((n,i)=>`<button class="tab-btn ${i===tab?'active':''}" data-t="${i}">${n}</button>`).join('')}
+                </div>
+                <div style="padding:12px;flex:1">${bodies[tab]}</div>
+              </div>
+            </div>`;
+            el.querySelector('#ori').onclick = () => { vertical = !vertical; draw(); };
+            el.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = +b.dataset.t; draw(); });
+          };
+          draw();
+        }
+      },
+      {
+        ch: 'ch5', group: 'Phân nhóm', name: '5. Closable Panels',
+        desc: 'Đặt từng nhóm nội dung vào các panel có thể tự đóng/mở độc lập; xem được nhiều nhóm cùng lúc.',
+        confusion: 'Dễ nhầm với Accordion! Closable Panels (Collapsible Panels) cho phép MỞ CÙNG LÚC nhiều panel (hoặc đóng hết), còn Accordion truyền thống mở mục này sẽ tự đóng mục kia.',
+        render: (el) => {
+          const open = [true, true, false];
+          const items = [
+            ['Explorer', 'index.html, app.js'],
+            ['Outline', 'CHAPTERS, PATTERNS'],
+            ['Timeline', 'Vừa lưu 2 phút trước']
+          ];
+          const draw = () => {
+            el.innerHTML = `<div class="mini-win">${items.map((it,i)=>`
+              <div style="border-bottom:2px solid var(--line-soft)">
+                <div style="padding:6px 10px;background:var(--band);cursor:pointer;font-weight:700;font-size:12px" data-i="${i}">${open[i]?'▾':'▸'} ${it[0]}</div>
+                ${open[i]?`<div style="padding:6px 14px;font-size:12px;color:var(--ink-2)">${it[1]}</div>`:''}
+              </div>`).join('')}</div>`;
+            el.querySelectorAll('[data-i]').forEach(n => n.onclick = () => { open[+n.dataset.i] = !open[+n.dataset.i]; draw(); });
+          };
+          draw();
+        }
+      },
+      {
+        ch: 'ch5', group: 'Phân nhóm', name: '6. Movable Panels',
+        desc: 'Cho phép người dùng tự di chuyển vị trí hoặc thay đổi kích thước các panel theo thói quen.',
+        confusion: 'Không chỉ là kéo thả sắp xếp danh sách (drag-to-reorder); Movable Panels cho phép tùy biến không gian làm việc (đổi chỗ panel trái/phải, kéo giãn độ rộng như VS Code, Photoshop).',
+        render: (el) => {
+          let swapped = false;
+          const draw = () => {
+            const pA = `<div style="flex:1;background:var(--sky-soft);padding:10px;border:2px dashed var(--line);border-radius:10px"><strong>Panel A</strong><div class="muted">Công cụ</div></div>`;
+            const pB = `<div style="flex:1;background:var(--matcha-soft);padding:10px;border:2px dashed var(--line);border-radius:10px"><strong>Panel B</strong><div class="muted">Thuộc tính</div></div>`;
+            el.innerHTML = `<div class="mini-win" style="padding:9px">
+              <div class="row" style="margin-bottom:7px;justify-content:space-between"><span class="muted">Đổi vị trí panel theo ý muốn</span><button class="btn-sm" id="sw">⇄ Đổi chỗ A ↔ B</button></div>
+              <div class="row">${swapped ? pB + pA : pA + pB}</div>
+            </div>`;
+            el.querySelector('#sw').onclick = () => { swapped = !swapped; draw(); };
+          };
+          draw();
+        }
+      },
+      {
+        ch: 'ch5', group: 'Dòng trực quan và Canh lề', name: '7. Right/Left Alignment',
+        desc: 'Nhãn (Label) canh lề phải, ô nhập (Control) canh lề trái tạo thành trục dọc thẳng tắp dễ quét mắt.',
+        confusion: 'Không phải "nửa trang canh trái, nửa trang canh phải"! Mà là Label bên trái canh PHẢI, Input bên phải canh TRÁI để khoảng cách giữa nhãn và ô luôn sát và thẳng hàng.',
+        render: (el) => {
+          el.innerHTML = `<div class="mini-win" style="padding:10px;display:grid;grid-template-columns:110px 1fr;gap:6px 10px;align-items:center;font-size:12px">
+            <div style="text-align:right;font-weight:700">Họ và tên:</div><input class="inp-sm" value="Nguyễn Văn A" />
+            <div style="text-align:right;font-weight:700">Email:</div><input class="inp-sm" value="a@dut.udn.vn" />
+            <div style="text-align:right;font-weight:700">Số điện thoại:</div><input class="inp-sm" value="0905123456" />
+          </div>`;
+        }
+      },
+      {
+        ch: 'ch5', group: 'Dòng trực quan và Canh lề', name: '8. Diagonal Balance',
+        desc: 'Cân bằng trang theo đường chéo: phần tử mở đầu ở góc trên-trái, nút hành động kết thúc ở góc dưới-phải.',
+        confusion: 'Không phải xếp các nút chạy xéo 45 độ! Mà là phân bổ trọng lượng thị giác ở 2 góc đối diện (Trên-Trái và Dưới-Phải) theo đúng hướng đọc tự nhiên.',
+        render: (el) => {
+          el.innerHTML = `<div class="mini-win" style="padding:10px;height:112px;display:flex;flex-direction:column;justify-content:space-between">
+            <div style="font-weight:800;color:var(--ink)">↖ Tiêu đề / Logo (Trên-Trái)</div>
+            <div style="text-align:center" class="muted">Nội dung chính ở giữa</div>
+            <div style="text-align:right"><button class="btn-sm btn-primary">Xác nhận (Dưới-Phải) ↘</button></div>
+          </div>`;
+        }
+      },
+      {
+        ch: 'ch5', group: 'Dòng trực quan và Canh lề', name: '9. Property Sheet',
+        desc: 'Bố cục bảng 2 cột (Tên thuộc tính | Giá trị chỉnh sửa) cho 1 đối tượng đang chọn.',
+        confusion: 'Khác với bảng dữ liệu danh sách (Table): mỗi hàng của Property Sheet là 1 thuộc tính của CÙNG 1 đối tượng, cột phải chứa control chỉnh sửa trực tiếp (ô số, chọn màu, checkbox).',
+        render: (el) => {
+          el.innerHTML = `<div class="mini-win">
+            <div class="mini-bar"><span>Xem trước:</span><button type="button" class="btn-sm" id="ps-prev" style="width:120px;background:#7AB8E8;color:#141414">Button1</button></div>
+            <table class="stripe-table">
+              <thead><tr><th>Thuộc tính</th><th>Giá trị</th></tr></thead>
+              <tbody>
+                <tr><td>Width</td><td><input class="inp-sm" id="ps-w" style="width:82px;padding:2px 6px" value="120px" /></td></tr>
+                <tr><td>Color</td><td><input type="color" id="ps-c" value="#7AB8E8" /></td></tr>
+                <tr><td>Visible</td><td><label><input type="checkbox" id="ps-v" checked /> True</label></td></tr>
+              </tbody>
+            </table>
+          </div>`;
+          const btn = el.querySelector('#ps-prev');
+          el.querySelector('#ps-w').oninput = (e) => { btn.style.width = e.target.value; };
+          el.querySelector('#ps-c').oninput = (e) => { btn.style.background = e.target.value; };
+          el.querySelector('#ps-v').onchange = (e) => { btn.style.visibility = e.target.checked ? 'visible' : 'hidden'; };
+        }
+      },
+      {
+        ch: 'ch5', group: 'Bố cục động', name: '10. Responsive Disclosure',
+        desc: 'Ban đầu hiện giao diện gọn nhẹ; khi user chọn một mục, mới mở thêm các trường liên quan ngay trên cùng trang.',
+        confusion: 'Khác với Wizard (chuyển sang trang mới) và Extras on Demand (tùy chọn phụ): Responsive Disclosure mở thêm bước tiếp theo NGAY TẠI CHỖ tùy thuộc vào lựa chọn user vừa bấm.',
+        render: (el) => {
+          let pay = 'cod';
+          const draw = () => {
+            el.innerHTML = `<div class="mini-win" style="padding:10px">
+              <div style="font-weight:700;margin-bottom:6px">Phương thức thanh toán:</div>
+              <div class="row">
+                <label><input type="radio" name="rd" ${pay==='cod'?'checked':''} value="cod"> Tiền mặt</label>
+                <label><input type="radio" name="rd" ${pay==='card'?'checked':''} value="card"> Thẻ ngân hàng</label>
+              </div>
+              ${pay==='card' ? `<div style="margin-top:8px;padding:7px;background:var(--info);border:2px solid var(--line);border-radius:10px"><input class="inp-sm" style="width:100%" placeholder="Nhập số thẻ (chỉ hiện khi chọn Thẻ)"></div>` : ''}
+            </div>`;
+            el.querySelectorAll('input[name="rd"]').forEach(r => r.onchange = () => { pay = r.value; draw(); });
+          };
+          draw();
+        }
+      },
+      {
+        ch: 'ch5', group: 'Bố cục động', name: '11. Liquid Layout',
+        desc: 'Bố cục tự co giãn linh hoạt lấp đầy chiều rộng cửa sổ khi thay đổi kích thước màn hình.',
+        confusion: 'Không chỉ là thiết kế cho Mobile! Trên Desktop, khi bạn kéo co hẹp cửa sổ mà vùng nội dung tự co lại mượt mà (không bị cắt chữ, không sinh thanh cuộn ngang) chính là Liquid Layout.',
+        render: (el) => {
+          el.innerHTML = `<div class="col">
+            <div class="row"><span class="muted" id="rg-lbl" style="font-variant-numeric:tabular-nums">Độ rộng: 100%</span><input type="range" min="45" max="100" value="100" id="rg" style="flex:1"></div>
+            <div class="mini-win" id="rg-box" style="width:100%;padding:8px;background:var(--sky-soft);transition:width 120ms">Nội dung tự co giãn theo khung (100%) mà không bị tràn!</div>
+          </div>`;
+          const lbl = el.querySelector('#rg-lbl');
+          const box = el.querySelector('#rg-box');
+          el.querySelector('#rg').oninput = (e) => {
+            const w = e.target.value;
+            lbl.textContent = `Độ rộng: ${w}%`;
+            box.style.width = `${w}%`;
+            box.textContent = `Nội dung tự co giãn theo khung (${w}%) mà không bị tràn!`;
+          };
+        }
+      },
+
+      // ================= CHƯƠNG 6 (11) =================
+      {
+        ch: 'ch6', group: 'Bố trí nút và lệnh', name: '1. Button Groups',
+        desc: 'Đặt các nút có chức năng liên quan hoặc tác động tương tự gần nhau thành một cụm.',
+        confusion: 'Không bắt buộc các nút phải dính liền viền thành 1 khối duy nhất; đặt cạnh nhau có phân tách hợp lý (như cụm OK / Cancel / Apply) đã là Button Groups.',
+        render: (el) => {
+          let b = false, i = false, u = false, status = '';
+          const draw = () => {
+            el.innerHTML = `<div class="mini-win" style="padding:12px;display:flex;flex-direction:column;gap:10px">
+              <div class="row" style="justify-content:space-between;flex-wrap:wrap">
+                <div class="row"><span class="muted">Định dạng:</span>
+                  <button class="btn-sm ${b?'btn-primary':''}" id="bg-b"><strong>B</strong></button>
+                  <button class="btn-sm ${i?'btn-primary':''}" id="bg-i"><em>I</em></button>
+                  <button class="btn-sm ${u?'btn-primary':''}" id="bg-u"><u>U</u></button>
+                </div>
+                <span style="font-weight:${b?800:500};font-style:${i?'italic':'normal'};text-decoration:${u?'underline':'none'}">Văn bản mẫu</span>
+              </div>
+              <div class="row" style="justify-content:space-between">
+                <span class="muted">${status || 'Bấm thử 2 cụm nút'}</span>
+                <div class="row">
+                  <button class="btn-sm" data-act="Đã hủy">Cancel</button>
+                  <button class="btn-sm" data-act="Đã áp dụng">Apply</button>
+                  <button class="btn-sm btn-primary" data-act="Đã lưu (OK)">OK</button>
+                </div>
+              </div>
+            </div>`;
+            el.querySelector('#bg-b').onclick = () => { b = !b; draw(); };
+            el.querySelector('#bg-i').onclick = () => { i = !i; draw(); };
+            el.querySelector('#bg-u').onclick = () => { u = !u; draw(); };
+            el.querySelectorAll('[data-act]').forEach(btn => btn.onclick = () => { status = btn.dataset.act; draw(); });
+          };
+          draw();
+        }
+      },
+      {
+        ch: 'ch6', group: 'Bố trí nút và lệnh', name: '2. Hover Tools',
+        desc: 'Đặt nút hành động ngay cạnh đối tượng nhưng ẩn đi, chỉ hiện khi rê chuột vào.',
+        confusion: 'CHỈ dùng cho thiết bị có chuột (Desktop)! Trên Mobile không có trạng thái hover nên không thể áp dụng y nguyên (phải đổi sang vuốt swipe hoặc nút luôn hiện).',
+        render: (el) => {
+          const initial = ['BaoCao_HCI.pdf','Slide_Nhom3.pptx','GhiChu.txt'];
+          let files = [...initial];
+          const draw = () => {
+            el.innerHTML = `<div class="mini-win">
+              ${files.length ? files.map((f,idx)=>`<div class="hover-row">
+                <span style="font-family:var(--font-mono);font-size:12px">${f}</span>
+                <div class="hover-actions"><button class="btn-sm" data-ed="${idx}">Sửa</button><button class="btn-sm btn-danger" data-dl="${idx}">Xóa</button></div>
+              </div>`).join('') : `<div style="padding:10px" class="row"><span class="muted">Đã xóa hết tệp.</span><button class="btn-sm" id="ht-rst">Khôi phục</button></div>`}
+              <div class="muted" style="padding:6px 10px">Rê chuột lên từng dòng để hiện nút Sửa / Xóa</div>
+            </div>`;
+            el.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => { const i = +b.dataset.ed; files[i] = files[i].includes('_v2') ? files[i] : files[i].replace('.', '_v2.'); draw(); });
+            el.querySelectorAll('[data-dl]').forEach(b => b.onclick = () => { files.splice(+b.dataset.dl, 1); draw(); });
+            const rst = el.querySelector('#ht-rst'); if (rst) rst.onclick = () => { files = [...initial]; draw(); };
+          };
+          draw();
+        }
+      },
+      {
+        ch: 'ch6', group: 'Bố trí nút và lệnh', name: '3. Action Panel',
+        desc: 'Dành 1 vùng panel riêng bày sẵn nhiều tác vụ (dạng lưới/danh sách/phân loại) để user thấy ngay.',
+        confusion: 'Khác với Menu xổ xuống (ẩn lệnh bên trong): Action Panel phơi bày trực tiếp các lệnh thường dùng ra màn hình, rất hợp khi cấu trúc lệnh quá nhiều hoặc phức tạp.',
+        render: (el) => {
+          let last = 'Chưa chọn lệnh nào';
+          const draw = () => {
+            el.innerHTML = `<div class="mini-win" style="padding:10px">
+              <div class="row" style="justify-content:space-between;margin-bottom:6px"><span class="muted" style="font-weight:700">Bảng tác vụ nhanh</span><span style="font-size:11.5px;color:var(--matcha);font-weight:700">${last}</span></div>
+              <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">
+                ${['Dán','Cắt','Chèn ảnh','Biểu đồ'].map(a=>`<button class="btn-sm" data-a="${a}">${a}</button>`).join('')}
+              </div>
+            </div>`;
+            el.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { last = `Đã chạy: ${b.dataset.a}`; draw(); });
+          };
+          draw();
+        }
+      },
+      {
+        ch: 'ch6', group: 'Bố trí nút và lệnh', name: '4. Prominent "Done" Button',
+        desc: 'Làm nút hoàn tất (Done, Submit, Lưu, Đặt hàng) thật nổi bật và đặt ở cuối dòng trực quan.',
+        confusion: 'Không nhất thiết chữ trên nút phải là "Done"! Nó đại diện cho nút hành động chính kết thúc quy trình (Đặt hàng, Đăng ký, Xác nhận) nổi bật hơn hẳn các nút phụ như Hủy.',
+        render: (el) => {
+          let state = '';
+          const draw = () => {
+            el.innerHTML = `<div class="mini-win" style="padding:12px">
+              ${state ? `<div class="row" style="justify-content:space-between"><strong>${state}</strong><button class="btn-sm" id="pdb-rst">Thử lại</button></div>` : `
+                <div class="muted" style="margin-bottom:10px">Tổng thanh toán: <strong style="color:var(--ink);font-variant-numeric:tabular-nums">1.250.000đ</strong></div>
+                <div class="row" style="justify-content:flex-end">
+                  <button class="btn-sm" id="pdb-bk">Quay lại</button>
+                  <button class="btn-sm btn-primary" id="pdb-ok" style="padding:6px 16px;font-size:13px">Đặt hàng ngay</button>
+                </div>
+              `}
+            </div>`;
+            const bk = el.querySelector('#pdb-bk'); if (bk) bk.onclick = () => { state = 'Đã quay lại giỏ hàng.'; draw(); };
+            const ok = el.querySelector('#pdb-ok'); if (ok) ok.onclick = () => { state = '✓ Đặt hàng thành công!'; draw(); };
+            const rst = el.querySelector('#pdb-rst'); if (rst) rst.onclick = () => { state = ''; draw(); };
+          };
+          draw();
+        }
+      },
+      {
+        ch: 'ch6', group: 'Bố trí nút và lệnh', name: '5. Smart Menu Items',
+        desc: 'Tự động thay đổi chữ/nhãn trên mục menu theo đúng ngữ cảnh đối tượng đang chọn.',
+        confusion: 'Không phải menu dùng AI! Chỉ là cập nhật nhãn cụ thể (VD: "Xóa BaoCao.pdf" thay vì ghi chung chung "Xóa", hoặc "Hoàn tác Gõ chữ" thay vì "Hoàn tác").',
+        render: (el) => {
+          let sel = 'Anh1.png';
+          const draw = () => {
+            el.innerHTML = `<div class="mini-win" style="padding:10px">
+              <div class="row" style="margin-bottom:8px"><span class="muted">Chọn tệp:</span>
+                <button class="btn-sm ${sel==='Anh1.png'?'btn-primary':''}" data-s="Anh1.png">Anh1.png</button>
+                <button class="btn-sm ${sel==='DoAn.zip'?'btn-primary':''}" data-s="DoAn.zip">DoAn.zip</button>
+              </div>
+              <div style="border:2px solid var(--line);border-radius:10px;padding:7px 10px;background:var(--band)">
+                <div>Mở tệp <strong>"${sel}"</strong></div>
+                <div style="color:var(--coral);font-weight:700">Xóa tệp <strong>"${sel}"</strong></div>
+              </div>
+            </div>`;
+            el.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { sel = b.dataset.s; draw(); });
+          };
+          draw();
+        }
+      },
+      {
+        ch: 'ch6', group: 'Phản hồi và Xem trước', name: '6. Preview',
+        desc: 'Hiển thị trước kết quả của thao tác trước khi người dùng xác nhận áp dụng thật.',
+        confusion: 'Không chỉ là hộp thoại "Print Preview"! Việc hiện trước font chữ, bộ lọc màu ảnh ngay khi rê chuột (Live Preview) cũng là pattern Preview.',
+        render: (el) => {
+          const opts = [
+            { label: 'Mật ong', bg: 'var(--honey)', fg: 'var(--on-accent)' },
+            { label: 'Trà xanh', bg: 'var(--matcha-soft)', fg: 'var(--ink)' },
+            { label: 'Bầu trời', bg: 'var(--sky-soft)', fg: 'var(--ink)' },
+            { label: 'Oải hương', bg: 'var(--lav-soft)', fg: 'var(--ink)' }
+          ];
+          let sel = 0;
+          const draw = () => {
+            el.innerHTML = `<div class="mini-win" style="padding:10px">
+              <div class="row" style="margin-bottom:8px;flex-wrap:wrap"><span class="muted">Chọn nền thẻ:</span>
+                ${opts.map((o,i)=>`<button class="btn-sm ${i===sel?'btn-primary':''}" data-c="${i}">${o.label}</button>`).join('')}
+              </div>
+              <div style="padding:9px 12px;border:2px solid var(--line);border-radius:10px;font-weight:700;background:${opts[sel].bg};color:${opts[sel].fg}">Xem trước: Giao tiếp Người - Máy</div>
+            </div>`;
+            el.querySelectorAll('[data-c]').forEach(n => n.onclick = () => { sel = +n.dataset.c; draw(); });
+          };
+          draw();
+        }
+      },
+      {
+        ch: 'ch6', group: 'Phản hồi và Xem trước', name: '7. Progress Indicator',
+        desc: 'Thông báo tiến trình của tác vụ mất hơn 2 giây (đã xong bao nhiêu, còn lại bao nhiêu).',
+        confusion: 'Chỉ nên dùng cho tác vụ > 2 giây (dưới 1 giây mà nháy thanh tiến trình sẽ gây khó chịu). Nếu không ước lượng được % thì dùng vòng xoay loading (indeterminate).',
+        render: (el) => {
+          let pct = 65;
+          const draw = () => {
+            el.innerHTML = `<div class="mini-win" style="padding:10px">
+              <div class="row" style="justify-content:space-between;margin-bottom:6px"><strong>Đang tải tệp...</strong><span style="font-variant-numeric:tabular-nums;font-weight:700">${pct}% (còn ~3s)</span></div>
+              <div style="height:14px;background:var(--band);border:2px solid var(--line);border-radius:999px;overflow:hidden"><div style="width:${pct}%;height:100%;background:var(--matcha);transition:width 180ms"></div></div>
+              <div class="row" style="margin-top:8px"><button class="btn-sm" id="add">+15%</button><button class="btn-sm" id="rst">Đặt lại</button></div>
+            </div>`;
+            el.querySelector('#add').onclick = () => { pct = Math.min(100, pct+15); draw(); };
+            el.querySelector('#rst').onclick = () => { pct = 15; draw(); };
+          };
+          draw();
+        }
+      },
+      {
+        ch: 'ch6', group: 'An toàn và Khôi phục', name: '8. Cancelability',
+        desc: 'Cung cấp nút dừng/hủy rõ ràng cho tác vụ đang chạy lâu hoặc gây thay đổi lớn.',
+        confusion: 'Khác với Undo! Cancelability dùng để NGẮT NGANG tác vụ đang chạy dở (chưa kết thúc), còn Undo đảo ngược tác vụ đã chạy xong.',
+        render: (el) => {
+          let state = 'Đang xuất video (42%)...';
+          const draw = () => {
+            el.innerHTML = `<div class="mini-win" style="padding:10px">
+              <div class="row" style="justify-content:space-between"><span>${state}</span><button class="btn-sm btn-danger" id="cn">Hủy bỏ (Cancel)</button></div>
+            </div>`;
+            el.querySelector('#cn').onclick = () => { state = state.includes('Đã hủy') ? 'Đang xuất video (42%)...' : 'Đã hủy an toàn!'; draw(); };
+          };
+          draw();
+        }
+      },
+      {
+        ch: 'ch6', group: 'An toàn và Khôi phục', name: '9. Multi-Level Undo',
+        desc: 'Cho phép hoàn tác ngược lại nhiều bước hành động đã làm liên tiếp (Ctrl+Z nhiều lần).',
+        confusion: 'Khác với Single-level Undo (bấm Undo lần 2 lại thành làm lại bước vừa xóa): Multi-Level Undo lưu một ngăn xếp (stack) nhiều bước liên tiếp.',
+        render: (el) => {
+          const hist = ['Văn bản gốc', 'Văn bản gốc + Đậm', 'Văn bản gốc + Đậm + Tô màu'];
+          let idx = 2;
+          const draw = () => {
+            el.innerHTML = `<div class="mini-win" style="padding:10px">
+              <div style="margin-bottom:8px">Trạng thái: <strong>${hist[idx]}</strong></div>
+              <div class="row"><button class="btn-sm" id="u" ${idx===0?'disabled':''}>↶ Hoàn tác (${idx})</button><button class="btn-sm" id="r" ${idx===2?'disabled':''}>↷ Làm lại</button></div>
+            </div>`;
+            el.querySelector('#u').onclick = () => { idx--; draw(); };
+            el.querySelector('#r').onclick = () => { idx++; draw(); };
+          };
+          draw();
+        }
+      },
+      {
+        ch: 'ch6', group: 'An toàn và Khôi phục', name: '10. Command History',
+        desc: 'Lưu và hiển thị danh sách nhìn thấy được các lệnh đã thực hiện để theo dõi hoặc quay lại mốc bất kỳ.',
+        confusion: 'Khác với Multi-Level Undo ẩn bên trong: Command History HIỂN THỊ RÕ DANH SÁCH từng bước (như bảng History của Photoshop) để bấm nhảy thẳng về mốc cũ.',
+        render: (el) => {
+          const steps = ['1. Mở ảnh gốc', '2. Cắt khung 16:9', '3. Tăng độ sáng +20', '4. Thêm chữ tiêu đề'];
+          let cur = 3;
+          const draw = () => {
+            el.innerHTML = `<div class="mini-win">${steps.map((s,i)=>`<div class="two-panel-item ${i===cur?'active':''}" style="opacity:${i>cur?0.45:1}" data-i="${i}">${s}</div>`).join('')}</div>`;
+            el.querySelectorAll('[data-i]').forEach(n => n.onclick = () => { cur = +n.dataset.i; draw(); });
+          };
+          draw();
+        }
+      },
+      {
+        ch: 'ch6', group: 'Tự động hóa', name: '11. Macros',
+        desc: 'Cho phép người dùng ghi lại một chuỗi nhiều hành động thành 1 nút/lệnh duy nhất để chạy lặp lại.',
+        confusion: 'Không phải phím tắt đơn lẻ (như Ctrl+S)! Macro là gộp NHIỀU BƯỚC LIÊN TIẾP (VD: Định dạng bảng + Tô màu tiêu đề + Xuất PDF) vào 1 lần bấm.',
+        render: (el) => {
+          let msg = 'Chưa chạy';
+          const draw = () => {
+            el.innerHTML = `<div class="mini-win" style="padding:10px">
+              <div class="muted" style="margin-bottom:6px">Macro "Chuẩn hóa báo cáo" = Cỡ 13 + Canh đều + Xuất PDF</div>
+              <div class="row"><button class="btn-sm btn-primary" id="run">▶ Chạy Macro (1 chạm)</button><span style="color:var(--matcha);font-weight:700">${msg}</span></div>
+            </div>`;
+            el.querySelector('#run').onclick = () => { msg = '✓ Đã chạy xong 3 bước!'; draw(); };
+          };
+          draw();
+        }
+      },
+
+      // ================= CHƯƠNG 7 (13) =================
+      {
+        ch: 'ch7', group: 'Bản đồ, hình ảnh, đồ thị', name: '1. Overview Plus Detail',
+        desc: 'Đặt một khung nhìn tổng quan (minimap) ngay cạnh khung nhìn phóng to chi tiết.',
+        confusion: 'Không chỉ dành cho bản đồ địa lý! Thanh Minimap code bên phải VS Code hay danh sách slide thu nhỏ bên trái PowerPoint đều là Overview Plus Detail.',
+        render: (el) => {
+          const zones = [
+            { name: 'Khu vực Bắc', top: 24, left: 10 },
+            { name: 'Trung tâm', top: 44, left: 22 },
+            { name: 'Khu vực Nam', top: 68, left: 32 }
+          ];
+          let idx = 1;
+          const draw = () => {
+            const z = zones[idx];
+            el.innerHTML = `<div class="mini-win" style="display:flex;height:112px">
+              <div style="flex:1;padding:10px;background:var(--card)"><strong>${z.name} (Zoom 200%)</strong><p class="muted" style="margin:5px 0 0">Bấm lên bản đồ nhỏ bên phải để đổi vùng xem chi tiết.</p></div>
+              <div id="opd-map" style="width:90px;background:var(--sky-soft);border-left:2px solid var(--line);padding:6px;position:relative;cursor:pointer">
+                <div style="font-size:10.5px;font-weight:700;color:var(--ink)">Tổng quan</div>
+                <div style="position:absolute;top:${z.top}px;left:${z.left}px;width:40px;height:28px;border:2.5px solid var(--coral);border-radius:4px;background:var(--coral-soft);opacity:0.8"></div>
+              </div>
+            </div>`;
+            el.querySelector('#opd-map').onclick = () => { idx = (idx + 1) % zones.length; draw(); };
+          };
+          draw();
+        }
+      },
+      {
+        ch: 'ch7', group: 'Bản đồ, hình ảnh, đồ thị', name: '2. Datatips',
+        desc: 'Khi rê chuột vào 1 điểm/cột trên biểu đồ tổng quan, hiện hộp nhỏ chứa số liệu chi tiết.',
+        confusion: 'Khác với Tooltip giải thích nút bấm (Ch.6): Datatips chuyên hiển thị DỮ LIỆU SỐ/THÔNG TIN CHI TIẾT của đối tượng đang trỏ trên biểu đồ hoặc bản đồ.',
+        render: (el) => {
+          let tip = 'Rê chuột vào 1 cột bất kỳ...';
+          const vals = [{m:'T1',v:40},{m:'T2',v:75},{m:'T3',v:55},{m:'T4',v:90}];
+          const draw = () => {
+            el.innerHTML = `<div class="mini-win" style="padding:10px">
+              <div style="font-size:12px;font-weight:700;color:var(--ink);margin-bottom:6px;padding:3px 8px;background:var(--band);border-radius:8px;border:2px solid var(--line)">${tip}</div>
+              <div style="display:flex;align-items:flex-end;gap:10px;height:72px">${vals.map(d=>`<div data-t="Tháng ${d.m}: ${d.v} triệu VNĐ" style="flex:1;height:${d.v}%;background:var(--sky);border:2px solid var(--line);border-radius:8px 8px 0 0;cursor:pointer;color:var(--on-accent);font-size:11px;font-weight:800;text-align:center;padding-top:3px">${d.m}</div>`).join('')}</div>
+            </div>`;
+            el.querySelectorAll('[data-t]').forEach(n => n.onmouseenter = () => { tip = n.dataset.t; el.querySelector('div > div').textContent = tip; });
+          };
+          draw();
+        }
+      },
+      {
+        ch: 'ch7', group: 'Bản đồ, hình ảnh, đồ thị', name: '3. Data Spotlight',
+        desc: 'Khi rê chuột vào một phần dữ liệu, làm nổi bật phần đó và làm mờ toàn bộ dữ liệu còn lại.',
+        confusion: 'Không phải xóa hay lọc ẩn dữ liệu khác đi! Data Spotlight chỉ LÀM MỜ (dim) phần còn lại để bạn vẫn giữ được bối cảnh so sánh tổng thể.',
+        render: (el) => {
+          el.innerHTML = `<div class="mini-win">
+            <div class="spotlight-chart">
+              <div class="sp-bar" style="height:50%;background:var(--sky)">A</div>
+              <div class="sp-bar" style="height:85%;background:var(--matcha)">B</div>
+              <div class="sp-bar" style="height:65%;background:var(--honey)">C</div>
+              <div class="sp-bar" style="height:95%;background:var(--lav)">D</div>
+            </div>
+            <div class="muted" style="padding:0 10px 8px">Rê chuột vào 1 cột: các cột khác tự mờ đi</div>
+          </div>`;
+        }
+      },
+      {
+        ch: 'ch7', group: 'Bản đồ, hình ảnh, đồ thị', name: '4. Dynamic Queries',
+        desc: 'Cung cấp thanh trượt/bộ lọc tương tác cập nhật kết quả dữ liệu ngay lập tức theo thời gian thực.',
+        confusion: 'Khác với form tìm kiếm cổ điển phải bấm nút "Tìm kiếm / Submit": đặc trưng của Dynamic Queries là kéo/chọn đến đâu, dữ liệu lọc NGAY TỨC THÌ đến đó.',
+        render: (el) => {
+          const items = [{n:'Chuột',p:5},{n:'Bàn phím',p:12},{n:'Màn hình',p:18},{n:'Laptop',p:25}];
+          el.innerHTML = `<div class="mini-win" style="padding:10px">
+            <div class="row" style="margin-bottom:8px"><span>Giá ≤ <strong id="dq-val" style="font-variant-numeric:tabular-nums">20tr</strong></span><input type="range" min="5" max="25" value="20" id="dq" style="flex:1"></div>
+            <div class="row" id="dq-list" style="flex-wrap:wrap"></div>
+          </div>`;
+          const valEl = el.querySelector('#dq-val');
+          const listEl = el.querySelector('#dq-list');
+          const updateList = (maxP) => {
+            valEl.textContent = `${maxP}tr`;
+            const list = items.filter(x => x.p <= maxP);
+            listEl.innerHTML = list.map(x => `<span class="tag">${x.n} (${x.p}tr)</span>`).join('');
+          };
+          updateList(20);
+          el.querySelector('#dq').oninput = (e) => updateList(+e.target.value);
+        }
+      },
+      {
+        ch: 'ch7', group: 'Bản đồ, hình ảnh, đồ thị', name: '5. Data Brushing',
+        desc: 'Chọn dữ liệu ở khung nhìn này sẽ tự động tô sáng dữ liệu tương ứng ở khung nhìn khác.',
+        confusion: 'Không phải "vẽ cọ lên ảnh"! Từ "Brushing" nghĩa là quét/chọn 1 nhóm dữ liệu ở biểu đồ 1 thì các phần tử tương ứng ở biểu đồ 2 lập tức sáng đồng bộ theo.',
+        render: (el) => {
+          let sel = 'B';
+          const draw = () => {
+            el.innerHTML = `<div class="row">
+              <div class="mini-win" style="flex:1;padding:8px"><div class="muted">Biểu đồ 1 (Bấm chọn)</div>
+                <div class="row" style="margin-top:6px">${['A','B','C'].map(k=>`<button class="btn-sm ${sel===k?'btn-primary':''}" data-k="${k}">${k}</button>`).join('')}</div>
+              </div>
+              <div class="mini-win" style="flex:1;padding:8px"><div class="muted">Bảng 2 (Tự sáng theo)</div>
+                ${['A','B','C'].map(k=>`<div style="padding:2px 6px;margin-top:3px;border-radius:8px;border:2px solid ${sel===k?'var(--line)':'transparent'};background:${sel===k?'var(--honey)':'transparent'};color:${sel===k?'var(--on-accent)':'var(--ink)'};font-weight:${sel===k?700:500}">Mục ${k}: ${k==='A'?120:k==='B'?340:210}</div>`).join('')}
+              </div>
+            </div>`;
+            el.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { sel = b.dataset.k; draw(); });
+          };
+          draw();
+        }
+      },
+      {
+        ch: 'ch7', group: 'Bản đồ, hình ảnh, đồ thị', name: '6. Local Zooming',
+        desc: 'Hiển thị toàn bộ dữ liệu trong 1 trang, phóng to cục bộ ngay tại vùng con trỏ chuột đi qua.',
+        confusion: 'Khác với Pan-and-Zoom (phóng to cả trang khiến phần còn lại bị đẩy ra ngoài màn hình): Local Zooming giữ toàn bộ dữ liệu trong tầm mắt, chỉ phóng to cục bộ kiểu thanh Dock macOS.',
+        render: (el) => {
+          el.innerHTML = `<div>
+            <div class="dock">${['A','B','C','D','E','F','G'].map(c=>`<div class="dock-item">${c}</div>`).join('')}</div>
+            <div class="muted" style="text-align:center;margin-top:6px">Rê chuột qua từng ô để thấy hiệu ứng phóng to cục bộ</div>
+          </div>`;
+        }
+      },
+      {
+        ch: 'ch7', group: 'Bảng và Danh sách', name: '7. Row Striping',
+        desc: 'Tô 2 màu nền xen kẽ cho các hàng liên tiếp để mắt dễ dóng ngang trên bảng nhiều cột.',
+        confusion: 'Không nên tô 2 màu quá đậm/chói (gây rối mắt); chỉ dùng tông màu rất nhẹ và đặc biệt hữu ích khi bảng có nhiều cột rộng ngang.',
+        render: (el) => {
+          let striped = true;
+          const draw = () => {
+            el.innerHTML = `<div class="mini-win">
+              <div class="mini-bar"><span>Bảng điểm</span><button class="btn-sm" id="rs-tog">${striped ? 'Tắt tô sọc' : 'Bật tô sọc'}</button></div>
+              <table class="stripe-table ${striped ? 'striped' : ''}">
+                <thead><tr><th>Mã SV</th><th>Họ tên</th><th>Điểm</th><th>Xếp loại</th></tr></thead>
+                <tbody>
+                  <tr><td style="font-family:var(--font-mono)">1022101</td><td>An</td><td style="font-variant-numeric:tabular-nums">8.8</td><td>Giỏi</td></tr>
+                  <tr><td style="font-family:var(--font-mono)">1022102</td><td>Bình</td><td style="font-variant-numeric:tabular-nums">7.9</td><td>Khá</td></tr>
+                  <tr><td style="font-family:var(--font-mono)">1022103</td><td>Chi</td><td style="font-variant-numeric:tabular-nums">9.2</td><td>Xuất sắc</td></tr>
+                </tbody>
+              </table>
+            </div>`;
+            el.querySelector('#rs-tog').onclick = () => { striped = !striped; draw(); };
+          };
+          draw();
+        }
+      },
+      {
+        ch: 'ch7', group: 'Bảng và Danh sách', name: '8. Sortable Table',
+        desc: 'Cho phép bấm vào tiêu đề cột để sắp xếp toàn bộ bảng tăng hoặc giảm dần theo cột đó.',
+        confusion: 'Luôn cần ký hiệu mũi tên (▲/▼) ở cột đang được sắp xếp để người dùng biết bảng đang xếp theo tiêu chí nào và chiều nào.',
+        render: (el) => {
+          let asc = true;
+          const rows = [{n:'An',s:8.2},{n:'Bình',s:9.5},{n:'Chi',s:7.4}];
+          const draw = () => {
+            const sorted = [...rows].sort((a,b)=> asc ? a.s-b.s : b.s-a.s);
+            el.innerHTML = `<div class="mini-win"><table class="stripe-table">
+              <thead><tr><th>Tên</th><th id="st" style="cursor:pointer;text-decoration:underline">Điểm ${asc?'▲':'▼'} (Bấm)</th></tr></thead>
+              <tbody>${sorted.map(r=>`<tr><td>${r.n}</td><td style="font-variant-numeric:tabular-nums">${r.s}</td></tr>`).join('')}</tbody>
+            </table></div>`;
+            el.querySelector('#st').onclick = () => { asc = !asc; draw(); };
+          };
+          draw();
+        }
+      },
+      {
+        ch: 'ch7', group: 'Bảng và Danh sách', name: '9. Jump to Item',
+        desc: 'Gõ tên hoặc ký tự đầu để nhảy thẳng con trỏ tới dòng tương ứng trong danh sách dài.',
+        confusion: 'Khác với Filter (lọc ẩn các dòng không khớp): Jump to Item GIỮ NGUYÊN toàn bộ danh sách, chỉ nhảy nhanh và bôi sáng đúng dòng khớp ký tự vừa gõ.',
+        render: (el) => {
+          const names = ['An', 'Bình', 'Cường', 'Dũng', 'Hà'];
+          el.innerHTML = `<div class="mini-win" style="padding:9px">
+            <input class="inp-sm" id="ji" style="width:100%;margin-bottom:7px" placeholder="Gõ tên hoặc chữ cái đầu (VD: Binh, d, h)...">
+            <div class="row" id="ji-tags" style="flex-wrap:wrap"></div>
+          </div>`;
+          const tagsEl = el.querySelector('#ji-tags');
+          const updateTags = (q) => {
+            const nq = normText(q.trim());
+            const hit = nq ? names.findIndex(n => normText(n).startsWith(nq)) : -1;
+            tagsEl.innerHTML = names.map((n, i) => `<span class="tag" style="background:${i===hit?'var(--honey)':'var(--band)'};color:${i===hit?'var(--on-accent)':'var(--ink)'}">${n}</span>`).join('');
+          };
+          updateTags('');
+          el.querySelector('#ji').oninput = (e) => updateTags(e.target.value);
+        }
+      },
+      {
+        ch: 'ch7', group: 'Dữ liệu phân cấp', name: '10. Cascading Lists',
+        desc: 'Dùng nhiều cột danh sách đặt song song từ trái sang phải để duyệt dữ liệu dạng cây sâu.',
+        confusion: 'Không phải các menu Dropdown xổ chồng lên nhau! Cascading Lists đặt các cột cố định cạnh nhau (như Column View trên macOS Finder) giúp thấy rõ toàn bộ nhánh đang đi.',
+        render: (el) => {
+          const data = { 'Đà Nẵng': ['Hải Châu','Liên Chiểu'], 'Hà Nội': ['Cầu Giấy','Ba Đình'] };
+          let c1 = 'Đà Nẵng', c2 = 'Liên Chiểu';
+          const draw = () => {
+            el.innerHTML = `<div class="cascading">
+              <div class="cas-col">${Object.keys(data).map(k=>`<div class="cas-item ${c1===k?'active':''}" data-c1="${k}">${k} ›</div>`).join('')}</div>
+              <div class="cas-col">${data[c1].map(k=>`<div class="cas-item ${c2===k?'active':''}" data-c2="${k}">${k}</div>`).join('')}</div>
+            </div>`;
+            el.querySelectorAll('[data-c1]').forEach(n => n.onclick = () => { c1 = n.dataset.c1; c2 = data[c1][0]; draw(); });
+            el.querySelectorAll('[data-c2]').forEach(n => n.onclick = () => { c2 = n.dataset.c2; draw(); });
+          };
+          draw();
+        }
+      },
+      {
+        ch: 'ch7', group: 'Dữ liệu phân cấp', name: '11. Tree Table',
+        desc: 'Đặt cấu trúc cây (thụt lề, đóng/mở nhánh) vào trong bảng nhiều cột thuộc tính.',
+        confusion: 'Kết hợp ưu điểm của Cây (thấy quan hệ cha - con) và Bảng (so sánh được nhiều cột thuộc tính như Dung lượng, Ngày sửa trên cùng 1 hàng).',
+        render: (el) => {
+          let open = true;
+          const draw = () => {
+            el.innerHTML = `<div class="mini-win"><table class="stripe-table">
+              <thead><tr><th>Tên mục</th><th>Dung lượng</th></tr></thead>
+              <tbody>
+                <tr id="tt" style="cursor:pointer;font-weight:700"><td>${open?'▾':'▸'} Thư mục Slide_HCI</td><td>4.5 MB</td></tr>
+                ${open ? `<tr><td style="padding-left:24px">Chapter1.pdf</td><td>0.8 MB</td></tr><tr><td style="padding-left:24px">Chapter2.pdf</td><td>0.6 MB</td></tr>` : ''}
+              </tbody>
+            </table></div>`;
+            el.querySelector('#tt').onclick = () => { open = !open; draw(); };
+          };
+          draw();
+        }
+      },
+      {
+        ch: 'ch7', group: 'Dữ liệu nhiều chiều', name: '12. Multi-Y Graph',
+        desc: 'Nhiều biểu đồ dùng chung 1 trục X (thường là thời gian) để đối chiếu tương quan nhiều chỉ số.',
+        confusion: 'Không nhất thiết phải vẽ đè nhiều đường vào chung 1 ô! Rất hay dùng kiểu xếp 2 đến 3 biểu đồ chồng dọc lên nhau nhưng thẳng hàng chung 1 trục X (VD: Giá cổ phiếu ở trên, Khối lượng ở dưới).',
+        render: (el) => {
+          el.innerHTML = `<div class="mini-win" style="padding:8px 10px">
+            <div style="font-size:11px;font-weight:700;color:var(--ink)">Giá (Trục Y1)</div>
+            <svg width="100%" height="34" viewBox="0 0 200 34"><polyline fill="none" stroke="var(--sky)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="5,28 50,18 100,22 150,8 195,12"/></svg>
+            <div style="font-size:11px;font-weight:700;color:var(--ink);border-top:2px dashed var(--line-soft);padding-top:3px">Khối lượng (Trục Y2)</div>
+            <svg width="100%" height="26" viewBox="0 0 200 26"><rect x="10" y="10" width="20" height="14" rx="2" fill="var(--matcha-soft)" stroke="var(--line)" stroke-width="1.5"/><rect x="60" y="4" width="20" height="20" rx="2" fill="var(--matcha)" stroke="var(--line)" stroke-width="1.5"/><rect x="120" y="12" width="20" height="12" rx="2" fill="var(--matcha-soft)" stroke="var(--line)" stroke-width="1.5"/><rect x="170" y="6" width="20" height="18" rx="2" fill="var(--matcha)" stroke="var(--line)" stroke-width="1.5"/></svg>
+            <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--ink-2);font-weight:700"><span>T1</span><span>T2</span><span>T3</span><span>T4 (Chung trục X)</span></div>
+          </div>`;
+        }
+      },
+      {
+        ch: 'ch7', group: 'Dữ liệu nhiều chiều', name: '13. Treemap',
+        desc: 'Dùng các hình chữ nhật lồng kín nhau (diện tích = độ lớn, màu sắc = thuộc tính thứ 2) để biểu diễn dữ liệu phân cấp.',
+        confusion: 'Có chữ "Tree" nhưng KHÔNG vẽ nhánh nối bằng đường thẳng! Treemap nén toàn bộ cây thành các ô chữ nhật lồng nhau để so sánh tỷ trọng tổng thể ngay lập tức.',
+        render: (el) => {
+          el.innerHTML = `<div class="treemap">
+            <div class="tm-cell" style="grid-row:span 2;background:var(--matcha)"><span>Video (55%)</span><span style="font-size:11px;font-variant-numeric:tabular-nums">+12%</span></div>
+            <div class="tm-cell" style="background:var(--sky)"><span>Ảnh (28%)</span></div>
+            <div class="tm-cell" style="background:var(--peach)"><span>Khác (17%)</span></div>
+          </div>`;
+        }
+      },
+
+      // ================= CHƯƠNG 8 (10) =================
+      {
+        ch: 'ch8', group: 'Trường nhập chữ', name: '1. Forgiving Format',
+        desc: 'Cho phép nhập dữ liệu theo nhiều định dạng linh hoạt, hệ thống tự lập trình chuẩn hóa.',
+        confusion: 'Không phải là "nhập bậy cũng chấp nhận"! Hệ thống vẫn kiểm tra hợp lệ, nhưng tự động hiểu nhiều cách viết tự nhiên (VD: 0905-123-456 hay 0905 123 456 đều thành 0905123456).',
+        render: (el) => {
+          let val = '0905-123 456';
+          const draw = () => {
+            const clean = val.replace(/\D/g, '');
+            el.innerHTML = `<div class="mini-win" style="padding:10px">
+              <div class="muted" style="margin-bottom:4px">Nhập SĐT kiểu nào cũng được (có dấu cách, gạch ngang...):</div>
+              <input class="inp-sm" id="ff" style="width:100%" value="${val}">
+              <div style="margin-top:6px;font-size:12px;color:var(--matcha);font-weight:700">✓ Máy tự chuẩn hóa thành: <strong style="font-family:var(--font-mono);color:var(--ink)">${clean || '(trống)'}</strong></div>
+            </div>`;
+            el.querySelector('#ff').oninput = (e) => { val = e.target.value; el.querySelector('strong').textContent = val.replace(/\D/g,'') || '(trống)'; };
+          };
+          draw();
+        }
+      },
+      {
+        ch: 'ch8', group: 'Trường nhập chữ', name: '2. Structured Format',
+        desc: 'Tách ô nhập thành nhiều ô nhỏ cố định cấu trúc đúng theo định dạng chuẩn bắt buộc.',
+        confusion: 'Ngược với Forgiving Format: chỉ nên dùng cho dữ liệu có độ dài/cấu trúc cố định tuyệt đối (mã OTP 6 số, số thẻ 4×4). Không dùng cho dữ liệu linh hoạt như tên hay địa chỉ.',
+        render: (el) => {
+          el.innerHTML = `<div class="mini-win" style="padding:10px">
+            <div class="muted" style="margin-bottom:6px">Nhập mã OTP (tự nhảy sang ô kế tiếp):</div>
+            <div class="row" style="justify-content:center">${[4,8,2,9,'',''].map(v=>`<input class="inp-sm otp-cell" maxlength="1" style="width:34px;text-align:center;font-weight:800;font-family:var(--font-mono)" value="${v}">`).join('')}</div>
+          </div>`;
+          const cells = [...el.querySelectorAll('.otp-cell')];
+          cells.forEach((c, idx) => {
+            c.oninput = () => { if (c.value && idx < cells.length - 1) cells[idx + 1].focus(); };
+            c.onkeydown = (e) => { if (e.key === 'Backspace' && !c.value && idx > 0) cells[idx - 1].focus(); };
+          });
+        }
+      },
+      {
+        ch: 'ch8', group: 'Trường nhập chữ', name: '3. Fill-in-the-Blanks',
+        desc: 'Lồng các ô nhập và nhãn thành một câu văn tự nhiên có ý nghĩa.',
+        confusion: 'Không phải form nào cũng nên viết thành câu; chỉ dùng khi kiểu tách rời "Label: [Input]" quá khó hiểu (như cài đặt lịch lặp lại, điều kiện lọc).',
+        render: (el) => {
+          el.innerHTML = `<div class="mini-win" style="padding:12px;line-height:2.2">
+            Nhắc tôi mỗi <input class="inp-sm" style="width:44px;text-align:center" value="2">
+            <select class="inp-sm"><option>ngày</option><option selected>tuần</option><option>tháng</option></select>
+            vào lúc <input class="inp-sm" style="width:72px;font-family:var(--font-mono)" value="08:00">.
+          </div>`;
+        }
+      },
+      {
+        ch: 'ch8', group: 'Trường nhập chữ', name: '4. Input Hints',
+        desc: 'Đặt dòng hướng dẫn ngắn hoặc ví dụ mẫu BÊN CẠNH / BÊN DƯỚI ô nhập liệu.',
+        confusion: 'Rất hay nhầm với Input Prompt! Input Hints nằm BÊN NGOÀI ô nên KHÔNG BIẾN MẤT khi user bắt đầu gõ, rất cần cho quy tắc phức tạp (như điều kiện mật khẩu).',
+        render: (el) => {
+          el.innerHTML = `<div class="mini-win" style="padding:10px">
+            <div style="font-weight:700;margin-bottom:4px">Mật khẩu mới</div>
+            <input class="inp-sm" id="ih-pw" type="text" style="width:100%" value="Abc12345">
+            <div id="ih-msg" class="muted" style="margin-top:5px">Gợi ý luôn hiển thị bên ngoài: tối thiểu 8 ký tự, có chữ hoa và số.</div>
+          </div>`;
+          const msg = el.querySelector('#ih-msg');
+          const check = (v) => {
+            const ok = v.length >= 8 && /[A-Z]/.test(v) && /\d/.test(v);
+            msg.style.color = ok ? 'var(--matcha)' : 'var(--ink-2)';
+            msg.textContent = ok ? '✓ Đạt: đủ 8+ ký tự, có chữ hoa và chữ số.' : 'Gợi ý: tối thiểu 8 ký tự, có chữ hoa và số.';
+          };
+          check('Abc12345');
+          el.querySelector('#ih-pw').oninput = (e) => check(e.target.value);
+        }
+      },
+      {
+        ch: 'ch8', group: 'Trường nhập chữ', name: '5. Input Prompt',
+        desc: 'Đặt chữ gợi ý mờ (placeholder) BÊN TRONG ô nhập liệu để tiết kiệm không gian.',
+        confusion: 'Chữ gợi ý nằm BÊN TRONG ô và sẽ BIẾN MẤT ngay khi gõ (không phải dữ liệu thật như Good Defaults). Tuyệt đối không dùng Input Prompt để thay thế hoàn toàn cho Label ở các form dài!',
+        render: (el) => {
+          el.innerHTML = `<div class="mini-win" style="padding:12px">
+            <input class="inp-sm" style="width:100%;padding:7px 10px" placeholder="Tìm tên môn học, mã sinh viên...">
+            <div class="muted" style="margin-top:6px">Gõ thử vào ô trên: chữ gợi ý mờ sẽ biến mất ngay.</div>
+          </div>`;
+        }
+      },
+      {
+        ch: 'ch8', group: 'Trường nhập chữ', name: '6. Autocompletion',
+        desc: 'Tự động dự đoán và hiện danh sách gợi ý hoàn chỉnh khi user mới gõ vài ký tự đầu.',
+        confusion: 'Khác với Dropdown bắt buộc chọn: Autocompletion chỉ GỢI Ý để gõ nhanh hơn, người dùng vẫn có thể tự gõ giá trị mới ngoài danh sách.',
+        render: (el) => {
+          const list = ['Đà Nẵng', 'Đà Lạt', 'Đắk Lắk', 'Hà Nội', 'Hải Phòng'];
+          el.innerHTML = `<div class="mini-win" style="padding:10px">
+            <input class="inp-sm" id="ac" style="width:100%" value="Đà" placeholder="Gõ tên thành phố...">
+            <div id="ac-list"></div>
+          </div>`;
+          const inp = el.querySelector('#ac');
+          const box = el.querySelector('#ac-list');
+          const updateList = (q) => {
+            const nq = normText(q.trim());
+            const m = nq ? list.filter(x => normText(x).includes(nq)) : [];
+            box.innerHTML = m.length ? `<div style="border:2px solid var(--line);border-top:none;border-radius:0 0 11px 11px;overflow:hidden">${m.map(x=>`<div class="two-panel-item" data-x="${x}">${x}</div>`).join('')}</div>` : '';
+            box.querySelectorAll('[data-x]').forEach(n => n.onclick = () => { inp.value = n.dataset.x; box.innerHTML = ''; });
+          };
+          updateList(inp.value);
+          inp.oninput = (e) => updateList(e.target.value);
+        }
+      },
+      {
+        ch: 'ch8', group: 'Điều khiển khác', name: '7. Dropdown Chooser',
+        desc: 'Menu xổ xuống mở rộng chứa bảng chọn trực quan phong phú (bảng màu, lịch ngày, icon...).',
+        confusion: 'Không phải thẻ <select> chỉ có danh sách chữ đơn thuần! Dropdown Chooser xổ ra một panel chọn trực quan (như Color Picker, Date Picker).',
+        render: (el) => {
+          const clrs = ['var(--honey)','var(--matcha)','var(--sky)','var(--peach)','var(--coral)','var(--lav)'];
+          let clr = clrs[0]; let open = true;
+          const draw = () => {
+            el.innerHTML = `<div class="mini-win" style="padding:10px">
+              <button class="btn-sm" id="dc"><span class="pal-swatch" style="background:${clr}"></span>Chọn màu ▾</button>
+              ${open ? `<div style="margin-top:8px;padding:7px;border:2px solid var(--line);border-radius:10px;background:var(--band);display:flex;gap:6px">${clrs.map(c=>`<span data-c="${c}" style="width:24px;height:24px;border-radius:7px;background:${c};cursor:pointer;border:${c===clr?'3px solid var(--line)':'2px solid var(--line-soft)'}"></span>`).join('')}</div>`:''}
+            </div>`;
+            el.querySelector('#dc').onclick = () => { open = !open; draw(); };
+            el.querySelectorAll('[data-c]').forEach(n => n.onclick = () => { clr = n.dataset.c; draw(); });
+          };
+          draw();
+        }
+      },
+      {
+        ch: 'ch8', group: 'Điều khiển khác', name: '8. Illustrated Choices',
+        desc: 'Dùng hình ảnh/biểu tượng trực quan thay cho (hoặc kèm theo) từ ngữ cho các lựa chọn mang tính thị giác.',
+        confusion: 'Không chỉ là ảnh chụp sản phẩm! Các hình vẽ sơ đồ nhỏ (như chọn hướng giấy Dọc/Ngang, chọn kiểu bố cục slide PowerPoint) đều là Illustrated Choices.',
+        render: (el) => {
+          let sel = 'portrait';
+          const draw = () => {
+            el.innerHTML = `<div class="row" style="justify-content:center">
+              <div data-o="portrait" style="padding:10px 16px;border:${sel==='portrait'?'3px solid var(--line)':'2px solid var(--line-soft)'};border-radius:14px;background:${sel==='portrait'?'var(--honey)':'var(--card)'};color:${sel==='portrait'?'var(--on-accent)':'var(--ink)'};cursor:pointer;text-align:center;font-weight:700">
+                <div style="width:22px;height:30px;border:2px solid currentColor;margin:0 auto 4px;border-radius:4px"></div>Khổ Dọc
+              </div>
+              <div data-o="landscape" style="padding:10px 16px;border:${sel==='landscape'?'3px solid var(--line)':'2px solid var(--line-soft)'};border-radius:14px;background:${sel==='landscape'?'var(--honey)':'var(--card)'};color:${sel==='landscape'?'var(--on-accent)':'var(--ink)'};cursor:pointer;text-align:center;font-weight:700">
+                <div style="width:32px;height:22px;border:2px solid currentColor;margin:4px auto 8px;border-radius:4px"></div>Khổ Ngang
+              </div>
+            </div>`;
+            el.querySelectorAll('[data-o]').forEach(n => n.onclick = () => { sel = n.dataset.o; draw(); });
+          };
+          draw();
+        }
+      },
+      {
+        ch: 'ch8', group: 'Tổng quát', name: '9. Good Defaults',
+        desc: 'Điền sẵn giá trị mặc định hợp lý nhất cho đa số người dùng để họ không phải gõ lại.',
+        confusion: 'Khác hoàn toàn với Input Prompt! Good Defaults là GIÁ TRỊ THẬT ĐÃ ĐIỀN SẴN: nếu người dùng không sửa mà bấm Gửi ngay thì hệ thống vẫn nhận giá trị đó.',
+        render: (el) => {
+          el.innerHTML = `<div class="mini-win" style="padding:10px;display:flex;flex-direction:column;gap:6px">
+            <div class="row"><span>Quốc gia:</span><input class="inp-sm" value="Việt Nam" style="flex:1"></div>
+            <div class="row"><span>Số lượng:</span><input class="inp-sm" type="number" value="1" style="width:65px"><span class="muted">(Giá trị thật, gửi luôn được)</span></div>
+          </div>`;
+        }
+      },
+      {
+        ch: 'ch8', group: 'Tổng quát', name: '10. Same-Page Error Messages',
+        desc: 'Giữ nguyên trang form, đặt thông báo lỗi ở đầu form và đánh dấu đỏ ngay tại ô bị lỗi.',
+        confusion: 'Không được bật popup lỗi rồi XÓA TRẮNG dữ liệu người dùng vừa nhập! Phải giữ nguyên các ô đã nhập đúng và chỉ rõ lỗi ngay tại ô sai.',
+        render: (el) => {
+          el.innerHTML = `<div class="mini-win" style="padding:10px">
+            <div id="sp-banner" style="background:var(--danger);border:2px solid var(--coral);color:var(--ink);padding:6px 10px;border-radius:10px;font-size:12px;font-weight:700;margin-bottom:8px">Vui lòng kiểm tra lại 1 trường bị lỗi bên dưới.</div>
+            <div class="col">
+              <input class="inp-sm" value="Nguyễn Văn A">
+              <input class="inp-sm" id="sp-em" value="abc_khong_hop_le" style="border-color:var(--coral);background:var(--danger)">
+              <div class="row" style="justify-content:space-between">
+                <span id="sp-err" style="color:var(--coral);font-size:11.5px;font-weight:700">Email sai định dạng (VD: ten@gmail.com)</span>
+                <button class="btn-sm" id="sp-sub">Gửi lại</button>
+              </div>
+            </div>
+          </div>`;
+          const banner = el.querySelector('#sp-banner');
+          const em = el.querySelector('#sp-em');
+          const err = el.querySelector('#sp-err');
+          el.querySelector('#sp-sub').onclick = () => {
+            const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em.value.trim());
+            if (ok) {
+              banner.style.background = 'var(--active)';
+              banner.style.borderColor = 'var(--matcha)';
+              banner.textContent = '✓ Hợp lệ! Đã gửi thành công mà không mất ô Họ tên.';
+              em.style.borderColor = 'var(--matcha)';
+              em.style.background = 'var(--input)';
+              err.style.color = 'var(--matcha)';
+              err.textContent = 'Email hợp lệ';
+            } else {
+              banner.style.background = 'var(--danger)';
+              banner.style.borderColor = 'var(--coral)';
+              banner.textContent = 'Vui lòng kiểm tra lại 1 trường bị lỗi bên dưới.';
+              em.style.borderColor = 'var(--coral)';
+              em.style.background = 'var(--danger)';
+              err.style.color = 'var(--coral)';
+              err.textContent = 'Email sai định dạng (VD: ten@gmail.com)';
+            }
+          };
+        }
+      }
+    ];
+
+    const XIMILIB_REFS = {
+      'ch3:1. Two-Panel Selector': {
+        screen: 'Hộp thư góp ý (Thủ thư / Quản trị)',
+        note: 'FeedbackManagementView chia JSplitPane ngang hiển thị đồng thời danh sách góp ý bên trái và chi tiết + nút xử lý bên phải.',
+        img: 'app_screenshots/ch3_01_two_panel_selector.png',
+        caption: 'Hộp thư góp ý: bảng danh sách (trái) và thẻ chi tiết (phải) hiển thị song song.'
+      },
+      'ch3:4. Alternative Views': {
+        screen: 'Kho Sách (Mọi vai trò)',
+        note: 'BookCatalogView dùng nút chuyển đổi để hiển thị cùng tập sách dưới dạng Bảng chi tiết hoặc Lưới bìa sách.',
+        img: 'app_screenshots/ch3_04_alternative_views.png',
+        caption: 'Kho Sách chuyển đổi qua lại giữa chế độ Bảng (trái) và Lưới bìa sách (phải).'
+      },
+      'ch3:5. Wizard': {
+        screen: 'Mượn – Trả → Bàn lưu hành',
+        note: 'CirculationDeskView chia quy trình lập phiếu mượn thành 3 bước tuần tự với nút Quay lại / Tiếp tục.',
+        img: 'app_screenshots/ch3_05_wizard.png',
+        caption: 'Bàn lưu hành: quy trình Wizard 3 bước (Thẻ bạn đọc → Hình thức → Chọn sách).'
+      },
+      'ch3:6. Extras on Demand': {
+        screen: 'Thống kê thư viện',
+        note: 'ReportsDashboardView ẩn/hiện dải bộ lọc chi tiết qua nút bật/tắt "Bộ lọc nâng cao".',
+        img: 'app_screenshots/ch3_06_extras_on_demand.png',
+        caption: 'Nút "Bộ lọc nâng cao" mở rộng hoặc thu gọn hàng tiêu chí lọc phụ.'
+      },
+      'ch3:7. Intriguing Branches': {
+        screen: 'Modal Chi tiết sách',
+        note: 'BookDetailModalPanel đặt các liên kết & chip "Khám phá thêm:" (Cùng tác giả / Cùng thể loại) ngay dưới thông tin sách.',
+        img: 'app_screenshots/ch3_07_intriguing_branches.png',
+        caption: 'Modal Chi tiết sách với liên kết tác giả/thể loại và hàng nút "Khám phá thêm:".'
+      },
+      'ch4:1. Global Navigation': {
+        screen: 'Khung chính MainDashboardFrame',
+        note: 'SidebarPanel cố định bên trái và thanh TopBar phía trên đi theo xuyên suốt mọi màn hình theo phân quyền.',
+        img: 'app_screenshots/ch4_01_global_navigation.png',
+        caption: 'Thanh điều hướng dọc (Sidebar) và TopBar cố định trên mọi màn hình.'
+      },
+      'ch4:2. Clear Entry Points': {
+        screen: 'Trang chủ Thủ thư / Quản trị',
+        note: 'StaffHomePanel trình bày 4 thẻ KPI bấm mở nhanh và 4 nút lối vào tác vụ cốt lõi ngay màn hình đầu.',
+        img: 'app_screenshots/ch4_02_clear_entry_points.png',
+        caption: '4 thẻ KPI tương tác và khu vực lối vào chính trên Trang chủ.'
+      },
+      'ch4:6. Modal Panel': {
+        screen: 'Modal Thêm/Sửa sách (BookFormModalPanel)',
+        note: 'UiModalHelper mở hộp thoại modal trên nền phủ mờ (BackgroundClickType.BLOCK) khóa thao tác bên ngoài.',
+        img: 'app_screenshots/ch4_06_modal_panel.png',
+        caption: 'Hộp thoại "+ Thêm Sách Mới" khóa nền phía sau cho tới khi xử lý xong.'
+      },
+      'ch4:7. Sequence Map': {
+        screen: 'Bàn lưu hành / Xử lý trả & Bồi hoàn',
+        note: 'Thanh stepper ngang hiển thị tiến độ 3 bước (đã qua / đang chọn / sắp tới) ở đầu form.',
+        img: 'app_screenshots/ch4_07_sequence_map.png',
+        caption: 'Thanh Sequence Map đánh dấu Bước 1 hoàn tất (xanh) và Bước 2 đang thực hiện (hồng).'
+      },
+      'ch4:8. Breadcrumbs': {
+        screen: 'Kho Sách (và các màn hình quản lý)',
+        note: 'BaseViewPanel.createBreadcrumbBar hiển thị đường dẫn phân cấp "Trang chủ > Kho Sách" bấm quay về được.',
+        img: 'app_screenshots/ch4_08_breadcrumbs.png',
+        caption: 'Đường dẫn Breadcrumbs "Trang chủ > Kho Sách" phía trên tiêu đề.'
+      },
+      'ch4:10. Escape Hatch': {
+        screen: 'Modal Thông tin tài khoản',
+        note: 'UserProfileModalPanel bố trí nút thoát × ở góc trên phải và nút "Đóng" rõ ràng ở chân hộp thoại.',
+        img: 'app_screenshots/ch4_10_escape_hatch.png',
+        caption: 'Nút × (trên-phải) và nút "Đóng" (dưới-phải) để thoát modal an toàn.'
+      },
+      'ch5:1. Visual Framework': {
+        screen: 'Toàn bộ ứng dụng XimiLib',
+        note: 'UITheme định chuẩn chung bảng màu hồng/kem, font Segoe UI, thẻ bo góc SectionCard và thanh điều hướng đồng bộ.',
+        img: 'app_screenshots/ch5_01_visual_framework.png',
+        caption: 'Bộ khung thị giác (Visual Framework) thống nhất màu sắc, font và bố cục.'
+      },
+      'ch5:2. Center Stage': {
+        screen: 'Kho Sách (MainDashboardFrame)',
+        note: 'Vùng centerContainer chiếm phần lớn diện tích ở trung tâm, bao quanh bởi Sidebar (230px) và TopBar (68px) gọn nhẹ.',
+        img: 'app_screenshots/ch5_02_center_stage.png',
+        caption: 'Vùng làm việc trung tâm chiếm diện tích áp đảo trên màn hình Kho Sách.'
+      },
+      'ch5:3. Titled Sections': {
+        screen: 'Đăng ký tài khoản bạn đọc (RegisterForm)',
+        note: 'Form đăng ký phân tách thành 3 nhóm đánh số có tiêu đề và đường kẻ ngang rõ ràng.',
+        img: 'app_screenshots/ch5_03_titled_sections.png',
+        caption: '3 phân mục có tiêu đề: Thông tin cá nhân, Thông tin liên hệ, Tài khoản & Bảo mật.'
+      },
+      'ch5:4. Card Stack (Tabs)': {
+        screen: 'Kho Sách / Mượn – Trả / Quản trị',
+        note: 'TabbedViewPanel dùng TabBar chuyển đổi nhiều màn hình con trong cùng một vùng hiển thị.',
+        img: 'app_screenshots/ch5_04_card_stack.png',
+        caption: 'Thanh TabBar chuyển đổi giữa Kho sách, Quản lý thể loại và Thùng rác & Khôi phục.'
+      },
+      'ch5:6. Movable Panels': {
+        screen: 'Hộp thư góp ý (Thủ thư / Quản trị)',
+        note: 'JSplitPane với thanh chia dọc cho phép người dùng kéo thay đổi tỷ lệ độ rộng giữa bảng danh sách và khung chi tiết.',
+        img: 'app_screenshots/ch5_06_movable_panels.png',
+        caption: 'Vách chia kéo-thả giữa bảng góp ý bên trái và thẻ chi tiết bên phải.'
+      },
+      'ch5:7. Right/Left Alignment': {
+        screen: 'Modal Thêm/Sửa sách (BookFormModalPanel)',
+        note: 'Các nhãn thuộc tính canh phải (RIGHT) đối xứng sát với cột ô nhập canh trái (LEFT) tạo trục dọc thẳng.',
+        img: 'app_screenshots/ch5_07_right_left_alignment.png',
+        caption: 'Nhãn canh lề phải và ô nhập canh lề trái trong biểu mẫu thông tin sách.'
+      },
+      'ch5:8. Diagonal Balance': {
+        screen: 'Bàn lưu hành (Bước 3)',
+        note: 'Tiêu đề tác vụ đặt tại góc trên-trái, nút xác nhận hoàn tất chính đặt nổi bật tại góc dưới-phải.',
+        img: 'app_screenshots/ch5_08_diagonal_balance.png',
+        caption: 'Cân bằng đường chéo: tiêu đề ở trên-trái và nút "XÁC NHẬN" ở dưới-phải.'
+      },
+      'ch5:9. Property Sheet': {
+        screen: 'Quản trị → Cài đặt quy định',
+        note: 'SystemSettingsView trình bày bảng tham số dạng Mã tham số | Giá trị quy định (sửa trực tiếp) | Mô tả.',
+        img: 'app_screenshots/ch5_09_property_sheet.png',
+        caption: 'Bảng cấu hình quy định thư viện cho phép chỉnh sửa giá trị trực tiếp trên từng dòng.'
+      },
+      'ch5:10. Responsive Disclosure': {
+        screen: 'Xử lý trả & Bồi hoàn (Bước 3)',
+        note: 'Khi chọn tình trạng "Mất sách" (hoặc hư hại), thẻ Nghĩa vụ tài chính lập tức mở chi tiết tiền phạt bồi thường tại chỗ.',
+        img: 'app_screenshots/ch5_10_responsive_disclosure.png',
+        caption: 'Chọn "Mất sách" tự động hiển thị thẻ tính chi tiết phạt & bồi thường bên phải.'
+      },
+      'ch5:11. Liquid Layout': {
+        screen: 'Kho Sách (Chế độ lưới)',
+        note: 'BookCatalogView tự tính lại số cột thẻ bìa sách theo chiều rộng khung cửa sổ khi co giãn.',
+        img: 'app_screenshots/ch5_11_liquid_layout.png',
+        caption: 'Lưới sách tự co giãn từ 5 cột (cửa sổ rộng) xuống 4 cột (cửa sổ hẹp).'
+      },
+      'ch6:1. Button Groups': {
+        screen: 'Cài đặt quy định / Thống kê',
+        note: 'Các nút liên quan (Hủy Thay Đổi, Tải lại, Lưu Thay Đổi) được nhóm thành một cụm hành động rõ ràng.',
+        img: 'app_screenshots/ch6_01_button_groups.png',
+        caption: 'Cụm nút thao tác cấu hình được gom nhóm cạnh nhau ở góc phải.'
+      },
+      'ch6:2. Hover Tools': {
+        screen: 'Kho Sách (Chế độ lưới bìa sách)',
+        note: 'BookCoverTile ẩn các nút "Xem chi tiết" và "Mượn sách", chỉ hiện lớp phủ công cụ khi rê chuột lên bìa.',
+        img: 'app_screenshots/ch6_02_hover_tools.png',
+        caption: 'Thẻ bìa sách chỉ hiển thị nút Xem chi tiết / Mượn sách khi di chuột vào.'
+      },
+      'ch6:3. Action Panel': {
+        screen: 'Trang chủ Thủ thư / Quản trị',
+        note: 'Thẻ "Thao tác nhanh" bày sẵn 4 nút nghiệp vụ hay dùng nhất để truy cập bằng 1 cú nhấp chuột.',
+        img: 'app_screenshots/ch6_03_action_panel.png',
+        caption: 'Bảng tác vụ nhanh (Action Panel) trên Trang chủ Thủ thư.'
+      },
+      'ch6:4. Prominent "Done" Button': {
+        screen: 'Đăng nhập / Bàn lưu hành / Trả sách',
+        note: 'Nút hành động hoàn tất chính (ĐĂNG NHẬP, XÁC NHẬN) dùng màu chủ đạo nổi bật ở cuối luồng.',
+        img: 'app_screenshots/ch6_04_prominent_done_button.png',
+        caption: 'Nút "ĐĂNG NHẬP" nổi bật với màu chủ đạo và độ tương phản cao.'
+      },
+      'ch6:5. Smart Menu Items': {
+        screen: 'Kho Sách / Hộp thư góp ý',
+        note: 'Nhãn nút tự cập nhật theo ngữ cảnh đối tượng chọn, như "Xóa đã chọn (2)" hoặc "Đánh Dấu Đã Xử Lý #3".',
+        img: 'app_screenshots/ch6_05_smart_menu_items.png',
+        caption: 'Nút xóa hàng loạt hiển thị chính xác số lượng mục đang chọn: "Xóa đã chọn (2)".'
+      },
+      'ch6:6. Preview': {
+        screen: 'Bàn lưu hành (Modal xác nhận phiếu mượn)',
+        note: 'Hộp thoại showConfirmLoanModal cho xem trước toàn bộ thông tin bạn đọc, hạn trả và danh sách sách trước khi lưu.',
+        img: 'app_screenshots/ch6_06_preview.png',
+        caption: 'Cửa sổ xem trước (Preview) chi tiết phiếu mượn trước khi xác nhận.'
+      },
+      'ch6:7. Progress Indicator': {
+        screen: 'Modal thanh toán VietQR / Tải dữ liệu',
+        note: 'VietQrModalPanel hiển thị thông báo trạng thái tiến trình đối soát tự động liên tục từ SePay.',
+        img: 'app_screenshots/ch6_07_progress_indicator.png',
+        caption: 'Chỉ báo tiến trình chờ xác nhận giao dịch tự động từ cổng thanh toán.'
+      },
+      'ch6:8. Cancelability': {
+        screen: 'Cài đặt quy định / Thanh toán VietQR',
+        note: 'Nút "Hủy Thay Đổi" hoàn tác chỉnh sửa chưa lưu; nút Hủy ở VietQR dừng ngay vòng lặp kiểm tra giao dịch.',
+        img: 'app_screenshots/ch6_08_cancelability.png',
+        caption: 'Nút "Hủy Thay Đổi" cho phép hủy bỏ các thao tác đang sửa dở.'
+      },
+      'ch7:2. Datatips': {
+        screen: 'Thống kê thư viện (TrendChartPanel)',
+        note: 'Khi rê chuột vào cột ngày trên biểu đồ, hộp Datatip tối màu nổi lên hiển thị Ngày, Lượt mượn và Tiền phạt.',
+        img: 'app_screenshots/ch7_02_datatips.png',
+        caption: 'Hộp Datatip hiển thị chi tiết số liệu của ngày 24/12 khi rê chuột vào cột.'
+      },
+      'ch7:3. Data Spotlight': {
+        screen: 'Thống kê thư viện (TrendChartPanel)',
+        note: 'Khi trỏ vào một ngày, cột ngày đó sáng rõ kèm vùng nhấn nền, các ngày còn lại tự động làm mờ đi.',
+        img: 'app_screenshots/ch7_03_data_spotlight.png',
+        caption: 'Cột ngày 24/12 được làm nổi bật trong khi các cột khác giảm độ đậm.'
+      },
+      'ch7:4. Dynamic Queries': {
+        screen: 'Kho Sách (và các màn hình tra cứu)',
+        note: 'Ô tìm kiếm debounce 300ms kết hợp các combobox lọc cập nhật bảng kết quả ngay lập tức không cần bấm Submit.',
+        img: 'app_screenshots/ch7_04_dynamic_queries.png',
+        caption: 'Thanh tìm kiếm và bộ lọc cập nhật danh sách sách theo thời gian thực.'
+      },
+      'ch7:5. Data Brushing': {
+        screen: 'Thống kê thư viện',
+        note: 'Nhấp chọn 1 cột ngày trên biểu đồ sẽ làm sáng ngày đó, cập nhật bộ lọc ngày và lọc đồng bộ bảng phiếu mượn bên dưới.',
+        img: 'app_screenshots/ch7_05_data_brushing.png',
+        caption: 'Chọn cột ngày trên biểu đồ tự động gắn nhãn lọc và đồng bộ dữ liệu bảng bên dưới.'
+      },
+      'ch7:7. Row Striping': {
+        screen: 'Kho Sách (và các JTable chuẩn)',
+        note: 'UITheme.getStripedRowBg tô nền xen kẽ trắng và hồng phấn nhạt giữa các hàng giúp dóng ngang dễ dàng.',
+        img: 'app_screenshots/ch7_07_row_striping.png',
+        caption: 'Các dòng bảng Kho Sách được tô màu xen kẽ nhẹ nhàng.'
+      },
+      'ch7:8. Sortable Table': {
+        screen: 'Kho Sách (và các bảng chuẩn)',
+        note: 'TableRowSorter kết hợp TableHeaderRenderer vẽ mũi tên ▲/▼ khi người dùng bấm vào tiêu đề cột.',
+        img: 'app_screenshots/ch7_08_sortable_table.png',
+        caption: 'Cột "Tên sách" hiển thị mũi tên sắp xếp tăng dần ▲.'
+      },
+      'ch7:9. Jump to Item': {
+        screen: 'Kho Sách / Độc giả / Thể loại',
+        note: 'BaseViewPanel.enableJumpToItem cho phép gõ ký tự khi đang chọn bảng để nhảy thẳng tới dòng khớp tiền tố mà không ẩn dòng khác.',
+        img: 'app_screenshots/ch7_09_jump_to_item.png',
+        caption: 'Bảng giữ nguyên toàn bộ dòng và bôi sáng dòng khớp khi nhảy nhanh.'
+      },
+      'ch7:12. Multi-Y Graph': {
+        screen: 'Thống kê thư viện (TrendChartPanel)',
+        note: 'Biểu đồ dùng chung trục X theo ngày với 2 trục Y: trục trái (Lượt mượn - cột) và trục phải (Tiền phạt - đường).',
+        img: 'app_screenshots/ch7_12_multi_y_graph.png',
+        caption: 'Biểu đồ 2 trục tung đồng bộ trục thời gian: Lượt mượn (trái) và Tiền phạt (phải).'
+      },
+      'ch8:1. Forgiving Format': {
+        screen: 'Đăng nhập / Đăng ký / Form sách',
+        note: 'Ô đăng nhập chấp nhận linh hoạt username, email hoặc SĐT; form đăng ký tự loại bỏ dấu cách/gạch ngang khi chuẩn hóa số.',
+        img: 'app_screenshots/ch8_01_forgiving_format.png',
+        caption: 'Trường nhập chấp nhận nhiều định dạng (tên đăng nhập, email hoặc số điện thoại).'
+      },
+      'ch8:4. Input Hints': {
+        screen: 'Đăng ký tài khoản (PasswordPolicyChecklist)',
+        note: 'Danh sách 4 điều kiện mật khẩu nằm bên ngoài ô nhập và cập nhật trạng thái đạt/chưa đạt theo từng ký tự gõ.',
+        img: 'app_screenshots/ch8_04_input_hints.png',
+        caption: 'Gợi ý quy tắc mật khẩu hiển thị thường trực bên dưới ô nhập.'
+      },
+      'ch8:5. Input Prompt': {
+        screen: 'Đăng nhập (và các ô nhập liệu)',
+        note: 'PLACEHOLDER_TEXT hiển thị dòng hướng dẫn mờ bên trong ô nhập và biến mất khi người dùng gõ.',
+        img: 'app_screenshots/ch8_05_input_prompt.png',
+        caption: 'Chữ gợi ý mờ (placeholder) bên trong các ô nhập của màn hình Đăng nhập.'
+      },
+      'ch8:6. Autocompletion': {
+        screen: 'Bàn lưu hành (Bước 3)',
+        note: 'Khi gõ từ 2 ký tự vào ô tìm tên/mã sách, popup gợi ý danh sách sách khả dụng xổ xuống tức thì.',
+        img: 'app_screenshots/ch8_06_autocompletion.png',
+        caption: 'Popup Autocompletion gợi ý các đầu sách khả dụng khi gõ "ms".'
+      },
+      'ch8:7. Dropdown Chooser': {
+        screen: 'Thống kê thư viện / Đăng ký',
+        note: 'DatePicker xổ ra bảng lịch trực quan cho phép chọn khoảng ngày hoặc ngày sinh bằng chuột.',
+        img: 'app_screenshots/ch8_07_dropdown_chooser.png',
+        caption: 'Bộ chọn lịch trực quan (DatePicker) xổ xuống khi chọn khoảng ngày thống kê.'
+      },
+      'ch8:8. Illustrated Choices': {
+        screen: 'Bàn lưu hành (Bước 2)',
+        note: 'Hai nút lựa chọn hình thức mượn đi kèm biểu tượng trực quan (cuốn sách cho Mang về nhà, đồng hồ cho Đọc tại chỗ).',
+        img: 'app_screenshots/ch8_08_illustrated_choices.png',
+        caption: 'Lựa chọn "Mang về nhà" và "Đọc tại chỗ" kèm biểu tượng minh họa.'
+      },
+      'ch8:9. Good Defaults': {
+        screen: 'Modal Thêm Sách Mới',
+        note: 'BookFormModalPanel điền sẵn các giá trị mặc định thực tế: tiền tố ISBN 978-604-, giá 150000, số lượng 3, ngày nhập hôm nay.',
+        img: 'app_screenshots/ch8_09_good_defaults.png',
+        caption: 'Biểu mẫu Thêm Sách Mới điền sẵn các giá trị mặc định hợp lý.'
+      },
+      'ch8:10. Same-Page Error Messages': {
+        screen: 'Đăng nhập / Đăng ký',
+        note: 'Hiển thị banner báo lỗi ngay trên cùng trang và tô viền đỏ tại ô sai mà vẫn giữ nguyên dữ liệu đã nhập đúng.',
+        img: 'app_screenshots/ch8_10_same_page_error.png',
+        caption: 'Thông báo lỗi nội tuyến xuất hiện ngay trên form Đăng nhập và giữ lại tên đăng nhập đã gõ.'
+      }
+    };
+
+    const MASTERED_KEY = 'hci_mastered_v1';
+    function loadMastered() {
+      try {
+        const raw = localStorage.getItem(MASTERED_KEY);
+        return new Set(raw ? JSON.parse(raw) : []);
+      } catch (e) {
+        return new Set();
+      }
+    }
+    let masteredSet = loadMastered();
+    function saveMastered() {
+      try { localStorage.setItem(MASTERED_KEY, JSON.stringify([...masteredSet])); } catch (e) {}
+    }
+
+    function patternSlug(key) {
+      return key.replace(/[^a-zA-Z0-9]+/g, '-').toLowerCase();
+    }
+
+    // Build cross-reference map from pattern names -> key
+    const XREF_TARGETS = [];
+    const XREF_MAP = new Map();
+    PATTERNS.forEach(p => {
+      const key = `${p.ch}:${p.name}`;
+      const clean = p.name.replace(/^\d+\.\s*/, '');
+      const base = clean.replace(/\s*\([^)]+\)$/, '').trim();
+      [clean, base].forEach(label => {
+        if (label && label.length >= 5 && !XREF_MAP.has(label)) {
+          XREF_MAP.set(label, key);
+          XREF_TARGETS.push(label);
+        }
+      });
+    });
+    XREF_TARGETS.sort((a, b) => b.length - a.length);
+    const XREF_REGEX = new RegExp(`(${XREF_TARGETS.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'g');
+
+    function linkPatternCrossRefs(text, selfKey) {
+      return text.replace(XREF_REGEX, (match) => {
+        const targetKey = XREF_MAP.get(match);
+        if (!targetKey || targetKey === selfKey) return match;
+        return `<button type="button" class="pattern-xref" data-jump="${targetKey}">${match} ↗</button>`;
+      });
+    }
+
+    function updateMasteryUI() {
+      const badge = document.getElementById('railMasteryBadge');
+      if (badge) badge.textContent = `${masteredSet.size}/${PATTERNS.length}`;
+      CHAPTERS.forEach(ch => {
+        const sec = document.getElementById(`section-${ch.id}`);
+        if (!sec) return;
+        const chAll = PATTERNS.filter(p => p.ch === ch.id);
+        const chDone = chAll.filter(p => masteredSet.has(`${p.ch}:${p.name}`)).length;
+        const chApp = chAll.filter(p => Boolean(XIMILIB_REFS[`${p.ch}:${p.name}`])).length;
+        const pill = sec.querySelector('.chapter-pill');
+        const fill = sec.querySelector('.chapter-progress-fill');
+        if (pill) pill.textContent = `${chDone}/${chAll.length} thuộc · ${chApp} XimiLib`;
+        if (fill) fill.style.width = `${Math.round((chDone / chAll.length) * 100)}%`;
+      });
+    }
+
+    function jumpToPattern(targetKey) {
+      let targetCard = document.getElementById(`card-${patternSlug(targetKey)}`);
+      if (!targetCard) {
+        searchQuery = '';
+        searchInput.value = '';
+        floatingSearch.classList.remove('has-query');
+        if (settings.appOnly || settings.unmasteredOnly) {
+          settings.appOnly = false;
+          settings.unmasteredOnly = false;
+          saveSettings();
+          applySettings(true);
+        } else {
+          renderContent();
+        }
+        targetCard = document.getElementById(`card-${patternSlug(targetKey)}`);
+      }
+      if (targetCard) {
+        targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        targetCard.classList.remove('card-pulse');
+        void targetCard.offsetWidth;
+        targetCard.classList.add('card-pulse');
+      }
+    }
+
+    let activeChapter = 'ch3';
+    let scrollSpyLockUntil = 0;
+    let searchQuery = '';
+    let quizMode = false;
+    let appOnlyMode = false;
+    let unmasteredOnlyMode = false;
+
+    function getPreferredTheme() {
+      const saved = localStorage.getItem('hci_cozy_theme');
+      if (saved === 'light' || saved === 'dark') return saved;
+      return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('hci_cozy_theme', theme);
+      syncSegmented('setTheme', theme);
+    }
+
+    function setActiveNavChapter(chId) {
+      activeChapter = chId;
+      document.querySelectorAll('#chapterNav .nav-tile').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.ch === chId);
+      });
+    }
+
+    function renderNav() {
+      const nav = document.getElementById('chapterNav');
+      const chBtns = CHAPTERS.map(c => `
+        <button class="nav-tile ${activeChapter === c.id ? 'active' : ''}" data-ch="${c.id}" title="${c.title}">
+          <svg viewBox="0 0 24 24">${ICONS[c.id]}</svg>
+          <span>${c.short}</span>
+        </button>`).join('');
+      nav.innerHTML = chBtns;
+      nav.querySelectorAll('.nav-tile').forEach(b => b.onclick = () => {
+        const chId = b.dataset.ch;
+        setActiveNavChapter(chId);
+        const target = document.getElementById(`section-${chId}`);
+        if (target) {
+          scrollSpyLockUntil = Date.now() + 650;
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    }
+
+    function updateScrollSpy() {
+      if (Date.now() < scrollSpyLockUntil) return;
+      const sections = [...document.querySelectorAll('.chapter-section')];
+      if (!sections.length) return;
+
+      let nextCh = sections[0].dataset.ch;
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24;
+      if (atBottom) {
+        nextCh = sections[sections.length - 1].dataset.ch;
+      } else {
+        for (const sec of sections) {
+          if (sec.getBoundingClientRect().top <= 140) {
+            nextCh = sec.dataset.ch;
+          } else {
+            break;
+          }
+        }
+      }
+
+      if (nextCh && nextCh !== activeChapter) {
+        setActiveNavChapter(nextCh);
+      }
+    }
+
+    let scrollRafPending = false;
+    window.addEventListener('scroll', () => {
+      if (scrollRafPending) return;
+      scrollRafPending = true;
+      requestAnimationFrame(() => {
+        scrollRafPending = false;
+        updateScrollSpy();
+      });
+    }, { passive: true });
+
+    document.getElementById('railBrandBtn').onclick = () => {
+      setActiveNavChapter('ch3');
+      scrollSpyLockUntil = Date.now() + 650;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    function renderContent() {
+      const root = document.getElementById('contentRoot');
+      root.innerHTML = '';
+      const q = searchQuery.trim().toLowerCase();
+      let totalShown = 0;
+
+      CHAPTERS.forEach(ch => {
+        const list = PATTERNS.filter(p => {
+          if (p.ch !== ch.id) return false;
+          const key = `${p.ch}:${p.name}`;
+          const ref = XIMILIB_REFS[key];
+          if (appOnlyMode && !ref) return false;
+          if (unmasteredOnlyMode && masteredSet.has(key)) return false;
+          if (!q) return true;
+          const refText = ref ? `${ref.screen} ${ref.note} ${ref.caption}`.toLowerCase() : '';
+          return p.name.toLowerCase().includes(q)
+            || p.desc.toLowerCase().includes(q)
+            || p.confusion.toLowerCase().includes(q)
+            || p.group.toLowerCase().includes(q)
+            || refText.includes(q);
+        });
+        if (!list.length) return;
+        totalShown += list.length;
+
+        const chAll = PATTERNS.filter(p => p.ch === ch.id);
+        const chDone = chAll.filter(p => masteredSet.has(`${p.ch}:${p.name}`)).length;
+        const chApp = chAll.filter(p => Boolean(XIMILIB_REFS[`${p.ch}:${p.name}`])).length;
+
+        const section = document.createElement('section');
+        section.className = 'chapter-section';
+        section.id = `section-${ch.id}`;
+        section.dataset.ch = ch.id;
+
+        const heading = document.createElement('div');
+        heading.className = 'chapter-heading';
+        heading.innerHTML = `
+          <h2>${ch.title}</h2>
+          <span class="chapter-pill">${chDone}/${chAll.length} thuộc · ${chApp} XimiLib</span>
+          <div class="chapter-progress"><div class="chapter-progress-fill" style="width:${Math.round((chDone / chAll.length) * 100)}%"></div></div>
+        `;
+        section.appendChild(heading);
+
+        const grid = document.createElement('div');
+        grid.className = 'grid';
+
+        list.forEach((p, idx) => {
+          const [numPart, ...titleParts] = p.name.split('. ');
+          const cleanTitle = titleParts.length ? titleParts.join('. ') : p.name;
+          const numLabel = titleParts.length ? `#${numPart.padStart(2, '0')}` : '';
+          const pKey = `${p.ch}:${p.name}`;
+          const ref = XIMILIB_REFS[pKey];
+          const isMastered = masteredSet.has(pKey);
+
+          const card = document.createElement('article');
+          const isFeatured = idx === 0;
+          card.id = `card-${patternSlug(pKey)}`;
+          card.className = `card ${isFeatured ? 'featured' : ''} ${isMastered ? 'is-mastered' : ''}`;
+
+          const statusPillHtml = ref
+            ? `<span class="app-status-pill present">✓ Có trong XimiLib</span>`
+            : `<span class="app-status-pill absent">Chưa áp dụng</span>`;
+
+          const masteryBtnHtml = `<button type="button" class="mastery-btn ${isMastered ? 'on' : ''}">${isMastered ? '✓ Đã thuộc' : '○ Thuộc'}</button>`;
+
+          const leftHtml = `
+            <div class="card-head">
+              <div class="card-head-top">
+                <span class="card-group">${p.group}</span>
+                <div class="card-head-meta">
+                  ${masteryBtnHtml}
+                  ${statusPillHtml}
+                  <span class="card-index">${numLabel}</span>
+                </div>
+              </div>
+              <h3 class="card-title">${cleanTitle}</h3>
+              <p class="card-desc">${p.desc}</p>
+            </div>
+          `;
+          const noteHtml = `
+            <div class="confusion-box">
+              <div class="confusion-title">
+                <span class="confusion-title-left"><svg viewBox="0 0 24 24">${ICONS.note}</svg>Lưu ý phân biệt</span>
+                <span class="confusion-hint">Bấm để lật</span>
+              </div>
+              <div class="confusion-body">${linkPatternCrossRefs(p.confusion, pKey)}</div>
+            </div>
+          `;
+          const citationHtml = ref ? `
+            <div class="app-citation">
+              <div class="app-citation-head">
+                <span class="app-citation-badge">Trích dẫn XimiLib</span>
+                <span class="app-citation-screen">${ref.screen}</span>
+              </div>
+              <p class="app-citation-note">${ref.note}</p>
+              <figure class="app-citation-figure">
+                <img src="${ref.img}" alt="${cleanTitle} - ${ref.screen}" loading="lazy" />
+                <figcaption>
+                  <span>${ref.caption}</span>
+                  <span class="muted">Bấm ảnh để phóng to</span>
+                </figcaption>
+              </figure>
+            </div>
+          ` : '';
+
+          if (isFeatured) {
+            card.innerHTML = `<div class="card-left">${leftHtml}${noteHtml}</div><div class="card-right"><div class="demo-stage"></div>${citationHtml}</div>`;
+          } else {
+            card.innerHTML = `${leftHtml}<div class="demo-stage"></div>${citationHtml}${noteHtml}`;
+          }
+
+          p.render(card.querySelector('.demo-stage'));
+          const citeImg = card.querySelector('.app-citation-figure img');
+          if (citeImg && ref) {
+            citeImg.onclick = () => openLightbox(ref.img, `${cleanTitle} — ${ref.screen}`, `${ref.note} (${ref.caption})`);
+          }
+          const titleEl = card.querySelector('.card-title');
+          titleEl.onclick = () => { if (quizMode) titleEl.classList.toggle('revealed'); };
+          const masteryBtn = card.querySelector('.mastery-btn');
+          masteryBtn.onclick = () => {
+            const nowOn = !masteredSet.has(pKey);
+            if (nowOn) masteredSet.add(pKey); else masteredSet.delete(pKey);
+            saveMastered();
+            if (unmasteredOnlyMode && nowOn) {
+              renderContent();
+            } else {
+              card.classList.toggle('is-mastered', nowOn);
+              masteryBtn.classList.toggle('on', nowOn);
+              masteryBtn.textContent = nowOn ? '✓ Đã thuộc' : '○ Thuộc';
+              updateMasteryUI();
+            }
+          };
+          card.querySelectorAll('.pattern-xref').forEach(btn => {
+            btn.onclick = (e) => {
+              e.stopPropagation();
+              jumpToPattern(btn.dataset.jump);
+            };
+          });
+          const noteBox = card.querySelector('.confusion-box');
+          noteBox.onclick = () => { if (quizMode) noteBox.classList.toggle('revealed'); };
+          grid.appendChild(card);
+        });
+        section.appendChild(grid);
+        root.appendChild(section);
+      });
+
+      updateMasteryUI();
+
+      const appCount = Object.keys(XIMILIB_REFS).length;
+      const searchCountPill = document.getElementById('searchCountPill');
+      if (searchCountPill) {
+        searchCountPill.textContent = (q || appOnlyMode) ? `${totalShown}/${PATTERNS.length}` : `${appCount}/${PATTERNS.length} app`;
+      }
+      if (!totalShown) {
+        root.innerHTML = `
+          <div class="empty-state">
+            <svg width="96" height="72" viewBox="0 0 96 72" fill="none" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <ellipse cx="48" cy="42" rx="30" ry="20" fill="var(--mascot-butter)"/>
+              <path d="M24 34c-6-8 2-18 12-12" fill="var(--mascot-caramel)"/>
+              <path d="M72 34c6-8-2-18-12-12" fill="var(--mascot-caramel)"/>
+              <ellipse cx="32" cy="46" rx="5" ry="3" fill="var(--coral-soft)" stroke="none"/>
+              <ellipse cx="64" cy="46" rx="5" ry="3" fill="var(--coral-soft)" stroke="none"/>
+              <path d="M34 40c3 3 6 3 9 0M53 40c3 3 6 3 9 0"/>
+              <path d="M44 48c2.5 2 5.5 2 8 0"/>
+              <path d="M74 14h8l-8 8h8M84 8h6l-6 6h6"/>
+            </svg>
+            <div style="font-size:17px;font-weight:700">Chưa tìm thấy pattern khớp với "${searchQuery}"</div>
+            <div class="muted">Thử từ khóa khác hoặc xóa bộ lọc để xem lại toàn bộ 62 mẫu.</div>
+            <button id="clearSearchBtn" class="btn-primary-main" type="button">Xóa bộ lọc</button>
+          </div>
+        `;
+        document.getElementById('clearSearchBtn').onclick = () => {
+          searchQuery = '';
+          searchInput.value = '';
+          floatingSearch.classList.remove('has-query');
+          renderContent();
+        };
+      } else {
+        updateScrollSpy();
+      }
+    }
+
+    const floatingSearch = document.getElementById('floatingSearch');
+    const searchInput = document.getElementById('searchInput');
+    document.getElementById('searchFocusBtn').onclick = () => searchInput.focus();
+    document.getElementById('searchClearBtn').onclick = () => {
+      searchQuery = '';
+      searchInput.value = '';
+      floatingSearch.classList.remove('has-query');
+      renderContent();
+      searchInput.blur();
+    };
+    searchInput.oninput = (e) => {
+      searchQuery = e.target.value;
+      floatingSearch.classList.toggle('has-query', searchQuery.trim().length > 0);
+      renderContent();
+    };
+
+    const lightbox = document.getElementById('imgLightbox');
+    const lightboxImg = document.getElementById('lightboxImg');
+    const lightboxTitle = document.getElementById('lightboxTitle');
+    const lightboxCap = document.getElementById('lightboxCap');
+
+    function openLightbox(src, title, cap) {
+      lightboxImg.src = src;
+      lightboxImg.alt = title;
+      lightboxTitle.textContent = title;
+      lightboxCap.textContent = cap;
+      lightbox.classList.add('open');
+    }
+
+    function closeLightbox() {
+      lightbox.classList.remove('open');
+    }
+
+    document.getElementById('lightboxClose').onclick = closeLightbox;
+    lightbox.onclick = (e) => { if (e.target === lightbox) closeLightbox(); };
+
+    const settingsModal = document.getElementById('settingsModal');
+    const settingsBtn = document.getElementById('settingsBtn');
+    const settingsBtnText = document.getElementById('settingsBtnText');
+    const setAppOnly = document.getElementById('setAppOnly');
+    const setUnmasteredOnly = document.getElementById('setUnmasteredOnly');
+    const setShowCitations = document.getElementById('setShowCitations');
+    const setShowDemos = document.getElementById('setShowDemos');
+    const setShowConfusion = document.getElementById('setShowConfusion');
+    const setQuizMode = document.getElementById('setQuizMode');
+
+    const SETTINGS_KEY = 'hci_visual_settings';
+    const DEFAULT_SETTINGS = {
+      appOnly: false,
+      unmasteredOnly: false,
+      showCitations: true,
+      showDemos: true,
+      showConfusion: true,
+      layout: 'bento',
+      fontSize: 'md'
+    };
+
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem(SETTINGS_KEY);
+        if (!raw) return { ...DEFAULT_SETTINGS };
+        return { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+      } catch (e) {
+        return { ...DEFAULT_SETTINGS };
+      }
+    }
+
+    let settings = loadSettings();
+
+    function saveSettings() {
+      try {
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+      } catch (e) {}
+    }
+
+    function syncSegmented(groupId, activeVal) {
+      document.querySelectorAll(`#${groupId} .seg-btn`).forEach(b => {
+        b.classList.toggle('active', b.dataset.val === activeVal);
+      });
+    }
+
+    function updateSettingsIndicator() {
+      let activeChanges = 0;
+      if (settings.appOnly) activeChanges++;
+      if (settings.unmasteredOnly) activeChanges++;
+      if (!settings.showCitations) activeChanges++;
+      if (!settings.showDemos) activeChanges++;
+      if (!settings.showConfusion) activeChanges++;
+      if (quizMode) activeChanges++;
+      if (settings.layout !== DEFAULT_SETTINGS.layout) activeChanges++;
+      if (settings.fontSize !== DEFAULT_SETTINGS.fontSize) activeChanges++;
+
+      settingsBtn.classList.toggle('on', activeChanges > 0);
+      settingsBtnText.textContent = activeChanges > 0 ? `Cài đặt (${activeChanges})` : 'Cài đặt';
+    }
+
+    function setQuizState(on) {
+      quizMode = Boolean(on);
+      document.body.classList.toggle('quiz-mode', quizMode);
+      setQuizMode.checked = quizMode;
+      if (!quizMode) {
+        document.querySelectorAll('.confusion-box.revealed, .card-title.revealed').forEach(el => el.classList.remove('revealed'));
+      }
+      updateSettingsIndicator();
+    }
+
+    function applySettings(shouldRender = false) {
+      const prevAppOnly = appOnlyMode;
+      const prevUnmasteredOnly = unmasteredOnlyMode;
+      appOnlyMode = Boolean(settings.appOnly);
+      unmasteredOnlyMode = Boolean(settings.unmasteredOnly);
+
+      document.body.classList.toggle('hide-citations', !settings.showCitations);
+      document.body.classList.toggle('hide-demos', !settings.showDemos);
+      document.body.classList.toggle('hide-confusion', !settings.showConfusion);
+
+      document.body.classList.remove('layout-grid2', 'layout-list');
+      if (settings.layout === 'grid2') document.body.classList.add('layout-grid2');
+      if (settings.layout === 'list') document.body.classList.add('layout-list');
+
+      document.body.classList.remove('font-sm', 'font-lg');
+      if (settings.fontSize === 'sm') document.body.classList.add('font-sm');
+      if (settings.fontSize === 'lg') document.body.classList.add('font-lg');
+
+      setAppOnly.checked = settings.appOnly;
+      setUnmasteredOnly.checked = settings.unmasteredOnly;
+      setShowCitations.checked = settings.showCitations;
+      setShowDemos.checked = settings.showDemos;
+      setShowConfusion.checked = settings.showConfusion;
+      syncSegmented('setLayout', settings.layout);
+      syncSegmented('setFontSize', settings.fontSize);
+
+      const curTheme = document.documentElement.getAttribute('data-theme') || 'light';
+      syncSegmented('setTheme', curTheme);
+
+      updateSettingsIndicator();
+
+      if (shouldRender || prevAppOnly !== appOnlyMode || prevUnmasteredOnly !== unmasteredOnlyMode) {
+        renderContent();
+      }
+    }
+
+    function openSettings() {
+      const curTheme = document.documentElement.getAttribute('data-theme') || 'light';
+      syncSegmented('setTheme', curTheme);
+      setQuizMode.checked = quizMode;
+      settingsModal.classList.add('open');
+    }
+
+    function closeSettings() {
+      settingsModal.classList.remove('open');
+    }
+
+    settingsBtn.onclick = openSettings;
+    document.getElementById('settingsClose').onclick = closeSettings;
+    document.getElementById('settingsDone').onclick = closeSettings;
+    settingsModal.onclick = (e) => { if (e.target === settingsModal) closeSettings(); };
+
+    setAppOnly.onchange = () => { settings.appOnly = setAppOnly.checked; saveSettings(); applySettings(true); };
+    setUnmasteredOnly.onchange = () => { settings.unmasteredOnly = setUnmasteredOnly.checked; saveSettings(); applySettings(true); };
+    setShowCitations.onchange = () => { settings.showCitations = setShowCitations.checked; saveSettings(); applySettings(); };
+    setShowDemos.onchange = () => { settings.showDemos = setShowDemos.checked; saveSettings(); applySettings(); };
+    setShowConfusion.onchange = () => { settings.showConfusion = setShowConfusion.checked; saveSettings(); applySettings(); };
+    setQuizMode.onchange = () => setQuizState(setQuizMode.checked);
+
+    document.getElementById('resetMasteryBtn').onclick = () => {
+      masteredSet.clear();
+      saveMastered();
+      renderContent();
+    };
+
+    // Flashcard Active Recall Modal
+    const fcModal = document.getElementById('flashcardModal');
+    let fcScope = 'unmastered';
+    let fcDeck = [];
+    let fcIdx = 0;
+    let fcFlipped = false;
+
+    function buildFcDeck() {
+      let pool = PATTERNS.filter(p => {
+        const key = `${p.ch}:${p.name}`;
+        if (fcScope === 'unmastered') return !masteredSet.has(key);
+        if (fcScope === 'app') return Boolean(XIMILIB_REFS[key]);
+        return true;
+      });
+      if (!pool.length) pool = [...PATTERNS];
+      fcDeck = [...pool];
+      for (let i = fcDeck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [fcDeck[i], fcDeck[j]] = [fcDeck[j], fcDeck[i]];
+      }
+      fcIdx = 0;
+    }
+
+    function renderFlashcard() {
+      if (!fcDeck.length) buildFcDeck();
+      const p = fcDeck[fcIdx];
+      const key = `${p.ch}:${p.name}`;
+      const ref = XIMILIB_REFS[key];
+      const chObj = CHAPTERS.find(c => c.id === p.ch);
+      const cleanTitle = p.name.replace(/^\d+\.\s*/, '');
+
+      document.getElementById('fcCounter').textContent = `${fcIdx + 1} / ${fcDeck.length}`;
+      document.getElementById('fcChapterPill').textContent = chObj ? chObj.short : p.ch;
+      document.getElementById('fcGroupPill').textContent = p.group;
+
+      const stage = document.getElementById('fcDemoStage');
+      stage.innerHTML = '';
+      p.render(stage);
+
+      const citeBox = document.getElementById('fcCiteMini');
+      if (ref) {
+        citeBox.style.display = 'flex';
+        document.getElementById('fcCiteImg').src = ref.img;
+        document.getElementById('fcCiteScreen').textContent = ref.screen;
+        document.getElementById('fcCiteCaption').textContent = ref.caption;
+      } else {
+        citeBox.style.display = 'none';
+      }
+
+      document.getElementById('fcAnsTitle').textContent = cleanTitle;
+      document.getElementById('fcAnsDesc').textContent = p.desc;
+      document.getElementById('fcAnsConfusion').textContent = p.confusion;
+
+      fcFlipped = false;
+      document.getElementById('fcAnswer').classList.remove('open');
+      document.getElementById('fcPreFlipBtns').style.display = 'flex';
+      document.getElementById('fcPostFlipBtns').style.display = 'none';
+    }
+
+    function flipFlashcard() {
+      fcFlipped = true;
+      document.getElementById('fcAnswer').classList.add('open');
+      document.getElementById('fcPreFlipBtns').style.display = 'none';
+      document.getElementById('fcPostFlipBtns').style.display = 'flex';
+    }
+
+    function gradeFlashcard(known) {
+      const p = fcDeck[fcIdx];
+      const key = `${p.ch}:${p.name}`;
+      if (known) {
+        masteredSet.add(key);
+        saveMastered();
+        renderContent();
+      } else {
+        fcDeck.push(p);
+      }
+      fcIdx = (fcIdx + 1) % fcDeck.length;
+      renderFlashcard();
+    }
+
+    function openFlashcard() {
+      buildFcDeck();
+      renderFlashcard();
+      fcModal.classList.add('open');
+    }
+
+    function closeFlashcard() {
+      fcModal.classList.remove('open');
+    }
+
+    document.getElementById('flashcardBtn').onclick = openFlashcard;
+    document.getElementById('fcClose').onclick = closeFlashcard;
+    fcModal.onclick = (e) => { if (e.target === fcModal) closeFlashcard(); };
+    document.getElementById('fcFlipBtn').onclick = flipFlashcard;
+    document.getElementById('fcSkip').onclick = () => { fcIdx = (fcIdx + 1) % fcDeck.length; renderFlashcard(); };
+    document.getElementById('fcAgainBtn').onclick = () => gradeFlashcard(false);
+    document.getElementById('fcKnowBtn').onclick = () => gradeFlashcard(true);
+    document.querySelectorAll('#fcScope .seg-btn').forEach(b => b.onclick = () => {
+      fcScope = b.dataset.scope;
+      document.querySelectorAll('#fcScope .seg-btn').forEach(x => x.classList.toggle('active', x.dataset.scope === fcScope));
+      buildFcDeck();
+      renderFlashcard();
+    });
+
+    document.querySelectorAll('#setLayout .seg-btn').forEach(b => b.onclick = () => {
+      settings.layout = b.dataset.val;
+      saveSettings();
+      applySettings();
+    });
+    document.querySelectorAll('#setFontSize .seg-btn').forEach(b => b.onclick = () => {
+      settings.fontSize = b.dataset.val;
+      saveSettings();
+      applySettings();
+    });
+    document.querySelectorAll('#setTheme .seg-btn').forEach(b => b.onclick = () => {
+      applyTheme(b.dataset.val);
+      syncSegmented('setTheme', b.dataset.val);
+    });
+
+    document.getElementById('settingsReset').onclick = () => {
+      settings = { ...DEFAULT_SETTINGS };
+      saveSettings();
+      setQuizState(false);
+      applySettings(true);
+    };
+
+    document.addEventListener('keydown', (e) => {
+      if (fcModal.classList.contains('open')) {
+        if (e.key === 'Escape') { closeFlashcard(); return; }
+        if (e.key === ' ' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
+          e.preventDefault();
+          if (!fcFlipped) flipFlashcard();
+          return;
+        }
+        if (fcFlipped && (e.key === '1' || e.key === 'ArrowLeft')) { e.preventDefault(); gradeFlashcard(false); return; }
+        if (fcFlipped && (e.key === '2' || e.key === 'ArrowRight')) { e.preventDefault(); gradeFlashcard(true); return; }
+        return;
+      }
+      if (e.key === 'Escape' && settingsModal.classList.contains('open')) {
+        closeSettings();
+        return;
+      }
+      if (e.key === 'Escape' && lightbox.classList.contains('open')) {
+        closeLightbox();
+        return;
+      }
+      if (e.key === '/' && document.activeElement !== searchInput && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
+        e.preventDefault();
+        searchInput.focus();
+      } else if (e.key === 'Escape' && document.activeElement === searchInput) {
+        searchInput.value = '';
+        searchQuery = '';
+        floatingSearch.classList.remove('has-query');
+        searchInput.blur();
+        renderContent();
+      }
+    });
+
+    applyTheme(getPreferredTheme());
+    applySettings(false);
+    renderNav();
+    renderContent();
+  </script>
+</body>
+</html>

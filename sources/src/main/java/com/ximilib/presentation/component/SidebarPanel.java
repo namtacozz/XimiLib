@@ -139,26 +139,21 @@ public class SidebarPanel extends JPanel {
                 Graphics2D g2 = (Graphics2D) g.create();
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
+                g2.setColor(UITheme.CARD_BG);
+                g2.fillRect(0, 0, getWidth(), getHeight());
+
                 boolean isCurrent = (activeButton == this);
                 if (isCurrent) {
                     g2.setColor(UITheme.PRIMARY);
                     g2.fillRoundRect(0, 0, getWidth(), getHeight(), 8, 8);
-                    setForeground(Color.WHITE);
                 } else if (getModel().isRollover()) {
                     g2.setColor(UITheme.TINT_LIGHT);
                     g2.fillRoundRect(0, 0, getWidth(), getHeight(), 8, 8);
-                    setForeground(UITheme.PRIMARY);
-                } else {
-                    setForeground(UITheme.TEXT_MAIN);
-                }
-                if (getIcon() instanceof IconFactory.DynamicIcon dynamicIcon) {
-                    dynamicIcon.setColor(isCurrent ? Color.WHITE : (getModel().isRollover() ? UITheme.PRIMARY : UITheme.TEXT_MUTED));
                 }
                 g2.dispose();
                 super.paintComponent(g);
             }
         };
-        btn.setToolTipText("Chuyển đến " + title);
 
         btn.setFont(UITheme.FONT_REGULAR.deriveFont(Font.BOLD, 13f));
         btn.setForeground(isActive ? Color.WHITE : UITheme.TEXT_MAIN);
@@ -166,12 +161,31 @@ public class SidebarPanel extends JPanel {
         btn.setHorizontalAlignment(SwingConstants.LEFT);
         btn.setMaximumSize(new Dimension(Integer.MAX_VALUE, 38));
         btn.setPreferredSize(new Dimension(206, 38));
-        btn.setOpaque(false);
+        btn.setOpaque(true);
+        btn.setBackground(UITheme.CARD_BG);
         btn.setContentAreaFilled(false);
         btn.setBorderPainted(false);
         btn.setFocusPainted(false);
         btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
         btn.setMargin(new Insets(4, 12, 4, 12));
+        btn.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseEntered(java.awt.event.MouseEvent e) {
+                if (activeButton != btn) {
+                    btn.setForeground(UITheme.PRIMARY);
+                    if (btn.getIcon() instanceof IconFactory.DynamicIcon d) d.setColor(UITheme.PRIMARY);
+                }
+                btn.repaint();
+            }
+            @Override
+            public void mouseExited(java.awt.event.MouseEvent e) {
+                if (activeButton != btn) {
+                    btn.setForeground(UITheme.TEXT_MAIN);
+                    if (btn.getIcon() instanceof IconFactory.DynamicIcon d) d.setColor(UITheme.TEXT_MUTED);
+                }
+                btn.repaint();
+            }
+        });
 
         btn.addActionListener(e -> {
             if ("Trợ giúp".equals(title.trim())) {

@@ -135,10 +135,12 @@ public class CirculationServiceImpl implements CirculationService {
         BigDecimal damageFine = breakdown.getTechFee();
         BigDecimal totalFine = breakdown.getTotalAmount();
 
+        final String[] createdFineId = { null };
         if (transactionCoordinator != null) {
             transactionCoordinator.executeVoid(tx -> {
                 if (totalFine.compareTo(BigDecimal.ZERO) > 0) {
                     String fineId = repo.generateNextFineId();
+                    createdFineId[0] = fineId;
                     String reason = overdueDays > 0 ? ("Trễ hạn " + overdueDays + " ngày") : "";
                     if (damageFine.compareTo(BigDecimal.ZERO) > 0) {
                         reason += (reason.isEmpty() ? "" : ", ") + "Hư hại nhẹ (" + returnCondition + ")";
@@ -151,6 +153,7 @@ public class CirculationServiceImpl implements CirculationService {
         } else {
             if (totalFine.compareTo(BigDecimal.ZERO) > 0) {
                 String fineId = repo.generateNextFineId();
+                createdFineId[0] = fineId;
                 String reason = overdueDays > 0 ? ("Trễ hạn " + overdueDays + " ngày") : "";
                 if (damageFine.compareTo(BigDecimal.ZERO) > 0) {
                     reason += (reason.isEmpty() ? "" : ", ") + "Hư hại nhẹ (" + returnCondition + ")";
@@ -163,7 +166,7 @@ public class CirculationServiceImpl implements CirculationService {
 
         DomainEventPublisher.publish(new BookStockChangedEvent("RETURN", "BOOK_RETURNED"));
 
-        return new ReturnResultDto(detail.ticketId(), copyBarcode, overdueDays, overdueFine, damageFine, totalFine, true);
+        return new ReturnResultDto(detail.ticketId(), copyBarcode, overdueDays, overdueFine, damageFine, totalFine, true, createdFineId[0]);
     }
 
     @Override
@@ -198,14 +201,18 @@ public class CirculationServiceImpl implements CirculationService {
                     breakdown.getTotalAmount(), "200% giá bìa + 20.000đ phí + phạt quá hạn");
             }
         } else {
+            String lossReason = "Bồi thường mất sách: " + detail.bookTitle();
+            String lossNotes = "200% giá bìa + 20.000đ phí + phạt quá hạn";
             if (transactionCoordinator != null) {
                 transactionCoordinator.executeVoid(tx -> {
                     repo.updateTicketStatus(tx, detail.ticketId(), LoanTicketStatus.CHO_XU_LY_BOI_THUONG.getCode());
                     repo.markCopyLost(tx, detail.copyId());
+                    repo.updateFine(tx, existingFineId, lossReason, breakdown.getTotalAmount(), lossNotes);
                 });
             } else {
                 repo.updateTicketStatus(detail.ticketId(), LoanTicketStatus.CHO_XU_LY_BOI_THUONG.getCode());
                 repo.markCopyLost(detail.copyId());
+                repo.updateFine(existingFineId, lossReason, breakdown.getTotalAmount(), lossNotes);
             }
         }
 
@@ -301,7 +308,11 @@ public class CirculationServiceImpl implements CirculationService {
             throw new IllegalStateException("Phiếu mượn đọc tại chỗ không được phép gia hạn.");
         }
 
-        if (ticket.getDueDate() != null && LocalDateTime.now().isAfter(ticket.getDueDate())) {
+        if (ticket.getDueDate() == null) {
+            throw new IllegalStateException("Phiếu mượn chưa có hạn trả hợp lệ, không thể gia hạn.");
+        }
+
+        if (LocalDateTime.now().isAfter(ticket.getDueDate())) {
             throw new IllegalStateException("Phiếu mượn đã quá hạn, không thể gia hạn trực tuyến. Vui lòng mang sách đến quầy thủ thư.");
         }
 
@@ -325,8 +336,26 @@ public class CirculationServiceImpl implements CirculationService {
 
     @Override
     public void reserveBook(String userId, String bookId) {
-        String resId = "DC-" + System.currentTimeMillis() % 1000000;
-        getRepo().createReservation(resId, userId, bookId);
+        if (userId == null || userId.trim().isEmpty()) {
+            throw new IllegalArgumentException("Mã bạn đọc không hợp lệ.");
+        }
+        if (bookId == null || bookId.trim().isEmpty()) {
+            throw new IllegalArgumentException("Mã đầu sách không hợp lệ.");
+        }
+        String uid = userId.trim();
+        String bid = bookId.trim();
+        CirculationRepository repo = getRepo();
+        if (repo.hasOverdueLoans(uid)) {
+            throw new IllegalStateException("Bạn có sách quá hạn chưa hoàn trả. Vui lòng trả sách trước khi đặt trước.");
+        }
+        if (repo.hasUnpaidFines(uid)) {
+            throw new IllegalStateException("Bạn đọc đang có khoản phạt chưa thanh toán. Vui lòng thanh toán trước khi đặt trước (Quy tắc BR-07).");
+        }
+        if (repo.hasActiveReservation(uid, bid)) {
+            throw new IllegalStateException("Bạn đã đặt trước đầu sách này và đang trong hàng chờ.");
+        }
+        String resId = "DC-" + java.util.UUID.randomUUID().toString().replace("-", "").substring(0, 12).toUpperCase();
+        repo.createReservation(resId, uid, bid);
     }
 
     @Override

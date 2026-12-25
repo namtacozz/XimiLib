@@ -169,16 +169,32 @@ public class ReportsDashboardView extends BaseViewPanel {
         btnRefresh.setBorder(new UITheme.RoundedBorder(UITheme.BORDER, 8));
         btnRefresh.setFocusPainted(false);
         btnRefresh.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btnRefresh.setToolTipText("Làm mới dữ liệu thống kê");
+        btnRefresh.setToolTipText("Làm mới");
         btnRefresh.addActionListener(e -> {
             loadKpisAsync();
             loadChartAsync();
             loadReportDataAsync();
         });
 
+        JToggleButton btnToggleFilters = new JToggleButton("Bộ lọc nâng cao", true);
+        btnToggleFilters.setFont(UITheme.FONT_SMALL);
+        btnToggleFilters.setFocusPainted(false);
+        btnToggleFilters.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        btnToggleFilters.setPreferredSize(new Dimension(132, 36));
+        btnToggleFilters.putClientProperty(FlatClientProperties.STYLE, "arc: 8;");
+        btnToggleFilters.setToolTipText("Bộ lọc nâng cao");
+        btnToggleFilters.addActionListener(e -> {
+            if (advancedFilterCard != null) {
+                advancedFilterCard.setVisible(btnToggleFilters.isSelected());
+                revalidate();
+                repaint();
+            }
+        });
+
         leftFilter.add(lblSelect);
         leftFilter.add(cmbReportType);
         leftFilter.add(btnRefresh);
+        leftFilter.add(btnToggleFilters);
 
         JPanel rightActions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         rightActions.setOpaque(false);
@@ -190,7 +206,7 @@ public class ReportsDashboardView extends BaseViewPanel {
         btnUpdateStatus.setFocusPainted(false);
         btnUpdateStatus.setEnabled(false);
         btnUpdateStatus.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btnUpdateStatus.setToolTipText("Chọn một phiếu mượn bên dưới để cập nhật trạng thái");
+        btnUpdateStatus.setToolTipText("Cập nhật trạng thái");
         btnUpdateStatus.addActionListener(e -> showUpdateStatusDialog());
 
         JButton btnExportXlsx = new JButton(IconFactory.createExcelIcon(Color.WHITE, 16));
@@ -199,7 +215,7 @@ public class ReportsDashboardView extends BaseViewPanel {
         btnExportXlsx.setBorder(new UITheme.RoundedBorder(UITheme.PRIMARY, 8));
         btnExportXlsx.setFocusPainted(false);
         btnExportXlsx.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btnExportXlsx.setToolTipText("Xuất báo cáo Excel (.xlsx)");
+        btnExportXlsx.setToolTipText("Xuất Excel");
         btnExportXlsx.addActionListener(e -> exportToXlsx());
 
         JButton btnPrint = new JButton(IconFactory.createPrintIcon(Color.WHITE, 16));
@@ -239,7 +255,16 @@ public class ReportsDashboardView extends BaseViewPanel {
         reportTable.setFont(UITheme.FONT_REGULAR);
         reportTable.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting() && btnUpdateStatus != null) {
-                btnUpdateStatus.setEnabled(reportTable.getSelectedRow() >= 0 && cmbReportType.getSelectedIndex() == 0);
+                int viewRow = reportTable.getSelectedRow();
+                boolean hasSel = (viewRow >= 0 && cmbReportType.getSelectedIndex() == 0);
+                btnUpdateStatus.setEnabled(hasSel);
+                if (hasSel) {
+                    int modelRow = reportTable.convertRowIndexToModel(viewRow);
+                    Object tid = reportTable.getModel().getValueAt(modelRow, 0);
+                    btnUpdateStatus.setToolTipText("Cập nhật #" + tid);
+                } else {
+                    btnUpdateStatus.setToolTipText("Cập nhật trạng thái");
+                }
             }
         });
 
@@ -347,7 +372,7 @@ public class ReportsDashboardView extends BaseViewPanel {
         JButton btnReset = UITheme.createPillButton("Đặt lại", UITheme.TINT, UITheme.ON_TINT);
         btnReset.setPreferredSize(new Dimension(75, 32));
         btnReset.setFont(UITheme.FONT_REGULAR);
-        btnReset.setToolTipText("Khôi phục bộ lọc mặc định");
+        btnReset.setToolTipText("Đặt lại");
         btnReset.addActionListener(e -> {
             txtLoanReaderSearch.setText("");
             cmbLoanType.setSelectedIndex(0);
@@ -357,6 +382,8 @@ public class ReportsDashboardView extends BaseViewPanel {
             }
             txtLoanDateRange.setValue(null);
             txtLoanDateRange.setText("");
+            if (lblBrushingHint != null) lblBrushingHint.setVisible(false);
+            if (trendChartPanel != null) trendChartPanel.clearSelection();
             loadReportDataAsync();
         });
         p.add(btnReset);
@@ -387,7 +414,7 @@ public class ReportsDashboardView extends BaseViewPanel {
         JButton btnReset = UITheme.createPillButton("Đặt lại", UITheme.TINT, UITheme.ON_TINT);
         btnReset.setPreferredSize(new Dimension(75, 32));
         btnReset.setFont(UITheme.FONT_REGULAR);
-        btnReset.setToolTipText("Khôi phục bộ lọc mặc định");
+        btnReset.setToolTipText("Đặt lại");
         btnReset.addActionListener(e -> {
             txtOverdueSearch.setText("");
             chkOnlyFine.setSelected(false);
@@ -426,7 +453,7 @@ public class ReportsDashboardView extends BaseViewPanel {
         JButton btnReset = UITheme.createPillButton("Đặt lại", UITheme.TINT, UITheme.ON_TINT);
         btnReset.setPreferredSize(new Dimension(75, 32));
         btnReset.setFont(UITheme.FONT_REGULAR);
-        btnReset.setToolTipText("Khôi phục bộ lọc mặc định");
+        btnReset.setToolTipText("Đặt lại");
         btnReset.addActionListener(e -> {
             txtDamagedSearch.setText("");
             cmbDamagedStatus.setSelectedIndex(0);
@@ -470,7 +497,7 @@ public class ReportsDashboardView extends BaseViewPanel {
         JButton btnReset = UITheme.createPillButton("Đặt lại", UITheme.TINT, UITheme.ON_TINT);
         btnReset.setPreferredSize(new Dimension(75, 32));
         btnReset.setFont(UITheme.FONT_REGULAR);
-        btnReset.setToolTipText("Khôi phục bộ lọc mặc định");
+        btnReset.setToolTipText("Đặt lại");
         btnReset.addActionListener(e -> {
             txtTopBookSearch.setText("");
             cmbTopCategory.setSelectedIndex(0);
@@ -539,7 +566,7 @@ public class ReportsDashboardView extends BaseViewPanel {
                 }
                 if (cmbLoanType != null) {
                     int idx = cmbLoanType.getSelectedIndex();
-                    if (idx == 1) criteria.setLoanType("DOC_TAI_CHO");
+                    if (idx == 1) criteria.setLoanType("TAI_CHO");
                     else if (idx == 2) criteria.setLoanType("VE_NHA");
                 }
                 if (cmbLoanStatus != null) {

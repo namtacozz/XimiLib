@@ -38,6 +38,9 @@ public class SePayPaymentGateway implements PaymentGateway {
 
     @Override
     public boolean verifyPayment(String paymentCode, BigDecimal expectedAmount) {
+        if (paymentCode == null || paymentCode.isBlank() || expectedAmount == null || expectedAmount.compareTo(BigDecimal.ZERO) <= 0) {
+            return false;
+        }
         String token = config().getSepayApiToken();
         if (token.isBlank()) return false;
         try {
@@ -60,14 +63,21 @@ public class SePayPaymentGateway implements PaymentGateway {
         }
     }
 
-    private static boolean matchesPaymentCodeAndAmount(String json, String paymentCode, BigDecimal expectedAmount) {
-        if (json == null || json.isBlank()) return false;
-        Pattern codePattern = Pattern.compile("(?<![A-Za-z0-9])" + Pattern.quote(paymentCode) + "(?![A-Za-z0-9])");
-        BigDecimal target = expectedAmount != null ? expectedAmount : BigDecimal.ZERO;
+    static boolean matchesPaymentCodeAndAmount(String json, String paymentCode, BigDecimal expectedAmount) {
+        if (json == null || json.isBlank() || paymentCode == null || paymentCode.isBlank()
+                || expectedAmount == null || expectedAmount.compareTo(BigDecimal.ZERO) <= 0) {
+            return false;
+        }
+        Pattern contentFieldPattern = Pattern.compile("\"transaction_content\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"");
+        Pattern codePattern = Pattern.compile("(?<![A-Za-z0-9])" + Pattern.quote(paymentCode.trim()) + "(?![A-Za-z0-9])");
+        Pattern amountPattern = Pattern.compile("\"amount_in\"\\s*:\\s*\"?([0-9]+(?:\\.[0-9]+)?)\"?");
         for (String block : json.split("\\{")) {
-            if (!codePattern.matcher(block).find()) continue;
-            Matcher amtMatcher = Pattern.compile("\"amount_in\"\\s*:\\s*\"?([0-9]+(?:\\.[0-9]+)?)\"?").matcher(block);
-            if (amtMatcher.find() && new BigDecimal(amtMatcher.group(1)).compareTo(target) >= 0) {
+            Matcher contentMatcher = contentFieldPattern.matcher(block);
+            if (!contentMatcher.find()) continue;
+            String content = contentMatcher.group(1);
+            if (!codePattern.matcher(content).find()) continue;
+            Matcher amtMatcher = amountPattern.matcher(block);
+            if (amtMatcher.find() && new BigDecimal(amtMatcher.group(1)).compareTo(expectedAmount) >= 0) {
                 return true;
             }
         }

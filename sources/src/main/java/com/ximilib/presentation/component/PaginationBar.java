@@ -44,7 +44,7 @@ public class PaginationBar extends JPanel {
         cmbPageSize.setForeground(UITheme.TEXT_MAIN);
         cmbPageSize.setBackground(UITheme.CARD_BG);
         cmbPageSize.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        cmbPageSize.setToolTipText("Chọn số lượng mục hiển thị trên mỗi trang");
+        cmbPageSize.setToolTipText("Số mục / trang");
         cmbPageSize.putClientProperty("JComponent.roundRect", true);
         cmbPageSize.setPreferredSize(new Dimension(110, 32));
 
@@ -137,7 +137,7 @@ public class PaginationBar extends JPanel {
             final int pageTarget = p;
             boolean isActive = (p == currentPage);
             JButton btnPage = createPageNumberButton(String.valueOf(p), isActive);
-            btnPage.setToolTipText("Chuyển đến trang " + p);
+            btnPage.setToolTipText("Trang " + p);
             btnPage.addActionListener(e -> {
                 if (pageTarget != currentPage && onPageChange != null) {
                     onPageChange.accept(pageTarget);

@@ -49,6 +49,18 @@ public class CirculationDeskView extends BaseViewPanel {
     private JLabel step1Badge;
     private JLabel step2Badge;
     private JLabel step3Badge;
+    private CardLayout wizardCardLayout;
+    private JPanel wizardStepsPanel;
+    private int currentStep = 1;
+    private JButton btnBack;
+    private JButton btnNext;
+    private JPanel mainSplit;
+    private JPanel leftFormCard;
+    private JPanel rightCartCard;
+    private final DefaultListModel<PatronDto> readerListModel = new DefaultListModel<>();
+    private final List<PatronDto> allLoadedReaders = new ArrayList<>();
+    private JList<PatronDto> readerCardList;
+    private boolean isUpdatingReaderField = false;
     private Timer readerSuggestTimer;
     private Timer barcodeSuggestTimer;
 
@@ -106,29 +118,103 @@ public class CirculationDeskView extends BaseViewPanel {
 
         add(headerPanel, BorderLayout.NORTH);
 
-        JPanel mainSplit = new JPanel(new BorderLayout(18, 0));
+        JPanel centerWrap = new JPanel(new BorderLayout(0, 12));
+        centerWrap.setOpaque(false);
+
+        JPanel stepperCard = createBaseCard();
+        stepperCard.setLayout(new GridLayout(1, 3, 12, 0));
+        stepperCard.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
+        stepperCard.add(createStepHeader(1, "Thẻ bạn đọc"));
+        stepperCard.add(createStepHeader(2, "Hình thức"));
+        stepperCard.add(createStepHeader(3, "Chọn sách"));
+        centerWrap.add(stepperCard, BorderLayout.NORTH);
+
+        mainSplit = new JPanel(new BorderLayout(18, 0));
         mainSplit.setOpaque(false);
 
-        mainSplit.add(createLeftFormCard(), BorderLayout.WEST);
-        mainSplit.add(createRightTableCard(), BorderLayout.CENTER);
+        leftFormCard = createLeftFormCard();
+        rightCartCard = createRightTableCard();
+        mainSplit.add(leftFormCard, BorderLayout.CENTER);
+        rightCartCard.setVisible(false);
 
-        add(mainSplit, BorderLayout.CENTER);
+        centerWrap.add(mainSplit, BorderLayout.CENTER);
+        centerWrap.add(createWizardBottomBar(), BorderLayout.SOUTH);
+        add(centerWrap, BorderLayout.CENTER);
+        goToStep(1);
+        loadReaderCardListAsync("");
+    }
+
+    private JPanel createWizardBottomBar() {
+        JPanel barCard = createBaseCard();
+        barCard.setLayout(new BorderLayout(0, 6));
+        barCard.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
+
+        lblInlineError = UITheme.createInlineErrorLabel();
+        barCard.add(lblInlineError, BorderLayout.NORTH);
+
+        JPanel navRow = new JPanel(new BorderLayout(8, 0));
+        navRow.setOpaque(false);
+
+        btnBack = UITheme.createPillButton("← Quay lại", UITheme.TINT_LIGHT, UITheme.TEXT_MAIN);
+        btnBack.setToolTipText("Quay lại");
+        btnBack.setFont(UITheme.FONT_SMALL);
+        btnBack.setPreferredSize(new Dimension(112, 38));
+        btnBack.addActionListener(e -> goToStep(Math.max(1, currentStep - 1)));
+
+        JButton btnReset = UITheme.createPillButton("", UITheme.TINT_LIGHT, UITheme.TEXT_MAIN);
+        btnReset.setIcon(createRefreshIcon(16, UITheme.TEXT_MAIN));
+        btnReset.setToolTipText("Làm mới");
+        btnReset.setPreferredSize(new Dimension(38, 38));
+        btnReset.setMargin(new Insets(0, 0, 0, 0));
+        btnReset.addActionListener(e -> resetForm());
+
+        btnNext = UITheme.createPillButton("Tiếp tục →", UITheme.PRIMARY, Color.WHITE);
+        btnNext.setToolTipText("Tiếp tục");
+        btnNext.setFont(UITheme.FONT_BOLD);
+        btnNext.setPreferredSize(new Dimension(132, 38));
+        btnNext.addActionListener(e -> handleNextStep());
+
+        btnConfirm = UITheme.createPillButton("XÁC NHẬN", UITheme.PRIMARY, Color.WHITE);
+        btnConfirm.setIcon(createCheckIcon(14, Color.WHITE));
+        btnConfirm.setToolTipText("Xác nhận cho mượn");
+        btnConfirm.setFont(UITheme.FONT_BOLD);
+        btnConfirm.setPreferredSize(new Dimension(150, 38));
+        btnConfirm.addActionListener(e -> handleConfirmLoan());
+
+        JPanel rightNav = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        rightNav.setOpaque(false);
+        rightNav.add(btnReset);
+        rightNav.add(btnNext);
+        rightNav.add(btnConfirm);
+
+        navRow.add(btnBack, BorderLayout.WEST);
+        navRow.add(rightNav, BorderLayout.EAST);
+        barCard.add(navRow, BorderLayout.CENTER);
+        return barCard;
     }
 
     private JPanel createLeftFormCard() {
         JPanel card = createBaseCard();
-        card.setPreferredSize(new Dimension(380, 0));
-        card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
+        card.setLayout(new BorderLayout(0, 12));
 
         JLabel lblCardTitle = new JLabel("Thông Tin Phiếu Mượn");
         lblCardTitle.setFont(UITheme.FONT_TITLE);
         lblCardTitle.setForeground(UITheme.TEXT_MAIN);
-        lblCardTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
-        card.add(lblCardTitle);
-        card.add(Box.createVerticalStrut(14));
+        card.add(lblCardTitle, BorderLayout.NORTH);
 
-        card.add(createStepHeader(1, "THẺ THƯ VIỆN BẠN ĐỌC"));
-        card.add(Box.createVerticalStrut(6));
+        wizardCardLayout = new CardLayout();
+        wizardStepsPanel = new JPanel(wizardCardLayout);
+        wizardStepsPanel.setOpaque(false);
+
+        JPanel step1 = new JPanel();
+        step1.setOpaque(false);
+        step1.setLayout(new BoxLayout(step1, BoxLayout.Y_AXIS));
+        JLabel lblS1 = new JLabel("Bước 1: Nhập hoặc quét thẻ thư viện bạn đọc");
+        lblS1.setFont(UITheme.FONT_BOLD);
+        lblS1.setForeground(UITheme.TEXT_MAIN);
+        lblS1.setAlignmentX(Component.LEFT_ALIGNMENT);
+        step1.add(lblS1);
+        step1.add(Box.createVerticalStrut(10));
 
         JPanel readerInputBox = new JPanel(new BorderLayout(8, 0));
         readerInputBox.setOpaque(false);
@@ -141,28 +227,18 @@ public class CirculationDeskView extends BaseViewPanel {
         txtReaderCard.putClientProperty("JTextField.placeholderText", UiText.PH_SEARCH_READER);
         txtReaderCard.addActionListener(e -> checkReaderCard());
 
-        JPopupMenu suggestPopup = new JPopupMenu();
-        suggestPopup.setFocusable(false);
         txtReaderCard.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
             @Override
-            public void insertUpdate(javax.swing.event.DocumentEvent e) { triggerReaderSuggest(suggestPopup); }
+            public void insertUpdate(javax.swing.event.DocumentEvent e) { triggerReaderFilter(); }
             @Override
-            public void removeUpdate(javax.swing.event.DocumentEvent e) { triggerReaderSuggest(suggestPopup); }
+            public void removeUpdate(javax.swing.event.DocumentEvent e) { triggerReaderFilter(); }
             @Override
-            public void changedUpdate(javax.swing.event.DocumentEvent e) { triggerReaderSuggest(suggestPopup); }
-        });
-        txtReaderCard.addFocusListener(new java.awt.event.FocusAdapter() {
-            @Override
-            public void focusLost(java.awt.event.FocusEvent e) {
-                Timer t = new Timer(200, ev -> suggestPopup.setVisible(false));
-                t.setRepeats(false);
-                t.start();
-            }
+            public void changedUpdate(javax.swing.event.DocumentEvent e) { triggerReaderFilter(); }
         });
 
         JButton btnCheckReader = UITheme.createPillButton(" " + UiText.BTN_CHECK, UITheme.PRIMARY, Color.WHITE);
         btnCheckReader.setIcon(createSearchIcon(13, Color.WHITE));
-        btnCheckReader.setToolTipText("Kiểm tra thông tin và trạng thái thẻ thư viện bạn đọc");
+        btnCheckReader.setToolTipText("Kiểm tra thẻ");
         btnCheckReader.setFont(new Font("Segoe UI", Font.BOLD, 12));
         btnCheckReader.setPreferredSize(new Dimension(112, 36));
         btnCheckReader.setCursor(new Cursor(Cursor.HAND_CURSOR));
@@ -170,21 +246,85 @@ public class CirculationDeskView extends BaseViewPanel {
 
         readerInputBox.add(txtReaderCard, BorderLayout.CENTER);
         readerInputBox.add(btnCheckReader, BorderLayout.EAST);
-        card.add(readerInputBox);
-        card.add(Box.createVerticalStrut(8));
+        step1.add(readerInputBox);
+        step1.add(Box.createVerticalStrut(10));
 
         pnlReaderCard = createReaderStatusCard();
         pnlReaderCard.setAlignmentX(Component.LEFT_ALIGNMENT);
-        card.add(pnlReaderCard);
-        card.add(Box.createVerticalStrut(14));
+        step1.add(pnlReaderCard);
+        step1.add(Box.createVerticalStrut(10));
 
-        card.add(createStepHeader(2, "HÌNH THỨC MƯỢN"));
-        card.add(Box.createVerticalStrut(6));
+        JLabel lblListTitle = new JLabel("Danh sách thẻ bạn đọc khả dụng (nhấn để chọn):");
+        lblListTitle.setFont(UITheme.FONT_SMALL.deriveFont(Font.BOLD));
+        lblListTitle.setForeground(UITheme.TEXT_MUTED);
+        lblListTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
+        step1.add(lblListTitle);
+        step1.add(Box.createVerticalStrut(6));
+
+        readerCardList = new JList<>(readerListModel);
+        readerCardList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        readerCardList.setFixedCellHeight(42);
+        readerCardList.setBackground(UITheme.CARD_BG);
+        readerCardList.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        readerCardList.setCellRenderer((list, p, index, isSelected, cellHasFocus) -> {
+            JPanel row = new JPanel(new BorderLayout(10, 0));
+            row.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 0, 1, 0, UITheme.BORDER),
+                BorderFactory.createEmptyBorder(6, 12, 6, 12)
+            ));
+            row.setBackground(isSelected ? UITheme.TINT : UITheme.getStripedRowBg(false, index));
+            String name = p.getFullName() != null ? p.getFullName() : "";
+            String cardNo = p.getCardNumber() != null ? p.getCardNumber() : "Chưa cấp thẻ";
+            JLabel left = new JLabel(name + "  •  " + cardNo);
+            left.setFont(UITheme.FONT_REGULAR);
+            left.setForeground(UITheme.TEXT_MAIN);
+            boolean locked = "KHOA".equalsIgnoreCase(p.getCardStatus()) || "0".equals(p.getCardStatus());
+            boolean expired = p.getExpiryDate() != null && p.getExpiryDate().isBefore(LocalDate.now());
+            boolean noCard = p.getCardNumber() == null || p.getCardNumber().isBlank();
+            JLabel badge = new JLabel(noCard ? "Chưa cấp" : (locked ? "Bị khóa" : (expired ? "Hết hạn" : "Hợp lệ")));
+            badge.setFont(UITheme.FONT_BADGE);
+            badge.setForeground(noCard || locked || expired ? UITheme.DANGER_TEXT : UITheme.SUCCESS_TEXT);
+            row.add(left, BorderLayout.CENTER);
+            row.add(badge, BorderLayout.EAST);
+            return row;
+        });
+        readerCardList.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent e) {
+                PatronDto p = readerCardList.getSelectedValue();
+                if (p != null && p.getCardNumber() != null && !p.getCardNumber().isBlank()) {
+                    isUpdatingReaderField = true;
+                    try {
+                        txtReaderCard.setText(p.getCardNumber());
+                    } finally {
+                        isUpdatingReaderField = false;
+                    }
+                    checkReaderCard();
+                }
+            }
+        });
+        JScrollPane readerListScroll = new JScrollPane(readerCardList);
+        readerListScroll.setAlignmentX(Component.LEFT_ALIGNMENT);
+        readerListScroll.setBorder(BorderFactory.createLineBorder(UITheme.BORDER, 1));
+        readerListScroll.setPreferredSize(new Dimension(0, 220));
+        readerListScroll.setMaximumSize(new Dimension(Integer.MAX_VALUE, Integer.MAX_VALUE));
+        readerListScroll.getVerticalScrollBar().setUnitIncrement(14);
+        step1.add(readerListScroll);
+
+        JPanel step2 = new JPanel();
+        step2.setOpaque(false);
+        step2.setLayout(new BoxLayout(step2, BoxLayout.Y_AXIS));
+        JLabel lblS2 = new JLabel("Bước 2: Chọn hình thức mượn sách");
+        lblS2.setFont(UITheme.FONT_BOLD);
+        lblS2.setForeground(UITheme.TEXT_MAIN);
+        lblS2.setAlignmentX(Component.LEFT_ALIGNMENT);
+        step2.add(lblS2);
+        step2.add(Box.createVerticalStrut(10));
 
         btnMangVe = new JToggleButton(UiText.TOGGLE_HOME_LOAN);
         btnTaiCho = new JToggleButton(UiText.TOGGLE_ONSITE_LOAN);
-        btnMangVe.setToolTipText("Mượn mang về nhà (tối đa 3 cuốn, thời hạn 14 ngày)");
-        btnTaiCho.setToolTipText("Đọc tại chỗ trong phòng đọc (trả trước 17:00 cùng ngày)");
+        btnMangVe.setToolTipText("Mượn về nhà");
+        btnTaiCho.setToolTipText("Đọc tại chỗ");
         btnMangVe.setFont(UITheme.FONT_SMALL);
         btnTaiCho.setFont(UITheme.FONT_SMALL);
         btnMangVe.setFocusPainted(false);
@@ -205,12 +345,12 @@ public class CirculationDeskView extends BaseViewPanel {
         JPanel loanTypeRow = new JPanel(new GridLayout(1, 2, 8, 0));
         loanTypeRow.setOpaque(false);
         loanTypeRow.setAlignmentX(Component.LEFT_ALIGNMENT);
-        loanTypeRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
-        loanTypeRow.setPreferredSize(new Dimension(320, 42));
+        loanTypeRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 46));
+        loanTypeRow.setPreferredSize(new Dimension(320, 46));
         loanTypeRow.add(btnMangVe);
         loanTypeRow.add(btnTaiCho);
-        card.add(loanTypeRow);
-        card.add(Box.createVerticalStrut(6));
+        step2.add(loanTypeRow);
+        step2.add(Box.createVerticalStrut(10));
 
         lblLoanHint = new JLabel();
         lblLoanHint.setFont(UITheme.FONT_SMALL);
@@ -218,11 +358,45 @@ public class CirculationDeskView extends BaseViewPanel {
         lblLoanHint.setIconTextGap(6);
         lblLoanHint.setAlignmentX(Component.LEFT_ALIGNMENT);
         updateLoanTypeToggleUI();
-        card.add(lblLoanHint);
-        card.add(Box.createVerticalStrut(14));
+        step2.add(lblLoanHint);
+        step2.add(Box.createVerticalStrut(14));
 
-        card.add(createStepHeader(3, "QUÉT MÃ VẠCH CUỐN SÁCH"));
-        card.add(Box.createVerticalStrut(6));
+        JPanel summaryInfoBox = new JPanel(new GridLayout(3, 1, 0, 4));
+        summaryInfoBox.setOpaque(false);
+        summaryInfoBox.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(UITheme.BORDER, 1),
+            BorderFactory.createEmptyBorder(10, 12, 10, 12)
+        ));
+        summaryInfoBox.setMaximumSize(new Dimension(Integer.MAX_VALUE, 90));
+        summaryInfoBox.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JLabel lblRow1 = new JLabel("• Ngày lập phiếu: " + LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
+        lblRow1.setFont(UITheme.FONT_SMALL);
+        lblRow1.setForeground(UITheme.TEXT_MUTED);
+
+        lblDueDateSummary = new JLabel("• Hạn hoàn trả: " + LocalDate.now().plusDays(14).format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
+        lblDueDateSummary.setFont(UITheme.FONT_SMALL);
+        lblDueDateSummary.setForeground(UITheme.TEXT_MUTED);
+
+        lblReaderSummary = new JLabel("• Bạn đọc: Chưa xác thực thẻ");
+        lblReaderSummary.setFont(UITheme.FONT_SMALL);
+        lblReaderSummary.setForeground(UITheme.TEXT_MUTED);
+
+        summaryInfoBox.add(lblRow1);
+        summaryInfoBox.add(lblDueDateSummary);
+        summaryInfoBox.add(lblReaderSummary);
+        step2.add(summaryInfoBox);
+        step2.add(Box.createVerticalGlue());
+
+        JPanel step3 = new JPanel();
+        step3.setOpaque(false);
+        step3.setLayout(new BoxLayout(step3, BoxLayout.Y_AXIS));
+        JLabel lblS3 = new JLabel("Bước 3: Nhập tên hoặc mã sách & xác nhận");
+        lblS3.setFont(UITheme.FONT_BOLD);
+        lblS3.setForeground(UITheme.TEXT_MAIN);
+        lblS3.setAlignmentX(Component.LEFT_ALIGNMENT);
+        step3.add(lblS3);
+        step3.add(Box.createVerticalStrut(10));
 
         JPanel barcodeInputBox = new JPanel(new BorderLayout(8, 0));
         barcodeInputBox.setOpaque(false);
@@ -253,7 +427,7 @@ public class CirculationDeskView extends BaseViewPanel {
 
         JButton btnAddBook = UITheme.createPillButton(" Thêm", UITheme.TINT, UITheme.ON_TINT);
         btnAddBook.setIcon(createPlusIcon(14, UITheme.ON_TINT));
-        btnAddBook.setToolTipText("Thêm cuốn sách theo mã vạch hoặc tên sách vào giỏ mượn");
+        btnAddBook.setToolTipText("Thêm sách");
         btnAddBook.setFont(UITheme.FONT_SMALL);
         btnAddBook.setPreferredSize(new Dimension(90, 36));
         btnAddBook.setCursor(new Cursor(Cursor.HAND_CURSOR));
@@ -261,103 +435,37 @@ public class CirculationDeskView extends BaseViewPanel {
 
         barcodeInputBox.add(txtBarcode, BorderLayout.CENTER);
         barcodeInputBox.add(btnAddBook, BorderLayout.EAST);
-        card.add(barcodeInputBox);
-        card.add(Box.createVerticalStrut(6));
+        step3.add(barcodeInputBox);
+        step3.add(Box.createVerticalStrut(8));
 
-        lblBarcodeNote = new JLabel("<html>Đặt con trỏ vào ô và quét mã để tự thêm vào giỏ.</html>");
+        lblBarcodeNote = new JLabel("<html>Nhập tên hoặc mã sách rồi nhấn Thêm (hoặc Enter).</html>");
         lblBarcodeNote.setIcon(createInfoIcon(14, UITheme.TEXT_MUTED));
         lblBarcodeNote.setIconTextGap(6);
         lblBarcodeNote.setFont(new Font("Segoe UI", Font.PLAIN, 11));
         lblBarcodeNote.setForeground(UITheme.TEXT_MUTED);
         lblBarcodeNote.setAlignmentX(Component.LEFT_ALIGNMENT);
-        card.add(lblBarcodeNote);
-
-        card.add(Box.createVerticalStrut(14));
-
-        JPanel summaryInfoBox = new JPanel(new GridLayout(3, 1, 0, 4));
-        summaryInfoBox.setOpaque(false);
-        summaryInfoBox.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(UITheme.BORDER, 1),
-            BorderFactory.createEmptyBorder(8, 12, 8, 12)
-        ));
-        summaryInfoBox.setMaximumSize(new Dimension(Integer.MAX_VALUE, 82));
-        summaryInfoBox.setAlignmentX(Component.LEFT_ALIGNMENT);
-
-        JLabel lblRow1 = new JLabel("• Ngày lập phiếu: " + LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
-        lblRow1.setFont(UITheme.FONT_SMALL);
-        lblRow1.setForeground(UITheme.TEXT_MUTED);
-
-        lblDueDateSummary = new JLabel("• Hạn hoàn trả: " + LocalDate.now().plusDays(14).format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
-        lblDueDateSummary.setFont(UITheme.FONT_SMALL);
-        lblDueDateSummary.setForeground(UITheme.TEXT_MUTED);
-
-        lblReaderSummary = new JLabel("• Bạn đọc: Chưa xác thực thẻ");
-        lblReaderSummary.setFont(UITheme.FONT_SMALL);
-        lblReaderSummary.setForeground(UITheme.TEXT_MUTED);
-
-        summaryInfoBox.add(lblRow1);
-        summaryInfoBox.add(lblDueDateSummary);
-        summaryInfoBox.add(lblReaderSummary);
-        card.add(summaryInfoBox);
-
-        card.add(Box.createVerticalGlue());
-
-        JPanel summaryBox = new JPanel();
-        summaryBox.setOpaque(false);
-        summaryBox.setLayout(new BoxLayout(summaryBox, BoxLayout.Y_AXIS));
-        summaryBox.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createMatteBorder(1, 0, 0, 0, UITheme.BORDER),
-            BorderFactory.createEmptyBorder(10, 0, 4, 0)
-        ));
-        summaryBox.setMaximumSize(new Dimension(Integer.MAX_VALUE, 148));
-        summaryBox.setAlignmentX(Component.LEFT_ALIGNMENT);
+        step3.add(lblBarcodeNote);
+        step3.add(Box.createVerticalStrut(14));
 
         JPanel counterRow = new JPanel(new BorderLayout());
         counterRow.setOpaque(false);
-        counterRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 24));
+        counterRow.setAlignmentX(Component.LEFT_ALIGNMENT);
+        counterRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 28));
         JLabel lblCounterTitle = new JLabel("Số lượng sách đã chọn:");
         lblCounterTitle.setFont(UITheme.FONT_SMALL);
         lblCounterTitle.setForeground(UITheme.TEXT_MUTED);
-
         lblCartCounter = new JLabel("0 / 3 cuốn");
         lblCartCounter.setFont(UITheme.FONT_BOLD);
         lblCartCounter.setForeground(UITheme.PRIMARY);
-
         counterRow.add(lblCounterTitle, BorderLayout.WEST);
         counterRow.add(lblCartCounter, BorderLayout.EAST);
-        summaryBox.add(counterRow);
+        step3.add(counterRow);
+        step3.add(Box.createVerticalGlue());
 
-        lblInlineError = UITheme.createInlineErrorLabel();
-        lblInlineError.setAlignmentX(Component.LEFT_ALIGNMENT);
-        summaryBox.add(Box.createVerticalStrut(4));
-        summaryBox.add(lblInlineError);
-        summaryBox.add(Box.createVerticalStrut(8));
-
-        btnConfirm = UITheme.createPillButton(" XÁC NHẬN CHO MƯỢN", UITheme.PRIMARY, Color.WHITE);
-        btnConfirm.setIcon(createCheckIcon(16, Color.WHITE));
-        btnConfirm.setToolTipText("Hoàn tất lập phiếu mượn hoặc giao sách cho bạn đọc");
-        btnConfirm.setFont(UITheme.FONT_BOLD);
-        btnConfirm.setPreferredSize(new Dimension(310, 44));
-        btnConfirm.setMaximumSize(new Dimension(310, 44));
-        btnConfirm.setAlignmentX(Component.CENTER_ALIGNMENT);
-        btnConfirm.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btnConfirm.addActionListener(e -> handleConfirmLoan());
-        summaryBox.add(btnConfirm);
-        summaryBox.add(Box.createVerticalStrut(8));
-
-        JButton btnReset = UITheme.createPillButton(" Làm Mới Phiếu", UITheme.TINT_LIGHT, UITheme.TEXT_MAIN);
-        btnReset.setIcon(createRefreshIcon(16, UITheme.TEXT_MAIN));
-        btnReset.setToolTipText("Xóa toàn bộ thông tin đang nhập để lập phiếu mới");
-        btnReset.setFont(UITheme.FONT_SMALL);
-        btnReset.setPreferredSize(new Dimension(310, 36));
-        btnReset.setMaximumSize(new Dimension(310, 36));
-        btnReset.setAlignmentX(Component.CENTER_ALIGNMENT);
-        btnReset.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btnReset.addActionListener(e -> resetForm());
-        summaryBox.add(btnReset);
-
-        card.add(summaryBox);
-
+        wizardStepsPanel.add(step1, "STEP1");
+        wizardStepsPanel.add(step2, "STEP2");
+        wizardStepsPanel.add(step3, "STEP3");
+        card.add(wizardStepsPanel, BorderLayout.CENTER);
         return card;
     }
 
@@ -448,13 +556,17 @@ public class CirculationDeskView extends BaseViewPanel {
             if (btnMangVe.isSelected()) {
                 btnMangVe.setBackground(UITheme.PRIMARY);
                 btnMangVe.setForeground(Color.WHITE);
+                btnMangVe.setIcon(com.ximilib.presentation.util.IconFactory.createBookIcon(Color.WHITE, 14));
                 btnTaiCho.setBackground(UITheme.CARD_BG);
                 btnTaiCho.setForeground(UITheme.TEXT_MAIN);
+                btnTaiCho.setIcon(createClockIcon(14, UITheme.TEXT_MUTED));
             } else {
                 btnTaiCho.setBackground(UITheme.PRIMARY);
                 btnTaiCho.setForeground(Color.WHITE);
+                btnTaiCho.setIcon(createClockIcon(14, Color.WHITE));
                 btnMangVe.setBackground(UITheme.CARD_BG);
                 btnMangVe.setForeground(UITheme.TEXT_MAIN);
+                btnMangVe.setIcon(com.ximilib.presentation.util.IconFactory.createBookIcon(UITheme.TEXT_MUTED, 14));
             }
         }
         updateLoanHint();
@@ -474,22 +586,18 @@ public class CirculationDeskView extends BaseViewPanel {
         }
     }
 
-    private void triggerReaderSuggest(JPopupMenu popup) {
+    private void triggerReaderFilter() {
+        if (isUpdatingReaderField) return;
         if (readerSuggestTimer != null && readerSuggestTimer.isRunning()) {
             readerSuggestTimer.stop();
         }
-        readerSuggestTimer = new Timer(200, ev -> executeReaderSuggest(popup));
+        readerSuggestTimer = new Timer(200, ev -> applyReaderFilter());
         readerSuggestTimer.setRepeats(false);
         readerSuggestTimer.start();
     }
 
-    private void executeReaderSuggest(JPopupMenu popup) {
-        String query = txtReaderCard.getText().trim();
-        if (query.isEmpty()) {
-            popup.setVisible(false);
-            return;
-        }
-        SwingWorker<List<PatronDto>, Void> worker = new SwingWorker<>() {
+    private void loadReaderCardListAsync(String query) {
+        new SwingWorker<List<PatronDto>, Void>() {
             @Override
             protected List<PatronDto> doInBackground() {
                 return AppContainer.getInstance().getAuthenticationService().searchPatrons(query);
@@ -498,29 +606,36 @@ public class CirculationDeskView extends BaseViewPanel {
             protected void done() {
                 try {
                     List<PatronDto> patrons = get();
-                    popup.removeAll();
-                    if (patrons != null && !patrons.isEmpty() && txtReaderCard.isFocusOwner()) {
-                        int limit = Math.min(patrons.size(), 10);
-                        for (int i = 0; i < limit; i++) {
-                            PatronDto p = patrons.get(i);
-                            JMenuItem item = new JMenuItem(p.getFullName() + " (" + p.getCardNumber() + ")");
-                            item.setFont(UITheme.FONT_REGULAR);
-                            item.addActionListener(e -> {
-                                txtReaderCard.setText(p.getCardNumber());
-                                checkReaderCard();
-                                popup.setVisible(false);
-                            });
-                            popup.add(item);
+                    allLoadedReaders.clear();
+                    if (patrons != null) {
+                        for (PatronDto p : patrons) {
+                            boolean locked = "KHOA".equalsIgnoreCase(p.getCardStatus()) || "0".equals(p.getCardStatus());
+                            boolean expired = p.getExpiryDate() != null && p.getExpiryDate().isBefore(LocalDate.now());
+                            boolean noCard = p.getCardNumber() == null || p.getCardNumber().isBlank();
+                            if (!locked && !expired && !noCard) allLoadedReaders.add(p);
                         }
-                        popup.show(txtReaderCard, 0, txtReaderCard.getHeight());
-                    } else {
-                        popup.setVisible(false);
+                        for (PatronDto p : patrons) {
+                            if (!allLoadedReaders.contains(p)) allLoadedReaders.add(p);
+                        }
                     }
+                    applyReaderFilter();
                 } catch (Exception ignored) {
                 }
             }
-        };
-        worker.execute();
+        }.execute();
+    }
+
+    private void applyReaderFilter() {
+        String kw = (txtReaderCard != null) ? txtReaderCard.getText().trim().toLowerCase() : "";
+        readerListModel.clear();
+        for (PatronDto p : allLoadedReaders) {
+            String name = p.getFullName() != null ? p.getFullName().toLowerCase() : "";
+            String cardNo = p.getCardNumber() != null ? p.getCardNumber().toLowerCase() : "";
+            String email = p.getEmail() != null ? p.getEmail().toLowerCase() : "";
+            if (kw.isEmpty() || name.contains(kw) || cardNo.contains(kw) || email.contains(kw)) {
+                readerListModel.addElement(p);
+            }
+        }
     }
 
     private JPanel createRightTableCard() {
@@ -546,7 +661,7 @@ public class CirculationDeskView extends BaseViewPanel {
 
         btnRemoveSelected = UITheme.createPillButton("Xóa cuốn", UITheme.DANGER_BG, UITheme.DANGER_TEXT);
         btnRemoveSelected.setIcon(createTrashIcon(14, UITheme.DANGER_TEXT));
-        btnRemoveSelected.setToolTipText("Xóa cuốn sách đang chọn khỏi giỏ mượn (Delete)");
+        btnRemoveSelected.setToolTipText("Xóa sách đã chọn");
         btnRemoveSelected.setFont(UITheme.FONT_SMALL);
         btnRemoveSelected.setVisible(false);
         btnRemoveSelected.setEnabled(false);
@@ -556,7 +671,7 @@ public class CirculationDeskView extends BaseViewPanel {
 
         btnClearAll = UITheme.createPillButton("Xóa tất cả", UITheme.TINT_LIGHT, UITheme.TEXT_MAIN);
         btnClearAll.setIcon(createRefreshIcon(14, UITheme.TEXT_MAIN));
-        btnClearAll.setToolTipText("Xóa toàn bộ sách trong giỏ chuẩn bị mượn");
+        btnClearAll.setToolTipText("Xóa tất cả");
         btnClearAll.setFont(UITheme.FONT_SMALL);
         btnClearAll.setVisible(false);
         btnClearAll.setEnabled(false);
@@ -580,7 +695,7 @@ public class CirculationDeskView extends BaseViewPanel {
 
         JPanel emptyPanel = createEmptyStatePanel();
 
-        String[] cols = {"STT", "Mã vạch cuốn", "Tên đầu sách", "Vị trí kệ sách", "Tình trạng"};
+        String[] cols = {"STT", "Mã cuốn sách", "Tên đầu sách", "Vị trí kệ sách", "Tình trạng"};
         cartTableModel = new DefaultTableModel(cols, 0) {
             @Override public boolean isCellEditable(int r, int c) { return false; }
         };
@@ -752,7 +867,7 @@ public class CirculationDeskView extends BaseViewPanel {
         lblEmptyTitle.setForeground(UITheme.TEXT_MAIN);
         lblEmptyTitle.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        JLabel lblEmptySub = new JLabel("Quét mã vạch hoặc nhập mã ở Bước 3 bên trái rồi nhấn Enter để thêm sách vào phiếu");
+        JLabel lblEmptySub = new JLabel("Nhập tên hoặc mã sách ở Bước 3 bên trái rồi nhấn Enter để thêm vào phiếu");
         lblEmptySub.setFont(UITheme.FONT_SMALL);
         lblEmptySub.setForeground(UITheme.TEXT_MUTED);
         lblEmptySub.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -803,17 +918,75 @@ public class CirculationDeskView extends BaseViewPanel {
         text.setFont(new Font("Segoe UI", Font.BOLD, 11));
         text.setForeground(UITheme.PRIMARY);
 
+        p.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        p.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent e) {
+                if (step < currentStep) goToStep(step);
+            }
+        });
         p.add(badge);
         p.add(text);
         return p;
     }
 
     private void updateSequenceMap() {
-        boolean readerOk = (currentCard != null && currentCard.cardActive() && !currentCard.cardExpired());
-        boolean hasBooks = !cartBarcodes.isEmpty();
-        updateStepBadge(step1Badge, readerOk ? 2 : 1);
-        updateStepBadge(step2Badge, readerOk ? (hasBooks ? 2 : 1) : 0);
-        updateStepBadge(step3Badge, hasBooks ? 2 : (readerOk ? 1 : 0));
+        updateStepBadge(step1Badge, currentStep > 1 ? 2 : 1);
+        updateStepBadge(step2Badge, currentStep > 2 ? 2 : (currentStep == 2 ? 1 : 0));
+        updateStepBadge(step3Badge, currentStep == 3 ? (!cartBarcodes.isEmpty() ? 2 : 1) : 0);
+        if (btnNext != null) {
+            boolean readerOk = (currentCard != null && currentCard.cardActive() && !currentCard.cardExpired());
+            btnNext.setEnabled(currentStep != 1 || readerOk);
+        }
+    }
+
+    private void goToStep(int step) {
+        currentStep = step;
+        if (wizardCardLayout != null && wizardStepsPanel != null) {
+            wizardCardLayout.show(wizardStepsPanel, "STEP" + step);
+        }
+        if (btnBack != null) btnBack.setVisible(step > 1);
+        if (btnNext != null) btnNext.setVisible(step < 3);
+        if (btnConfirm != null) btnConfirm.setVisible(step == 3);
+        if (mainSplit != null && leftFormCard != null && rightCartCard != null) {
+            mainSplit.removeAll();
+            if (step == 3) {
+                leftFormCard.setPreferredSize(new Dimension(396, 0));
+                mainSplit.add(leftFormCard, BorderLayout.WEST);
+                rightCartCard.setVisible(true);
+                mainSplit.add(rightCartCard, BorderLayout.CENTER);
+            } else {
+                leftFormCard.setPreferredSize(null);
+                mainSplit.add(leftFormCard, BorderLayout.CENTER);
+                rightCartCard.setVisible(false);
+            }
+            mainSplit.revalidate();
+            mainSplit.repaint();
+        }
+        UITheme.setFieldError(null, lblInlineError, null);
+        updateSequenceMap();
+    }
+
+    private void handleNextStep() {
+        if (currentStep == 1) {
+            if (currentCard == null) {
+                UITheme.setFieldError(txtReaderCard, lblInlineError, "Vui lòng kiểm tra thẻ bạn đọc trước khi tiếp tục.");
+                txtReaderCard.requestFocusInWindow();
+                return;
+            }
+            if (!currentCard.cardActive()) {
+                UITheme.setFieldError(txtReaderCard, lblInlineError, "Thẻ bạn đọc đang bị khóa.");
+                return;
+            }
+            if (currentCard.cardExpired()) {
+                UITheme.setFieldError(txtReaderCard, lblInlineError, "Thẻ bạn đọc đã hết hạn.");
+                return;
+            }
+            goToStep(2);
+        } else if (currentStep == 2) {
+            goToStep(3);
+            if (txtBarcode != null) txtBarcode.requestFocusInWindow();
+        }
     }
 
     private void triggerBarcodeSuggest(JPopupMenu popup) {
@@ -850,10 +1023,13 @@ public class CirculationDeskView extends BaseViewPanel {
                         for (BookSummaryDto b : res.getItems()) {
                             JMenuItem item = new JMenuItem(b.getTitle() + " (" + b.getAvailableCopies() + " khả dụng)");
                             item.setFont(UITheme.FONT_REGULAR);
-                            item.addActionListener(e -> {
-                                txtBarcode.setText(b.getTitle());
-                                popup.setVisible(false);
-                                addBarcodeToCart();
+                            item.addMouseListener(new java.awt.event.MouseAdapter() {
+                                @Override
+                                public void mousePressed(java.awt.event.MouseEvent e) {
+                                    txtBarcode.setText(b.getTitle());
+                                    popup.setVisible(false);
+                                    addBarcodeToCart();
+                                }
                             });
                             popup.add(item);
                         }
@@ -1236,6 +1412,7 @@ public class CirculationDeskView extends BaseViewPanel {
             if (btnTaiCho != null) btnTaiCho.setSelected(true);
             if (btnMangVe != null) btnMangVe.setSelected(false);
         }
+        updateLoanTypeToggleUI();
 
         String copyBarcodes = ticket.getCopyBarcode();
         if (copyBarcodes != null && !copyBarcodes.isBlank()) {
@@ -1261,8 +1438,9 @@ public class CirculationDeskView extends BaseViewPanel {
 
         updateCartViewState();
         if (btnConfirm != null) {
-            btnConfirm.setText(" XÁC NHẬN GIAO SÁCH");
+            btnConfirm.setText("GIAO SÁCH");
         }
+        goToStep(3);
         UiModalHelper.showToastInfo(this, "Đã nạp phiếu chờ nhận: " + ticket.getTicketId());
     }
 
@@ -1270,7 +1448,7 @@ public class CirculationDeskView extends BaseViewPanel {
         activePendingTicketId = null;
         if (btnConfirm != null) {
             btnConfirm.setEnabled(true);
-            btnConfirm.setText(" XÁC NHẬN CHO MƯỢN");
+            btnConfirm.setText("XÁC NHẬN");
         }
         UITheme.setFieldError(txtReaderCard, lblInlineError, null);
         UITheme.setFieldError(txtBarcode, null, null);
@@ -1288,7 +1466,7 @@ public class CirculationDeskView extends BaseViewPanel {
         pnlReaderCard.repaint();
 
         clearCart();
-        updateSequenceMap();
+        goToStep(1);
     }
 
     private void handleConfirmLoan() {
@@ -1311,18 +1489,135 @@ public class CirculationDeskView extends BaseViewPanel {
         }
 
         if (cartBarcodes.isEmpty()) {
-            UITheme.setFieldError(txtBarcode, lblInlineError, "Vui lòng quét ít nhất 1 cuốn sách vào danh sách mượn.");
+            UITheme.setFieldError(txtBarcode, lblInlineError, "Vui lòng thêm ít nhất 1 cuốn sách vào danh sách mượn.");
             txtBarcode.requestFocusInWindow();
             return;
         }
 
-        final String pendingId = activePendingTicketId;
-        if (pendingId != null && !pendingId.isBlank()) {
-            deliverPendingTicketAsync(pendingId);
-            return;
-        }
+        showConfirmLoanModal();
+    }
 
-        createNewLoanTicketAsync();
+    private void showConfirmLoanModal() {
+        LoanType lt = (btnMangVe != null && btnMangVe.isSelected()) ? LoanType.VE_NHA : LoanType.TAI_CHO;
+        String loanTypeText = (lt == LoanType.VE_NHA) ? "Mượn mang về nhà (14 ngày)" : "Đọc tại chỗ (trong ngày)";
+        DateTimeFormatter dtf = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        String borrowDate = LocalDate.now().format(dtf);
+        String dueDate = (lt == LoanType.VE_NHA) ? LocalDate.now().plusDays(14).format(dtf) : (borrowDate + " (17:00)");
+
+        JPanel body = new JPanel();
+        body.setLayout(new BoxLayout(body, BoxLayout.Y_AXIS));
+        body.setPreferredSize(new Dimension(520, 355));
+        body.setOpaque(false);
+
+        JPanel info = new JPanel(new GridLayout(4, 2, 8, 6));
+        info.setOpaque(false);
+        info.setAlignmentX(Component.LEFT_ALIGNMENT);
+        info.setMaximumSize(new Dimension(Integer.MAX_VALUE, 108));
+        info.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(UITheme.BORDER, 1),
+            BorderFactory.createEmptyBorder(10, 14, 10, 14)
+        ));
+        info.add(new JLabel("Bạn đọc:"));
+        JLabel vName = new JLabel(currentCard.fullName());
+        vName.setFont(UITheme.FONT_BOLD);
+        info.add(vName);
+        info.add(new JLabel("Mã thẻ:"));
+        JLabel vCard = new JLabel(currentCard.cardNumber());
+        vCard.setFont(UITheme.FONT_BOLD);
+        vCard.setForeground(UITheme.PRIMARY);
+        info.add(vCard);
+        info.add(new JLabel("Hình thức mượn:"));
+        info.add(new JLabel(loanTypeText));
+        info.add(new JLabel("Ngày lập / Hạn trả:"));
+        info.add(new JLabel(borrowDate + "  →  " + dueDate));
+        body.add(info);
+        body.add(Box.createVerticalStrut(12));
+
+        JLabel lblBooks = new JLabel("Danh sách sách (" + cartTableModel.getRowCount() + " cuốn):");
+        lblBooks.setFont(UITheme.FONT_BOLD);
+        lblBooks.setAlignmentX(Component.LEFT_ALIGNMENT);
+        body.add(lblBooks);
+        body.add(Box.createVerticalStrut(6));
+
+        DefaultTableModel summaryModel = new DefaultTableModel(new String[]{"STT", "Mã cuốn", "Tên đầu sách", "Vị trí kệ"}, 0) {
+            @Override public boolean isCellEditable(int r, int c) { return false; }
+        };
+        for (int r = 0; r < cartTableModel.getRowCount(); r++) {
+            summaryModel.addRow(new Object[]{
+                cartTableModel.getValueAt(r, 0),
+                cartTableModel.getValueAt(r, 1),
+                cartTableModel.getValueAt(r, 2),
+                cartTableModel.getValueAt(r, 3)
+            });
+        }
+        JTable summaryTable = new JTable(summaryModel);
+        summaryTable.setRowHeight(30);
+        summaryTable.setFont(UITheme.FONT_SMALL);
+        summaryTable.getTableHeader().setBackground(UITheme.TINT);
+        summaryTable.getTableHeader().setFont(UITheme.FONT_BADGE);
+        summaryTable.getColumnModel().getColumn(0).setPreferredWidth(42);
+        summaryTable.getColumnModel().getColumn(1).setPreferredWidth(95);
+        summaryTable.getColumnModel().getColumn(2).setPreferredWidth(230);
+        summaryTable.getColumnModel().getColumn(3).setPreferredWidth(110);
+        JScrollPane sp = new JScrollPane(summaryTable);
+        sp.setAlignmentX(Component.LEFT_ALIGNMENT);
+        sp.setBorder(BorderFactory.createLineBorder(UITheme.BORDER, 1));
+        body.add(sp);
+
+        JPanel footer = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 4));
+        footer.setOpaque(false);
+        footer.setAlignmentX(Component.LEFT_ALIGNMENT);
+        footer.setPreferredSize(new Dimension(520, 46));
+        footer.setMaximumSize(new Dimension(Integer.MAX_VALUE, 46));
+
+        JButton btnCancelModal = UITheme.createPillButton("Hủy", UITheme.TINT_LIGHT, UITheme.TEXT_MAIN);
+        btnCancelModal.setFont(UITheme.FONT_SMALL);
+        btnCancelModal.setPreferredSize(new Dimension(96, 36));
+        btnCancelModal.addActionListener(e -> UiModalHelper.closeModal("CONFIRM_LOAN_MODAL"));
+
+        final String pendingId = activePendingTicketId;
+        String okLabel = (pendingId != null && !pendingId.isBlank()) ? "Giao sách" : "Xác nhận";
+        JButton btnOkModal = UITheme.createPillButton(okLabel, UITheme.PRIMARY, Color.WHITE);
+        btnOkModal.setFont(UITheme.FONT_BOLD);
+        btnOkModal.setPreferredSize(new Dimension(126, 36));
+        btnOkModal.addActionListener(e -> {
+            UiModalHelper.closeModal("CONFIRM_LOAN_MODAL");
+            if (pendingId != null && !pendingId.isBlank()) {
+                deliverPendingTicketAsync(pendingId);
+            } else {
+                createNewLoanTicketAsync();
+            }
+        });
+
+        footer.add(btnCancelModal);
+        footer.add(btnOkModal);
+        body.add(Box.createVerticalStrut(12));
+        body.add(footer);
+        body.add(Box.createVerticalStrut(4));
+
+        String modalTitle = (pendingId != null && !pendingId.isBlank())
+            ? ("Xác Nhận Giao Sách • Phiếu " + pendingId)
+            : "Xác Nhận Thông Tin Phiếu Mượn";
+
+        UiModalHelper.showCustomModal(
+            this,
+            "CONFIRM_LOAN_MODAL",
+            modalTitle,
+            body,
+            raven.modal.component.SimpleModalBorder.DEFAULT_OPTION,
+            (controller, action) -> {
+                if (action == raven.modal.component.SimpleModalBorder.CLOSE_OPTION) {
+                    controller.close();
+                }
+            }
+        );
+    }
+
+    private String toStaffErrorMessage(String raw) {
+        if (raw == null || raw.isBlank()) return "Đã xảy ra lỗi khi lập phiếu.";
+        return raw.replace("Bạn đã đạt", "Độc giả đã đạt")
+            .replace("Bạn đang", "Độc giả đang")
+            .replace("bạn đang", "độc giả đang");
     }
 
     private void deliverPendingTicketAsync(String pendingId) {
@@ -1346,8 +1641,8 @@ public class CirculationDeskView extends BaseViewPanel {
                 } catch (Exception ex) {
                     Throwable cause = (ex.getCause() != null) ? ex.getCause() : ex;
                     SwingUtilities.invokeLater(() -> {
-                        btnConfirm.setText(" XÁC NHẬN GIAO SÁCH");
-                        UITheme.setFieldError(null, lblInlineError, cause.getMessage());
+                        btnConfirm.setText("GIAO SÁCH");
+                        UITheme.setFieldError(null, lblInlineError, toStaffErrorMessage(cause.getMessage()));
                     });
                 }
             }
@@ -1378,8 +1673,8 @@ public class CirculationDeskView extends BaseViewPanel {
                 } catch (Exception ex) {
                     Throwable cause = (ex.getCause() != null) ? ex.getCause() : ex;
                     SwingUtilities.invokeLater(() -> {
-                        btnConfirm.setText(" XÁC NHẬN CHO MƯỢN");
-                        UITheme.setFieldError(null, lblInlineError, cause.getMessage());
+                        btnConfirm.setText("XÁC NHẬN");
+                        UITheme.setFieldError(null, lblInlineError, toStaffErrorMessage(cause.getMessage()));
                     });
                 }
             }

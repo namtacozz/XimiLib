@@ -63,7 +63,6 @@ public class UserProfileModalPanel extends GlassPaneChild {
         container.setOpaque(false);
         container.setLayout(new BoxLayout(container, BoxLayout.Y_AXIS));
         container.setBorder(BorderFactory.createEmptyBorder(16, 22, 16, 22));
-        container.setPreferredSize(new Dimension(460, 585));
 
         JPanel topHeader = new JPanel(new BorderLayout());
         topHeader.setOpaque(false);
@@ -177,7 +176,7 @@ public class UserProfileModalPanel extends GlassPaneChild {
         gbc.anchor = GridBagConstraints.WEST;
         gbc.weightx = 0;
         gbc.fill = GridBagConstraints.NONE;
-        JLabel lblCurr = new JLabel("Mật khẩu hiện tại:");
+        JLabel lblCurr = new JLabel("Mật khẩu hiện tại:", SwingConstants.RIGHT);
         lblCurr.setFont(UITheme.FONT_SMALL);
         lblCurr.setForeground(UITheme.TEXT_MUTED);
         lblCurr.setPreferredSize(new Dimension(135, 30));
@@ -191,7 +190,7 @@ public class UserProfileModalPanel extends GlassPaneChild {
         gbc.gridx = 0; gbc.gridy = 1;
         gbc.fill = GridBagConstraints.NONE;
         gbc.weightx = 0;
-        JLabel lblNew = new JLabel("Mật khẩu mới:");
+        JLabel lblNew = new JLabel("Mật khẩu mới:", SwingConstants.RIGHT);
         lblNew.setFont(UITheme.FONT_SMALL);
         lblNew.setForeground(UITheme.TEXT_MUTED);
         lblNew.setPreferredSize(new Dimension(135, 30));
@@ -206,7 +205,7 @@ public class UserProfileModalPanel extends GlassPaneChild {
         gbc.gridx = 0; gbc.gridy = 2;
         gbc.fill = GridBagConstraints.NONE;
         gbc.weightx = 0;
-        JLabel lblConfirm = new JLabel("Xác nhận mật khẩu:");
+        JLabel lblConfirm = new JLabel("Xác nhận mật khẩu:", SwingConstants.RIGHT);
         lblConfirm.setFont(UITheme.FONT_SMALL);
         lblConfirm.setForeground(UITheme.TEXT_MUTED);
         lblConfirm.setPreferredSize(new Dimension(135, 30));
@@ -269,7 +268,14 @@ public class UserProfileModalPanel extends GlassPaneChild {
         container.add(Box.createVerticalStrut(12));
         container.add(bottomRow);
 
-        add(container, BorderLayout.CENTER);
+        JScrollPane scroll = new JScrollPane(container);
+        scroll.setBorder(null);
+        scroll.setOpaque(false);
+        scroll.getViewport().setOpaque(false);
+        scroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        scroll.getVerticalScrollBar().setUnitIncrement(14);
+        scroll.setPreferredSize(new Dimension(476, 560));
+        add(scroll, BorderLayout.CENTER);
     }
 
     private JButton createCloseVectorButton() {

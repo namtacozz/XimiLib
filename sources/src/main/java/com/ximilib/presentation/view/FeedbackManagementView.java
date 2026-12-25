@@ -116,10 +116,14 @@ public class FeedbackManagementView extends BaseViewPanel {
 
         btnSubmit = UITheme.createPillButton("Gửi Góp Ý Đến Ban Quản Lý", UITheme.PRIMARY, Color.WHITE);
         btnSubmit.setPreferredSize(new Dimension(230, 38));
-        btnSubmit.setToolTipText("Gửi phản hồi của bạn tới ban quản lý thư viện");
-        btnSubmit.setAlignmentX(Component.LEFT_ALIGNMENT);
+        btnSubmit.setToolTipText("Gửi góp ý");
         btnSubmit.addActionListener(e -> submitReaderFeedback());
-        card.add(btnSubmit);
+        JPanel submitWrap = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
+        submitWrap.setOpaque(false);
+        submitWrap.setAlignmentX(Component.LEFT_ALIGNMENT);
+        submitWrap.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
+        submitWrap.add(btnSubmit);
+        card.add(submitWrap);
 
         JPanel wrap = new JPanel(new BorderLayout());
         wrap.setOpaque(false);
@@ -148,9 +152,11 @@ public class FeedbackManagementView extends BaseViewPanel {
         leftFilter.add(txtStaffSearch);
         leftFilter.add(cmbStatusFilter);
 
-        JButton btnReload = UITheme.createPillButton("Làm Mới", UITheme.TINT, UITheme.ON_TINT);
-        btnReload.setPreferredSize(new Dimension(100, 36));
-        btnReload.setToolTipText("Tải lại danh sách góp ý từ máy chủ");
+        JButton btnReload = UITheme.createPillButton("", UITheme.TINT, UITheme.ON_TINT);
+        btnReload.setIcon(com.ximilib.presentation.util.IconFactory.createRefreshIcon(UITheme.ON_TINT, 16));
+        btnReload.setPreferredSize(new Dimension(36, 36));
+        btnReload.setMargin(new Insets(0, 0, 0, 0));
+        btnReload.setToolTipText("Làm mới");
         btnReload.addActionListener(e -> loadFeedbacksAsync());
 
         toolbar.add(leftFilter, BorderLayout.WEST);
@@ -224,7 +230,7 @@ public class FeedbackManagementView extends BaseViewPanel {
 
         btnProcess = UITheme.createPillButton("Đánh Dấu Đã Xử Lý", UITheme.PRIMARY, Color.WHITE);
         btnProcess.setPreferredSize(new Dimension(180, 38));
-        btnProcess.setToolTipText("Xác nhận đã tiếp nhận và xử lý góp ý đang chọn");
+        btnProcess.setToolTipText("Đánh dấu đã xử lý");
         btnProcess.setEnabled(false);
         btnProcess.addActionListener(e -> markAsProcessed());
         detailCard.add(btnProcess, BorderLayout.SOUTH);
@@ -268,9 +274,15 @@ public class FeedbackManagementView extends BaseViewPanel {
             protected void done() {
                 btnSubmit.setEnabled(true);
                 btnSubmit.setText("Gửi Góp Ý Đến Ban Quản Lý");
-                txtTitle.setText("");
-                txtContent.setText("");
-                UiModalHelper.showToastSuccess(FeedbackManagementView.this, "Cảm ơn bạn đã gửi phản hồi! Thư viện sẽ sớm tiếp nhận.");
+                try {
+                    get();
+                    txtTitle.setText("");
+                    txtContent.setText("");
+                    UiModalHelper.showToastSuccess(FeedbackManagementView.this, "Cảm ơn bạn đã gửi phản hồi! Thư viện sẽ sớm tiếp nhận.");
+                } catch (Exception ex) {
+                    Throwable cause = (ex.getCause() != null) ? ex.getCause() : ex;
+                    UiModalHelper.showToastError(FeedbackManagementView.this, "Không thể gửi góp ý: " + cause.getMessage());
+                }
             }
         }.execute();
     }
@@ -291,7 +303,9 @@ public class FeedbackManagementView extends BaseViewPanel {
                         allFeedbacks.addAll(rows);
                     }
                     applyStaffFilter();
-                } catch (Exception ignored) {
+                } catch (Exception ex) {
+                    Throwable cause = (ex.getCause() != null) ? ex.getCause() : ex;
+                    UiModalHelper.showToastError(FeedbackManagementView.this, "Lỗi tải danh sách góp ý: " + cause.getMessage());
                 }
             }
         }.execute();
@@ -318,7 +332,10 @@ public class FeedbackManagementView extends BaseViewPanel {
         }
         staffCardLayout.show(staffTableContainer, tableModel.getRowCount() == 0 ? "EMPTY" : "TABLE");
         selectedFeedbackId = null;
-        if (btnProcess != null) btnProcess.setEnabled(false);
+        if (btnProcess != null) {
+            btnProcess.setEnabled(false);
+            btnProcess.setText("Đánh Dấu Đã Xử Lý");
+        }
     }
 
     private void updateSelectedDetail() {
@@ -326,6 +343,7 @@ public class FeedbackManagementView extends BaseViewPanel {
         if (viewRow < 0) {
             selectedFeedbackId = null;
             btnProcess.setEnabled(false);
+            btnProcess.setText("Đánh Dấu Đã Xử Lý");
             return;
         }
         int row = feedbackTable.convertRowIndexToModel(viewRow);
@@ -342,7 +360,9 @@ public class FeedbackManagementView extends BaseViewPanel {
         lblDetailMeta.setText("#" + selectedFeedbackId + " • " + reader + " • " + displayTime + " • " + status);
         txtDetailContent.setText(content);
         txtDetailContent.setCaretPosition(0);
-        btnProcess.setEnabled(!status.toLowerCase().contains("đã xử lý"));
+        boolean canProcess = !status.toLowerCase().contains("đã xử lý");
+        btnProcess.setEnabled(canProcess);
+        btnProcess.setText(canProcess ? ("Đánh Dấu Đã Xử Lý #" + selectedFeedbackId) : "Đã Xử Lý");
     }
 
     private void markAsProcessed() {
@@ -361,8 +381,14 @@ public class FeedbackManagementView extends BaseViewPanel {
 
             @Override
             protected void done() {
-                UiModalHelper.showToastSuccess(FeedbackManagementView.this, "Đã cập nhật trạng thái xử lý góp ý #" + id);
-                loadFeedbacksAsync();
+                try {
+                    get();
+                    UiModalHelper.showToastSuccess(FeedbackManagementView.this, "Đã cập nhật trạng thái xử lý góp ý #" + id);
+                    loadFeedbacksAsync();
+                } catch (Exception ex) {
+                    Throwable cause = (ex.getCause() != null) ? ex.getCause() : ex;
+                    UiModalHelper.showToastError(FeedbackManagementView.this, "Lỗi cập nhật góp ý: " + cause.getMessage());
+                }
             }
         }.execute();
     }

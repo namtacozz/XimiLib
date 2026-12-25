@@ -26,8 +26,8 @@ public class LoginForm extends JFrame {
     public LoginForm() {
         setTitle("XimiLib - Đăng Nhập Hệ Thống Quản Lý Thư Viện");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(960, 600);
-        setMinimumSize(new Dimension(840, 540));
+        setSize(980, 620);
+        setMinimumSize(new Dimension(860, 560));
         setResizable(true);
         getContentPane().setBackground(UITheme.BG_LIGHT);
 
@@ -54,8 +54,8 @@ public class LoginForm extends JFrame {
         centerContainer.setOpaque(false);
 
         SectionCard card = new SectionCard(new GridLayout(1, 2, 0, 0), new Insets(0, 0, 0, 0), 20, UITheme.CARD_BG, UITheme.BORDER);
-        card.setPreferredSize(new Dimension(880, 540));
-        card.setMinimumSize(new Dimension(800, 500));
+        card.setPreferredSize(new Dimension(900, 560));
+        card.setMinimumSize(new Dimension(820, 520));
 
         brandPanel = new BrandPanel();
         loginFormPanel = new LoginFormPanel(this);

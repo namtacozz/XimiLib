@@ -164,7 +164,52 @@ class CirculationServiceTest {
         assertEquals(new BigDecimal("0.00"), calc.getOverdueFine());
         assertEquals(new BigDecimal("0.00"), calc.getBookLossAmount());
         assertEquals(new BigDecimal("0.00"), calc.getTechFee());
-        assertEquals(new BigDecimal("0.00"), calc.getTotalAmount());
+        assertEquals("0.00", calc.getTotalAmount().toPlainString());
+    }
+
+    @Test
+    @DisplayName("BUG-1: renewLoan() với Hantranhan NULL ném IllegalStateException thay vì NullPointerException")
+    void testRenewLoanWithNullDueDateThrowsIllegalState() {
+        String ticketId = "PM-NULL-DUE";
+        repository.addTicket(ticketId, LoanTicketStatus.DANG_MUON.getCode(), null);
+
+        IllegalStateException ex = assertThrows(IllegalStateException.class,
+            () -> circulationService.renewLoan(ticketId, "Gia hạn"));
+        assertTrue(ex.getMessage().contains("hạn trả"));
+    }
+
+    @Test
+    @DisplayName("BUG-3: reportLoss() cập nhật lại số tiền phiếu phạt khi đã tồn tại phiếu phạt chưa thanh toán")
+    void testReportLossUpdatesExistingUnpaidFine() {
+        repository.addActiveLoan("BK005-C01", LocalDateTime.now().minusDays(2), new BigDecimal("100000.00"));
+        repository.setExistingFine("D-BK005-C01", "PP-OLD-01", new BigDecimal("4000.00"));
+
+        CompensationResultDto result = circulationService.reportLoss("BK005-C01");
+
+        assertEquals("PP-OLD-01", result.getFineTicketId());
+        assertEquals(new BigDecimal("224000.00"), result.getTotalAmount());
+        assertEquals(new BigDecimal("224000.00"), repository.getUpdatedFineAmount("PP-OLD-01"));
+    }
+
+    @Test
+    @DisplayName("BUG-4: reserveBook() kiểm tra điều kiện độc giả, chống đặt trùng và sinh mã DC- 12 ký tự")
+    void testReserveBookValidationAndCollisionSafeId() {
+        assertThrows(IllegalArgumentException.class, () -> circulationService.reserveBook("", "MS0001"));
+        assertThrows(IllegalArgumentException.class, () -> circulationService.reserveBook("ND004", " "));
+
+        repository.setHasOverdueLoans(true);
+        assertThrows(IllegalStateException.class, () -> circulationService.reserveBook("ND004", "MS0001"));
+        repository.setHasOverdueLoans(false);
+
+        repository.setHasUnpaidFine(true);
+        assertThrows(IllegalStateException.class, () -> circulationService.reserveBook("ND004", "MS0001"));
+        repository.setHasUnpaidFine(false);
+
+        assertDoesNotThrow(() -> circulationService.reserveBook("ND004", "MS0001"));
+        assertNotNull(repository.getLastCreatedReservationId());
+        assertTrue(repository.getLastCreatedReservationId().matches("^DC-[0-9A-F]{12}$"));
+
+        assertThrows(IllegalStateException.class, () -> circulationService.reserveBook("ND004", "MS0001"));
     }
 
     private static class StubCirculationRepository implements CirculationRepository {
@@ -176,6 +221,23 @@ class CirculationServiceTest {
         private final Map<String, LocalDateTime> ticketDueDates = new HashMap<>();
         private final Set<String> renewedTickets = new HashSet<>();
         private final Map<String, BorrowDetailInfo> activeCopies = new HashMap<>();
+        private final Map<String, String> existingFinesByDetail = new HashMap<>();
+        private final Map<String, BigDecimal> fineAmounts = new HashMap<>();
+        private final Set<String> activeReservations = new HashSet<>();
+        private String lastCreatedReservationId;
+
+        public void setExistingFine(String detailId, String fineId, BigDecimal amount) {
+            existingFinesByDetail.put(detailId, fineId);
+            fineAmounts.put(fineId, amount);
+        }
+
+        public BigDecimal getUpdatedFineAmount(String fineId) {
+            return fineAmounts.get(fineId);
+        }
+
+        public String getLastCreatedReservationId() {
+            return lastCreatedReservationId;
+        }
 
         public void setHasUnpaidFine(boolean v) { this.hasUnpaidFine = v; }
         public void setActiveHomeLoansCount(int c) { this.activeHomeLoansCount = c; }
@@ -302,7 +364,20 @@ class CirculationServiceTest {
         }
 
         @Override
-        public void createReservation(String resId, String userId, String bookId) {}
+        public void createReservation(String resId, String userId, String bookId) {
+            lastCreatedReservationId = resId;
+            activeReservations.add(userId + "|" + bookId);
+        }
+
+        @Override
+        public boolean hasActiveReservation(String userId, String bookId) {
+            return activeReservations.contains(userId + "|" + bookId);
+        }
+
+        @Override
+        public void updateFine(String fineId, String reason, BigDecimal amount, String notes) {
+            fineAmounts.put(fineId, amount);
+        }
 
         @Override
         public String generateNextTicketId() {
@@ -311,7 +386,7 @@ class CirculationServiceTest {
 
         @Override
         public Optional<String> findUnpaidFineByDetailId(String detailId) {
-            return Optional.empty();
+            return Optional.ofNullable(existingFinesByDetail.get(detailId));
         }
 
         @Override
