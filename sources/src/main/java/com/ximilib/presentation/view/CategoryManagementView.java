@@ -179,7 +179,7 @@ public class CategoryManagementView extends BaseViewPanel {
             isEdit ? "EDIT_CAT" : "ADD_CAT",
             isEdit ? ("Sửa thể loại #" + id) : "Thêm thể loại sách",
             p,
-            raven.modal.component.SimpleModalBorder.OK_CANCEL_OPTION,
+            UiModalHelper.cancelConfirmOptions("Hủy", isEdit ? "Lưu thay đổi" : "Thêm thể loại"),
             (controller, action) -> {
                 if (action == raven.modal.component.SimpleModalBorder.OK_OPTION) {
                     String name = txtName.getText().trim();
@@ -211,7 +211,7 @@ public class CategoryManagementView extends BaseViewPanel {
     }
 
     private void handleDeleteCategory(int id, String name) {
-        UiModalHelper.showConfirm(this, "Xác nhận xóa", "Bạn có chắc muốn xóa thể loại \"" + name + "\"?", () -> {
+        UiModalHelper.showConfirm(this, "Xác nhận xóa", "Bạn có chắc muốn xóa thể loại \"" + name + "\"?", "Hủy", "Xóa", () -> {
             try {
                 bookCatalogService.deleteCategory(id);
                 loadCategoriesAsync();

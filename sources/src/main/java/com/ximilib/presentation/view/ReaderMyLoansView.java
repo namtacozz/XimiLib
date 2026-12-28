@@ -221,7 +221,7 @@ public class ReaderMyLoansView extends BaseViewPanel {
             "RENEW",
             "Gia hạn phiếu mượn #" + ticket.getTicketId(),
             p,
-            raven.modal.component.SimpleModalBorder.OK_CANCEL_OPTION,
+            UiModalHelper.cancelConfirmOptions("Hủy", "Xác nhận gia hạn"),
             (controller, action) -> {
                 if (action == raven.modal.component.SimpleModalBorder.OK_OPTION) {
                     try {
@@ -255,6 +255,8 @@ public class ReaderMyLoansView extends BaseViewPanel {
             this,
             "Xác nhận báo mất sách",
             confirmMsg,
+            "Hủy",
+            "Báo mất",
             () -> {
                 try {
                     CompensationResultDto res = circulationService.reportLoss(barcode);
@@ -284,7 +286,7 @@ public class ReaderMyLoansView extends BaseViewPanel {
                         "LOSS_RESULT_MODAL",
                         "Kết Quả Báo Mất & Bồi Thường",
                         resultPanel,
-                        raven.modal.component.SimpleModalBorder.OK_OPTION,
+                        UiModalHelper.cancelConfirmOptions("Đóng", "Thanh toán VietQR"),
                         (controller, action) -> {
                             if (action == raven.modal.component.SimpleModalBorder.OK_OPTION) {
                                 controller.close();
@@ -299,6 +301,8 @@ public class ReaderMyLoansView extends BaseViewPanel {
                                         loadDataAsync();
                                     }
                                 );
+                            } else if (action == raven.modal.component.SimpleModalBorder.CANCEL_OPTION || action == raven.modal.component.SimpleModalBorder.CLOSE_OPTION) {
+                                controller.close();
                             }
                         }
                     );

@@ -298,7 +298,7 @@ public class VietQrModalPanel extends JPanel {
             "VIETQR_PAYMENT",
             "Thanh Toán VietQR Napas247",
             qrPanel,
-            SimpleModalBorder.OK_CANCEL_OPTION,
+            UiModalHelper.cancelConfirmOptions("Hủy", allowManualConfirm ? "Xác nhận thu tiền" : "Xác nhận thanh toán"),
             (controller, action) -> {
                 qrPanel.modalController = controller;
                 if (action == SimpleModalBorder.OK_OPTION) {

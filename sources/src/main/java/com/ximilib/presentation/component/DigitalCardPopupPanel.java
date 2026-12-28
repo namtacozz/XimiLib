@@ -118,8 +118,8 @@ public class DigitalCardPopupPanel extends GlassPaneChild {
         JButton btnClose = UITheme.createPillButton("Đóng", UITheme.TINT_LIGHT, UITheme.TEXT_MAIN);
         btnClose.addActionListener(e -> UiModalHelper.closePopup());
 
-        btnRow.add(btnDownload);
         btnRow.add(btnClose);
+        btnRow.add(btnDownload);
 
         cardContainer.add(iconPanel);
         cardContainer.add(Box.createVerticalStrut(6));

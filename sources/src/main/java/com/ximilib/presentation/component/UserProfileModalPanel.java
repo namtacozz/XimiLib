@@ -253,8 +253,8 @@ public class UserProfileModalPanel extends GlassPaneChild {
         btnClose.setFont(UITheme.FONT_SMALL);
         btnClose.addActionListener(e -> UiModalHelper.closePopup());
 
-        bottomRow.add(btnLogout);
         bottomRow.add(btnClose);
+        bottomRow.add(btnLogout);
 
         container.add(topHeader);
         container.add(Box.createVerticalStrut(10));
@@ -396,6 +396,8 @@ public class UserProfileModalPanel extends GlassPaneChild {
             parentFrame,
             "Xác Nhận Đăng Xuất",
             "Bạn có chắc chắn muốn đăng xuất khỏi phiên làm việc hiện tại?",
+            "Hủy",
+            "Đăng xuất",
             () -> {
                 UserSession.setCurrentUser(null);
                 if (parentFrame != null) {

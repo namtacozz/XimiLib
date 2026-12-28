@@ -153,21 +153,21 @@
       outline-offset: 2px;
     }
 
-    /* Left Navigation Rail (96px) */
+    /* Left Navigation Rail (84px, zero-scrollbar compact stack) */
     .rail {
-      width: 96px;
+      width: 84px;
       background: var(--rail);
       border-right: 2.5px solid var(--line);
-      padding: 16px 8px;
+      padding: 8px 6px;
       position: sticky;
       top: 0;
       height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 8px;
+      gap: 3px;
       flex-shrink: 0;
-      overflow-y: auto;
+      overflow: hidden;
       transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out);
     }
 
@@ -175,15 +175,15 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 8px;
+      gap: 3px;
       width: 100%;
     }
 
     .nav-tile {
-      width: 68px;
-      min-height: 64px;
-      padding: 8px 4px;
-      border-radius: 14px;
+      width: 62px;
+      min-height: 40px;
+      padding: 4px 2px;
+      border-radius: 11px;
       border: 2px solid transparent;
       background: transparent;
       color: var(--ink);
@@ -192,11 +192,11 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 4px;
+      gap: 2px;
       font-family: var(--font-ui);
-      font-size: 12px;
+      font-size: 10.5px;
       font-weight: 700;
-      line-height: 1.2;
+      line-height: 1.15;
       transition: background-color 120ms var(--ease-out), border-color 120ms var(--ease-out), transform 120ms var(--ease-out);
     }
 
@@ -209,13 +209,13 @@
 
     .nav-tile.active {
       background: var(--honey);
-      border: 3px solid var(--line-active);
+      border: 2.5px solid var(--line-active);
       color: var(--on-accent);
     }
 
     .nav-tile svg {
-      width: 22px;
-      height: 22px;
+      width: 17px;
+      height: 17px;
       stroke: currentColor;
       fill: none;
       stroke-width: 2.2;
@@ -372,7 +372,7 @@
       top: 14px;
       z-index: 40;
       margin: 0 64px 16px 0;
-      padding: 10px 16px 13px;
+      padding: 10px 16px;
       background: var(--card);
       border: 2.5px solid var(--line);
       border-radius: 16px;
@@ -384,68 +384,6 @@
       flex-wrap: wrap;
       gap: 10px;
       transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out);
-    }
-
-    .chapter-progress {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 4px;
-      background: var(--band);
-    }
-
-    .chapter-progress-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--matcha);
-      transition: width 220ms var(--ease-out);
-    }
-
-    .rail-mastery {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 999px;
-      border: 2px solid var(--line);
-      background: var(--matcha-soft);
-      color: var(--ink);
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-    }
-
-    .mastery-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      border: 2px solid var(--line-soft);
-      background: var(--card);
-      color: var(--ink-2);
-      font-family: var(--font-ui);
-      font-size: 11px;
-      font-weight: 700;
-      line-height: 1.25;
-      cursor: pointer;
-      transition: background-color 120ms, border-color 120ms, color 120ms;
-    }
-
-    .mastery-btn:hover {
-      background: var(--hover);
-      border-color: var(--line);
-      color: var(--ink);
-    }
-
-    .mastery-btn.on {
-      background: var(--matcha-soft);
-      border-color: var(--line);
-      color: var(--ink);
-    }
-
-    .card.is-mastered {
-      border-color: var(--matcha);
     }
 
     body.quiz-mode .card-title {
@@ -488,75 +426,6 @@
 
     .card.card-pulse {
       animation: cardPulse 1.3s var(--ease-out);
-    }
-
-    /* Flashcard Active-Recall Modal */
-    .fc-dialog {
-      max-width: 680px;
-      max-height: 92vh;
-    }
-
-    .fc-scope {
-      display: inline-flex;
-      border: 2px solid var(--line);
-      border-radius: 10px;
-      overflow: hidden;
-      background: var(--card);
-    }
-
-    .fc-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .fc-prompt-note {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--ink-2);
-    }
-
-    .fc-answer {
-      display: none;
-      padding: 14px 16px;
-      border-radius: 14px;
-      border: 2.5px solid var(--line);
-      background: var(--threshold);
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .fc-answer.open {
-      display: flex;
-    }
-
-    .fc-answer-title {
-      margin: 0;
-      font-size: 20px;
-      font-weight: 800;
-      color: var(--ink);
-    }
-
-    .fc-cite-mini {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 10px;
-      border-radius: 10px;
-      border: 2px solid var(--line-soft);
-      background: var(--card);
-    }
-
-    .fc-cite-mini img {
-      width: 112px;
-      height: 68px;
-      object-fit: contain;
-      border-radius: 8px;
-      border: 1.5px solid var(--line);
-      background: var(--band);
-      flex-shrink: 0;
     }
 
     .chapter-heading h2 {
@@ -1316,9 +1185,10 @@
 
     /* Rail HCI Brand Logo */
     .rail-brand {
-      width: 68px;
-      min-height: 52px;
-      border-radius: 14px;
+      width: 62px;
+      min-height: 34px;
+      padding: 4px 2px;
+      border-radius: 11px;
       border: 2.5px solid var(--line);
       background: var(--card);
       color: var(--ink);
@@ -1328,12 +1198,12 @@
       justify-content: center;
       gap: 2px;
       font-family: var(--font-ui);
-      font-size: 18px;
+      font-size: 14px;
       font-weight: 800;
       letter-spacing: 0.06em;
       line-height: 1;
       cursor: pointer;
-      box-shadow: 0 3px 0 var(--line-soft);
+      box-shadow: 0 2px 0 var(--line-soft);
       transition: transform 120ms var(--ease-out), background-color 120ms var(--ease-out);
       flex-shrink: 0;
     }
@@ -1486,7 +1356,268 @@
       background: var(--coral-soft);
     }
 
+    /* XimiLib Soi App (Full Page View) */
+    body.mode-xray .main-wrap {
+      padding: 0;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    body.mode-xray .main {
+      max-width: none;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+    }
+
+    .xray-page {
+      background: var(--card);
+      height: 100%;
+      border: none;
+      border-radius: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .xray-page[hidden] {
+      display: none;
+    }
+
+    .xray-view-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 6px 14px;
+      background: var(--input);
+      border-bottom: 2px solid var(--line);
+      flex-shrink: 0;
+    }
+
+    .xray-view-tab {
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 2px solid var(--line-soft);
+      background: var(--card);
+      color: var(--ink-2);
+      font-family: var(--font-ui);
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 120ms, border-color 120ms, color 120ms;
+    }
+
+    .xray-view-tab:hover {
+      background: var(--hover);
+      border-color: var(--line);
+      color: var(--ink);
+    }
+
+    .xray-view-tab.active {
+      background: var(--honey);
+      border-color: var(--line);
+      color: var(--on-accent);
+    }
+
+    .xray-body {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1.75fr) minmax(320px, 1fr);
+      align-items: stretch;
+    }
+
+    .xray-stage {
+      background: var(--canvas);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      overflow: hidden;
+      border-right: 2px solid var(--line);
+    }
+
+    .xray-canvas {
+      position: relative;
+      display: inline-block;
+      max-width: 100%;
+      max-height: 100%;
+      border: 2.5px solid var(--line);
+      border-radius: 12px;
+      overflow: visible;
+      background: var(--card);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+    }
+
+    .xray-canvas img {
+      display: block;
+      max-width: 100%;
+      max-height: calc(100vh - 168px);
+      width: auto;
+      height: auto;
+      border-radius: 10px;
+      user-select: none;
+    }
+
+    .xray-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .xray-box {
+      position: absolute;
+      border: 2px dashed transparent;
+      border-radius: 8px;
+      pointer-events: auto;
+      cursor: pointer;
+      transition: border-color 140ms, background-color 140ms, box-shadow 140ms;
+    }
+
+    .xray-overlay.show-all .xray-box {
+      border-color: rgba(122, 184, 232, 0.72);
+      background: rgba(122, 184, 232, 0.08);
+    }
+
+    .xray-box.is-active {
+      border: 3px solid var(--coral);
+      background: rgba(247, 202, 99, 0.20);
+      box-shadow: 0 0 0 3px rgba(52, 41, 35, 0.28);
+    }
+
+    .xray-box-tag {
+      display: none;
+      position: absolute;
+      left: 0;
+      top: -24px;
+      padding: 2px 8px;
+      border-radius: 8px;
+      border: 2px solid var(--line);
+      background: var(--honey);
+      color: var(--on-accent);
+      font-family: var(--font-ui);
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .xray-box[data-near-top="true"] .xray-box-tag {
+      top: 4px;
+      left: 4px;
+    }
+
+    .xray-box.is-active .xray-box-tag {
+      display: inline-block;
+    }
+
+    .xray-sidebar {
+      background: var(--card);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 14px 16px;
+      gap: 10px;
+    }
+
+    .xray-view-meta h3 {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .xray-view-meta p {
+      margin: 3px 0 0;
+      font-size: 12.5px;
+      color: var(--ink-2);
+    }
+
+    .xray-pat-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .xray-pat-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 10px;
+      border: 2px solid var(--line-soft);
+      background: var(--input);
+      color: var(--ink);
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 120ms, border-color 120ms;
+    }
+
+    .xray-pat-btn:hover {
+      background: var(--hover);
+      border-color: var(--line);
+    }
+
+    .xray-pat-btn.active {
+      background: var(--honey);
+      border-color: var(--line);
+      color: var(--on-accent);
+    }
+
+    .xray-detail {
+      border: 2px solid var(--line);
+      border-radius: 14px;
+      background: var(--threshold);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 0;
+    }
+
+    .xray-detail-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .xray-detail-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .xray-detail-how {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 2px dashed var(--line-soft);
+      background: var(--card);
+      font-size: 12.5px;
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    .xray-detail-txt {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--ink-2);
+      line-height: 1.5;
+    }
+
     @media (max-width: 960px) {
+      body.mode-xray .main-wrap { height: auto; overflow: visible; }
+      .xray-body { grid-template-columns: 1fr; overflow-y: auto; }
+      .xray-stage { border-right: none; border-bottom: 2px solid var(--line); min-height: 260px; }
+      .xray-canvas img { max-height: 44vh; }
+      .xray-sidebar { overflow: visible; }
       .card { grid-column: span 12; }
       .card.featured { grid-template-columns: 1fr; }
       .card.featured .card-left { border-right: none; border-bottom: 2px solid var(--line); }
@@ -1535,12 +1666,11 @@
       <span>HCI</span>
       <span class="rail-brand-bar" aria-hidden="true"></span>
     </button>
-    <div id="railMasteryBadge" class="rail-mastery" title="Tiến độ đã thuộc">0/62</div>
     <div id="chapterNav" class="rail-nav"></div>
     <div class="rail-spacer"></div>
-    <button id="flashcardBtn" class="nav-tile" type="button" title="Luyện Flashcard (Active Recall)" aria-haspopup="dialog" aria-controls="flashcardModal">
-      <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h10M7 13h6"/></svg>
-      <span>Ôn thi</span>
+    <button id="xrayBtn" class="nav-tile" type="button" title="Soi Pattern trên 16 màn hình XimiLib">
+      <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+      <span>Soi App</span>
     </button>
     <button id="settingsBtn" class="nav-tile" type="button" title="Cài đặt hiển thị" aria-haspopup="dialog" aria-controls="settingsModal">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -1560,6 +1690,35 @@
   <div class="main-wrap">
     <main class="main">
       <div id="contentRoot"></div>
+      <section id="xrayPageView" class="xray-page" hidden aria-label="Soi App XimiLib — Học Pattern trực tiếp trên toàn bộ màn hình">
+        <div class="settings-bar">
+          <span id="xrayMainTitle" class="settings-title">Soi App XimiLib — 24 màn hình · 45 / 45 patterns</span>
+          <div class="row" style="flex-wrap:wrap">
+            <button id="xrayShowAll" class="btn-sm" type="button">Hiện tất cả khung</button>
+            <button id="xrayPrev" class="btn-sm" type="button">← Trước</button>
+            <span id="xrayViewCounter" class="chapter-pill">1 / 24</span>
+            <button id="xrayNext" class="btn-sm" type="button">Sau →</button>
+            <button id="xrayBackBtn" class="btn-sm btn-primary" type="button">← Về 62 Patterns</button>
+          </div>
+        </div>
+        <div id="xrayViewTabs" class="xray-view-tabs" role="tablist" aria-label="Danh sách màn hình XimiLib"></div>
+        <div class="xray-body">
+          <div class="xray-stage">
+            <div class="xray-canvas">
+              <img id="xrayImg" src="" alt="" />
+              <div id="xrayOverlay" class="xray-overlay"></div>
+            </div>
+          </div>
+          <aside class="xray-sidebar">
+            <div class="xray-view-meta">
+              <h3 id="xrayViewTitle"></h3>
+              <p id="xrayViewSub"></p>
+            </div>
+            <div id="xrayPatList" class="xray-pat-list"></div>
+            <div id="xrayDetail" class="xray-detail"></div>
+          </aside>
+        </div>
+      </section>
     </main>
   </div>
 
@@ -1582,13 +1741,6 @@
                 <span class="setting-desc">Ẩn 17 mẫu chưa áp dụng, chỉ giữ 45 mẫu có trong ứng dụng.</span>
               </div>
               <input id="setAppOnly" class="toggle-switch" type="checkbox" />
-            </label>
-            <label class="setting-row" for="setUnmasteredOnly">
-              <div class="setting-info">
-                <span class="setting-name">Chỉ hiện pattern chưa thuộc</span>
-                <span class="setting-desc">Tạm ẩn các mẫu bạn đã bấm "✓ Đã thuộc" để tập trung ôn phần còn lại.</span>
-              </div>
-              <input id="setUnmasteredOnly" class="toggle-switch" type="checkbox" />
             </label>
             <label class="setting-row" for="setShowCitations">
               <div class="setting-info">
@@ -1659,62 +1811,8 @@
         </div>
       </div>
       <div class="settings-footer">
-        <div class="row">
-          <button id="settingsReset" class="btn-sm" type="button">Đặt lại mặc định</button>
-          <button id="resetMasteryBtn" class="btn-sm btn-danger" type="button">Xóa tiến độ thuộc</button>
-        </div>
+        <button id="settingsReset" class="btn-sm" type="button">Đặt lại mặc định</button>
         <button id="settingsDone" class="btn-sm btn-primary" type="button">Xong</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="flashcardModal" class="settings-backdrop" role="dialog" aria-modal="true" aria-labelledby="fcTitle">
-    <div class="settings-dialog fc-dialog">
-      <div class="settings-bar">
-        <span id="fcTitle" class="settings-title">Luyện Flashcard (Active Recall)</span>
-        <div class="row">
-          <div id="fcScope" class="fc-scope" role="group" aria-label="Phạm vi ôn tập">
-            <button class="seg-btn active" type="button" data-scope="unmastered">Chưa thuộc</button>
-            <button class="seg-btn" type="button" data-scope="app">XimiLib</button>
-            <button class="seg-btn" type="button" data-scope="all">Tất cả</button>
-          </div>
-          <span id="fcCounter" class="chapter-pill">1 / 62</span>
-          <button id="fcClose" class="btn-sm" type="button">× Đóng</button>
-        </div>
-      </div>
-      <div class="settings-body">
-        <div class="fc-meta">
-          <div class="row">
-            <span id="fcChapterPill" class="card-group">Ch. 3</span>
-            <span id="fcGroupPill" class="card-group">Nhóm</span>
-          </div>
-          <span class="fc-prompt-note">Nhìn mô hình bên dưới &amp; đoán tên Pattern!</span>
-        </div>
-        <div id="fcDemoStage" class="demo-stage" style="border:2px solid var(--line);border-radius:14px;min-height:150px"></div>
-        <div id="fcCiteMini" class="fc-cite-mini" style="display:none">
-          <img id="fcCiteImg" src="" alt="" />
-          <div>
-            <div style="font-size:11.5px;font-weight:800;color:var(--ink)">Gợi ý từ XimiLib: <span id="fcCiteScreen"></span></div>
-            <div class="muted" id="fcCiteCaption"></div>
-          </div>
-        </div>
-        <div id="fcAnswer" class="fc-answer">
-          <h3 id="fcAnsTitle" class="fc-answer-title"></h3>
-          <p id="fcAnsDesc" class="card-desc" style="margin:0"></p>
-          <div style="border-top:2px dashed var(--line-soft);padding-top:6px;font-size:13px">
-            <strong>Lưu ý phân biệt:</strong> <span id="fcAnsConfusion"></span>
-          </div>
-        </div>
-      </div>
-      <div class="settings-footer">
-        <button id="fcSkip" class="btn-sm" type="button">Bỏ qua →</button>
-        <div id="fcPreFlipBtns" class="row">
-          <button id="fcFlipBtn" class="btn-sm btn-primary" type="button">Xem đáp án (Space)</button>
-        </div>
-        <div id="fcPostFlipBtns" class="row" style="display:none">
-          <button id="fcAgainBtn" class="btn-sm btn-danger" type="button">Chưa nhớ · Ôn lại (1)</button>
-          <button id="fcKnowBtn" class="btn-sm" style="background:var(--matcha-soft)" type="button">Đã thuộc ✓ (2)</button>
-        </div>
       </div>
     </div>
   </div>
@@ -3269,20 +3367,6 @@
       }
     };
 
-    const MASTERED_KEY = 'hci_mastered_v1';
-    function loadMastered() {
-      try {
-        const raw = localStorage.getItem(MASTERED_KEY);
-        return new Set(raw ? JSON.parse(raw) : []);
-      } catch (e) {
-        return new Set();
-      }
-    }
-    let masteredSet = loadMastered();
-    function saveMastered() {
-      try { localStorage.setItem(MASTERED_KEY, JSON.stringify([...masteredSet])); } catch (e) {}
-    }
-
     function patternSlug(key) {
       return key.replace(/[^a-zA-Z0-9]+/g, '-').toLowerCase();
     }
@@ -3312,31 +3396,15 @@
       });
     }
 
-    function updateMasteryUI() {
-      const badge = document.getElementById('railMasteryBadge');
-      if (badge) badge.textContent = `${masteredSet.size}/${PATTERNS.length}`;
-      CHAPTERS.forEach(ch => {
-        const sec = document.getElementById(`section-${ch.id}`);
-        if (!sec) return;
-        const chAll = PATTERNS.filter(p => p.ch === ch.id);
-        const chDone = chAll.filter(p => masteredSet.has(`${p.ch}:${p.name}`)).length;
-        const chApp = chAll.filter(p => Boolean(XIMILIB_REFS[`${p.ch}:${p.name}`])).length;
-        const pill = sec.querySelector('.chapter-pill');
-        const fill = sec.querySelector('.chapter-progress-fill');
-        if (pill) pill.textContent = `${chDone}/${chAll.length} thuộc · ${chApp} XimiLib`;
-        if (fill) fill.style.width = `${Math.round((chDone / chAll.length) * 100)}%`;
-      });
-    }
-
     function jumpToPattern(targetKey) {
+      if (pageMode !== 'patterns') setPageMode('patterns');
       let targetCard = document.getElementById(`card-${patternSlug(targetKey)}`);
       if (!targetCard) {
         searchQuery = '';
         searchInput.value = '';
         floatingSearch.classList.remove('has-query');
-        if (settings.appOnly || settings.unmasteredOnly) {
+        if (settings.appOnly) {
           settings.appOnly = false;
-          settings.unmasteredOnly = false;
           saveSettings();
           applySettings(true);
         } else {
@@ -3357,7 +3425,6 @@
     let searchQuery = '';
     let quizMode = false;
     let appOnlyMode = false;
-    let unmasteredOnlyMode = false;
 
     function getPreferredTheme() {
       const saved = localStorage.getItem('hci_cozy_theme');
@@ -3371,23 +3438,43 @@
       syncSegmented('setTheme', theme);
     }
 
+    let pageMode = 'patterns';
+
+    function setPageMode(mode) {
+      pageMode = mode;
+      const isXray = mode === 'xray';
+      document.body.classList.toggle('mode-xray', isXray);
+      document.getElementById('contentRoot').hidden = isXray;
+      document.getElementById('floatingSearch').style.display = isXray ? 'none' : '';
+      document.getElementById('xrayPageView').hidden = !isXray;
+      document.getElementById('xrayBtn').classList.toggle('active', isXray);
+      if (isXray) {
+        document.querySelectorAll('#chapterNav .nav-tile').forEach(b => b.classList.remove('active'));
+        renderXrayView();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        setActiveNavChapter(activeChapter);
+      }
+    }
+
     function setActiveNavChapter(chId) {
       activeChapter = chId;
       document.querySelectorAll('#chapterNav .nav-tile').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.ch === chId);
+        btn.classList.toggle('active', pageMode === 'patterns' && btn.dataset.ch === chId);
       });
     }
 
     function renderNav() {
       const nav = document.getElementById('chapterNav');
       const chBtns = CHAPTERS.map(c => `
-        <button class="nav-tile ${activeChapter === c.id ? 'active' : ''}" data-ch="${c.id}" title="${c.title}">
+        <button class="nav-tile ${pageMode === 'patterns' && activeChapter === c.id ? 'active' : ''}" data-ch="${c.id}" title="${c.title}">
           <svg viewBox="0 0 24 24">${ICONS[c.id]}</svg>
           <span>${c.short}</span>
         </button>`).join('');
       nav.innerHTML = chBtns;
       nav.querySelectorAll('.nav-tile').forEach(b => b.onclick = () => {
         const chId = b.dataset.ch;
+        if (pageMode !== 'patterns') setPageMode('patterns');
         setActiveNavChapter(chId);
         const target = document.getElementById(`section-${chId}`);
         if (target) {
@@ -3398,7 +3485,7 @@
     }
 
     function updateScrollSpy() {
-      if (Date.now() < scrollSpyLockUntil) return;
+      if (pageMode !== 'patterns' || Date.now() < scrollSpyLockUntil) return;
       const sections = [...document.querySelectorAll('.chapter-section')];
       if (!sections.length) return;
 
@@ -3432,6 +3519,7 @@
     }, { passive: true });
 
     document.getElementById('railBrandBtn').onclick = () => {
+      if (pageMode !== 'patterns') setPageMode('patterns');
       setActiveNavChapter('ch3');
       scrollSpyLockUntil = Date.now() + 650;
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -3449,7 +3537,6 @@
           const key = `${p.ch}:${p.name}`;
           const ref = XIMILIB_REFS[key];
           if (appOnlyMode && !ref) return false;
-          if (unmasteredOnlyMode && masteredSet.has(key)) return false;
           if (!q) return true;
           const refText = ref ? `${ref.screen} ${ref.note} ${ref.caption}`.toLowerCase() : '';
           return p.name.toLowerCase().includes(q)
@@ -3462,7 +3549,6 @@
         totalShown += list.length;
 
         const chAll = PATTERNS.filter(p => p.ch === ch.id);
-        const chDone = chAll.filter(p => masteredSet.has(`${p.ch}:${p.name}`)).length;
         const chApp = chAll.filter(p => Boolean(XIMILIB_REFS[`${p.ch}:${p.name}`])).length;
 
         const section = document.createElement('section');
@@ -3474,8 +3560,7 @@
         heading.className = 'chapter-heading';
         heading.innerHTML = `
           <h2>${ch.title}</h2>
-          <span class="chapter-pill">${chDone}/${chAll.length} thuộc · ${chApp} XimiLib</span>
-          <div class="chapter-progress"><div class="chapter-progress-fill" style="width:${Math.round((chDone / chAll.length) * 100)}%"></div></div>
+          <span class="chapter-pill">${chApp}/${chAll.length} có trong XimiLib</span>
         `;
         section.appendChild(heading);
 
@@ -3488,25 +3573,21 @@
           const numLabel = titleParts.length ? `#${numPart.padStart(2, '0')}` : '';
           const pKey = `${p.ch}:${p.name}`;
           const ref = XIMILIB_REFS[pKey];
-          const isMastered = masteredSet.has(pKey);
 
           const card = document.createElement('article');
           const isFeatured = idx === 0;
           card.id = `card-${patternSlug(pKey)}`;
-          card.className = `card ${isFeatured ? 'featured' : ''} ${isMastered ? 'is-mastered' : ''}`;
+          card.className = `card ${isFeatured ? 'featured' : ''}`;
 
           const statusPillHtml = ref
             ? `<span class="app-status-pill present">✓ Có trong XimiLib</span>`
             : `<span class="app-status-pill absent">Chưa áp dụng</span>`;
-
-          const masteryBtnHtml = `<button type="button" class="mastery-btn ${isMastered ? 'on' : ''}">${isMastered ? '✓ Đã thuộc' : '○ Thuộc'}</button>`;
 
           const leftHtml = `
             <div class="card-head">
               <div class="card-head-top">
                 <span class="card-group">${p.group}</span>
                 <div class="card-head-meta">
-                  ${masteryBtnHtml}
                   ${statusPillHtml}
                   <span class="card-index">${numLabel}</span>
                 </div>
@@ -3554,20 +3635,6 @@
           }
           const titleEl = card.querySelector('.card-title');
           titleEl.onclick = () => { if (quizMode) titleEl.classList.toggle('revealed'); };
-          const masteryBtn = card.querySelector('.mastery-btn');
-          masteryBtn.onclick = () => {
-            const nowOn = !masteredSet.has(pKey);
-            if (nowOn) masteredSet.add(pKey); else masteredSet.delete(pKey);
-            saveMastered();
-            if (unmasteredOnlyMode && nowOn) {
-              renderContent();
-            } else {
-              card.classList.toggle('is-mastered', nowOn);
-              masteryBtn.classList.toggle('on', nowOn);
-              masteryBtn.textContent = nowOn ? '✓ Đã thuộc' : '○ Thuộc';
-              updateMasteryUI();
-            }
-          };
           card.querySelectorAll('.pattern-xref').forEach(btn => {
             btn.onclick = (e) => {
               e.stopPropagation();
@@ -3581,8 +3648,6 @@
         section.appendChild(grid);
         root.appendChild(section);
       });
-
-      updateMasteryUI();
 
       const appCount = Object.keys(XIMILIB_REFS).length;
       const searchCountPill = document.getElementById('searchCountPill');
@@ -3658,7 +3723,6 @@
     const settingsBtn = document.getElementById('settingsBtn');
     const settingsBtnText = document.getElementById('settingsBtnText');
     const setAppOnly = document.getElementById('setAppOnly');
-    const setUnmasteredOnly = document.getElementById('setUnmasteredOnly');
     const setShowCitations = document.getElementById('setShowCitations');
     const setShowDemos = document.getElementById('setShowDemos');
     const setShowConfusion = document.getElementById('setShowConfusion');
@@ -3667,7 +3731,6 @@
     const SETTINGS_KEY = 'hci_visual_settings';
     const DEFAULT_SETTINGS = {
       appOnly: false,
-      unmasteredOnly: false,
       showCitations: true,
       showDemos: true,
       showConfusion: true,
@@ -3702,7 +3765,6 @@
     function updateSettingsIndicator() {
       let activeChanges = 0;
       if (settings.appOnly) activeChanges++;
-      if (settings.unmasteredOnly) activeChanges++;
       if (!settings.showCitations) activeChanges++;
       if (!settings.showDemos) activeChanges++;
       if (!settings.showConfusion) activeChanges++;
@@ -3726,9 +3788,7 @@
 
     function applySettings(shouldRender = false) {
       const prevAppOnly = appOnlyMode;
-      const prevUnmasteredOnly = unmasteredOnlyMode;
       appOnlyMode = Boolean(settings.appOnly);
-      unmasteredOnlyMode = Boolean(settings.unmasteredOnly);
 
       document.body.classList.toggle('hide-citations', !settings.showCitations);
       document.body.classList.toggle('hide-demos', !settings.showDemos);
@@ -3743,7 +3803,6 @@
       if (settings.fontSize === 'lg') document.body.classList.add('font-lg');
 
       setAppOnly.checked = settings.appOnly;
-      setUnmasteredOnly.checked = settings.unmasteredOnly;
       setShowCitations.checked = settings.showCitations;
       setShowDemos.checked = settings.showDemos;
       setShowConfusion.checked = settings.showConfusion;
@@ -3755,7 +3814,7 @@
 
       updateSettingsIndicator();
 
-      if (shouldRender || prevAppOnly !== appOnlyMode || prevUnmasteredOnly !== unmasteredOnlyMode) {
+      if (shouldRender || prevAppOnly !== appOnlyMode) {
         renderContent();
       }
     }
@@ -3777,121 +3836,10 @@
     settingsModal.onclick = (e) => { if (e.target === settingsModal) closeSettings(); };
 
     setAppOnly.onchange = () => { settings.appOnly = setAppOnly.checked; saveSettings(); applySettings(true); };
-    setUnmasteredOnly.onchange = () => { settings.unmasteredOnly = setUnmasteredOnly.checked; saveSettings(); applySettings(true); };
     setShowCitations.onchange = () => { settings.showCitations = setShowCitations.checked; saveSettings(); applySettings(); };
     setShowDemos.onchange = () => { settings.showDemos = setShowDemos.checked; saveSettings(); applySettings(); };
     setShowConfusion.onchange = () => { settings.showConfusion = setShowConfusion.checked; saveSettings(); applySettings(); };
     setQuizMode.onchange = () => setQuizState(setQuizMode.checked);
-
-    document.getElementById('resetMasteryBtn').onclick = () => {
-      masteredSet.clear();
-      saveMastered();
-      renderContent();
-    };
-
-    // Flashcard Active Recall Modal
-    const fcModal = document.getElementById('flashcardModal');
-    let fcScope = 'unmastered';
-    let fcDeck = [];
-    let fcIdx = 0;
-    let fcFlipped = false;
-
-    function buildFcDeck() {
-      let pool = PATTERNS.filter(p => {
-        const key = `${p.ch}:${p.name}`;
-        if (fcScope === 'unmastered') return !masteredSet.has(key);
-        if (fcScope === 'app') return Boolean(XIMILIB_REFS[key]);
-        return true;
-      });
-      if (!pool.length) pool = [...PATTERNS];
-      fcDeck = [...pool];
-      for (let i = fcDeck.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [fcDeck[i], fcDeck[j]] = [fcDeck[j], fcDeck[i]];
-      }
-      fcIdx = 0;
-    }
-
-    function renderFlashcard() {
-      if (!fcDeck.length) buildFcDeck();
-      const p = fcDeck[fcIdx];
-      const key = `${p.ch}:${p.name}`;
-      const ref = XIMILIB_REFS[key];
-      const chObj = CHAPTERS.find(c => c.id === p.ch);
-      const cleanTitle = p.name.replace(/^\d+\.\s*/, '');
-
-      document.getElementById('fcCounter').textContent = `${fcIdx + 1} / ${fcDeck.length}`;
-      document.getElementById('fcChapterPill').textContent = chObj ? chObj.short : p.ch;
-      document.getElementById('fcGroupPill').textContent = p.group;
-
-      const stage = document.getElementById('fcDemoStage');
-      stage.innerHTML = '';
-      p.render(stage);
-
-      const citeBox = document.getElementById('fcCiteMini');
-      if (ref) {
-        citeBox.style.display = 'flex';
-        document.getElementById('fcCiteImg').src = ref.img;
-        document.getElementById('fcCiteScreen').textContent = ref.screen;
-        document.getElementById('fcCiteCaption').textContent = ref.caption;
-      } else {
-        citeBox.style.display = 'none';
-      }
-
-      document.getElementById('fcAnsTitle').textContent = cleanTitle;
-      document.getElementById('fcAnsDesc').textContent = p.desc;
-      document.getElementById('fcAnsConfusion').textContent = p.confusion;
-
-      fcFlipped = false;
-      document.getElementById('fcAnswer').classList.remove('open');
-      document.getElementById('fcPreFlipBtns').style.display = 'flex';
-      document.getElementById('fcPostFlipBtns').style.display = 'none';
-    }
-
-    function flipFlashcard() {
-      fcFlipped = true;
-      document.getElementById('fcAnswer').classList.add('open');
-      document.getElementById('fcPreFlipBtns').style.display = 'none';
-      document.getElementById('fcPostFlipBtns').style.display = 'flex';
-    }
-
-    function gradeFlashcard(known) {
-      const p = fcDeck[fcIdx];
-      const key = `${p.ch}:${p.name}`;
-      if (known) {
-        masteredSet.add(key);
-        saveMastered();
-        renderContent();
-      } else {
-        fcDeck.push(p);
-      }
-      fcIdx = (fcIdx + 1) % fcDeck.length;
-      renderFlashcard();
-    }
-
-    function openFlashcard() {
-      buildFcDeck();
-      renderFlashcard();
-      fcModal.classList.add('open');
-    }
-
-    function closeFlashcard() {
-      fcModal.classList.remove('open');
-    }
-
-    document.getElementById('flashcardBtn').onclick = openFlashcard;
-    document.getElementById('fcClose').onclick = closeFlashcard;
-    fcModal.onclick = (e) => { if (e.target === fcModal) closeFlashcard(); };
-    document.getElementById('fcFlipBtn').onclick = flipFlashcard;
-    document.getElementById('fcSkip').onclick = () => { fcIdx = (fcIdx + 1) % fcDeck.length; renderFlashcard(); };
-    document.getElementById('fcAgainBtn').onclick = () => gradeFlashcard(false);
-    document.getElementById('fcKnowBtn').onclick = () => gradeFlashcard(true);
-    document.querySelectorAll('#fcScope .seg-btn').forEach(b => b.onclick = () => {
-      fcScope = b.dataset.scope;
-      document.querySelectorAll('#fcScope .seg-btn').forEach(x => x.classList.toggle('active', x.dataset.scope === fcScope));
-      buildFcDeck();
-      renderFlashcard();
-    });
 
     document.querySelectorAll('#setLayout .seg-btn').forEach(b => b.onclick = () => {
       settings.layout = b.dataset.val;
@@ -3915,17 +3863,568 @@
       applySettings(true);
     };
 
+    // Interactive XimiLib Screen-Inspector ("Soi App" — 24 views, 45/45 patterns)
+    const XIMILIB_VIEWS = [
+      {
+        id: 'v01', tab: 'Đăng nhập', title: 'Màn hình Đăng nhập (LoginForm)',
+        sub: 'Cửa sổ khởi động công khai • Cho phép Đăng nhập / Đăng ký / Khách',
+        img: 'app_views/v01_login.png',
+        patterns: [
+          { key: 'ch8:1. Forgiving Format', how: 'Ô tài khoản chấp nhận linh hoạt cả Tên đăng nhập, Email hoặc Số điện thoại trong một trường duy nhất.', boxes: [{ x: 52.5, y: 34.5, w: 40.8, h: 7 }] },
+          { key: 'ch8:5. Input Prompt', how: 'Chữ gợi ý mờ ("Nhập tên đăng nhập...", "Nhập mật khẩu") nằm bên trong ô nhập và biến mất khi gõ.', boxes: [{ x: 52.5, y: 34.5, w: 40.8, h: 7 }, { x: 52.5, y: 47.5, w: 40.8, h: 7 }] },
+          { key: 'ch8:9. Good Defaults', how: 'Checkbox "Ghi nhớ đăng nhập" được chọn sẵn và tự động điền lại tài khoản đăng nhập lần trước.', boxes: [{ x: 52.8, y: 56.2, w: 14.2, h: 3.8 }] },
+          { key: 'ch6:4. Prominent "Done" Button', how: 'Nút "ĐĂNG NHẬP" dùng màu chủ đạo đậm, kích thước lớn nổi bật ở cuối form.', boxes: [{ x: 52.6, y: 63.8, w: 40.6, h: 7 }] },
+          { key: 'ch4:10. Escape Hatch', how: 'Nút "Đăng nhập với tư cách Khách" cho phép thoát khỏi cổng xác thực để vào thẳng Kho Sách xem trước.', boxes: [{ x: 52.6, y: 83, w: 40.6, h: 6 }] }
+        ]
+      },
+      {
+        id: 'v02', tab: 'Đăng ký', title: 'Màn hình Đăng ký Bạn đọc (RegisterForm)',
+        sub: 'Tạo tài khoản Độc giả mới • Kiểm tra hợp lệ tức thì',
+        img: 'app_views/v02_register.png',
+        patterns: [
+          { key: 'ch5:3. Titled Sections', how: 'Chia form dài thành 3 phân mục đánh số (1. Thông tin cá nhân, 2. Thông tin liên hệ, 3. Tài khoản & Bảo mật) kèm đường kẻ.', boxes: [{ x: 8.5, y: 16.5, w: 83, h: 19 }, { x: 8.5, y: 36, w: 83, h: 19 }, { x: 8.5, y: 55.5, w: 83, h: 25 }] },
+          { key: 'ch8:1. Forgiving Format', how: 'Trường SĐT và CCCD tự chuẩn hóa, loại bỏ dấu cách, dấu chấm hoặc gạch ngang khi kiểm tra.', boxes: [{ x: 50.8, y: 30.8, w: 40.2, h: 4.2 }, { x: 50.8, y: 42.2, w: 40.2, h: 4.8 }] },
+          { key: 'ch8:5. Input Prompt', how: 'Chữ gợi ý mờ ("--/--/----", "Địa chỉ cư trú hiện tại") nằm trong ô nhập và biến mất khi người dùng nhập liệu.', boxes: [{ x: 9, y: 30.8, w: 40, h: 4.2 }, { x: 8.8, y: 50, w: 82.4, h: 4.5 }] },
+          { key: 'ch8:7. Dropdown Chooser', how: 'Ô Ngày sinh gắn DatePicker mở bảng lịch trực quan để chọn ngày sinh.', boxes: [{ x: 9, y: 30.8, w: 40, h: 4.2 }] },
+          { key: 'ch8:4. Input Hints', how: 'PasswordPolicyChecklist hiển thị 4 điều kiện mật khẩu bên ngoài ô nhập và cập nhật dấu tích theo từng ký tự gõ.', boxes: [{ x: 9, y: 74, w: 82, h: 6.5 }] },
+          { key: 'ch8:10. Same-Page Error Messages', how: 'Đánh dấu viền đỏ ngay tại ô Email sai định dạng và hiện câu báo lỗi ngay dưới form, giữ nguyên các ô đã nhập đúng.', boxes: [{ x: 9, y: 42.2, w: 40, h: 4.8 }, { x: 18, y: 80.8, w: 64, h: 3.2 }] },
+          { key: 'ch6:4. Prominent "Done" Button', how: 'Nút "TẠO TÀI KHOẢN" màu hồng chủ đạo nổi bật ở cuối biểu mẫu.', boxes: [{ x: 18.5, y: 84, w: 62.5, h: 6 }] },
+          { key: 'ch4:10. Escape Hatch', how: 'Liên kết "Đăng nhập ngay" ở đáy form giúp quay về màn hình Đăng nhập bất kỳ lúc nào.', boxes: [{ x: 48.5, y: 90.8, w: 16.5, h: 2.8 }] }
+        ]
+      },
+      {
+        id: 'v03', tab: 'Trang chủ (NV)', title: 'Trang chủ Thủ thư / Quản trị (StaffHomePanel)',
+        sub: 'Màn hình khởi đầu cho nhân viên • KPI + Tác vụ nhanh + Danh sách xử lý',
+        img: 'app_views/v03_staff_home.png',
+        patterns: [
+          { key: 'ch4:1. Global Navigation', how: 'SidebarPanel cố định bên trái và TopBar (tìm kiếm toàn cục, chuông thông báo, nút lập phiếu) giữ nguyên xuyên suốt.', boxes: [{ x: 0, y: 0, w: 17.7, h: 100 }, { x: 17.7, y: 0, w: 82.3, h: 10.8 }] },
+          { key: 'ch5:1. Visual Framework', how: 'Bộ khung cố định toàn màn hình (Sidebar trái + TopBar trên + bảng màu hồng/kem, font Segoe UI và thẻ bo góc) giữ nhất quán xuyên suốt các trang, chỉ thay đổi phần nội dung vùng giữa.', boxes: [{ x: 0.4, y: 0.5, w: 99.2, h: 99 }] },
+          { key: 'ch5:2. Center Stage', how: 'Không gian làm việc trung tâm bao quanh bởi Sidebar và TopBar, tập trung vào KPI và danh sách việc cần xử lý.', boxes: [{ x: 17.7, y: 10.8, w: 82.3, h: 89.2 }] },
+          { key: 'ch4:2. Clear Entry Points', how: '4 thẻ KPI tương tác (Tổng đầu sách, Sách đang mượn, Độc giả, Phiếu quá hạn) đóng vai trò 4 lối vào chính.', boxes: [{ x: 19.2, y: 17.5, w: 78.8, h: 10.3 }] },
+          { key: 'ch6:3. Action Panel', how: 'Thẻ "Thao tác nhanh" bày sẵn 4 nút nghiệp vụ hay dùng nhất để kích hoạt bằng 1 cú nhấp chuột.', boxes: [{ x: 64.5, y: 50, w: 33.5, h: 15 }] },
+          { key: 'ch5:3. Titled Sections', how: 'Các khối nội dung phân tách rõ bằng SectionHeader có tiêu đề và liên kết "Xem tất cả >".', boxes: [{ x: 19, y: 30, w: 44, h: 35 }, { x: 19, y: 66, w: 79, h: 32 }] },
+          { key: 'ch7:7. Row Striping', how: 'Bảng "Cần xử lý hôm nay" tô màu nền xen kẽ nhẹ nhàng giúp mắt dóng ngang từ tên độc giả sang nút Trả sách.', boxes: [{ x: 19.5, y: 37, w: 43, h: 15.5 }] },
+          { key: 'ch6:2. Hover Tools', how: 'Các thẻ BookCoverTile trong "Sách mới nhập" ẩn nút Xem chi tiết / Mượn sách, chỉ hiện khi rê chuột vào bìa.', boxes: [{ x: 19.5, y: 71, w: 78, h: 27 }] },
+          { key: 'ch8:5. Input Prompt', how: 'Ô tìm kiếm toàn cục trên TopBar hiển thị gợi ý "Tìm kiếm sách, tác giả, thể loại..." trước khi nhập.', boxes: [{ x: 31.8, y: 2.6, w: 49.5, h: 5.5 }] }
+        ]
+      },
+      {
+        id: 'v04', tab: 'Trang chủ (ĐG)', title: 'Trang chủ Độc giả (ReaderHomePanel)',
+        sub: 'Màn hình khởi đầu cho bạn đọc • Phiếu đang mượn + Sách mới nhập',
+        img: 'app_views/v04_reader_home.png',
+        patterns: [
+          { key: 'ch4:1. Global Navigation', how: 'Sidebar rút gọn đúng 4 mục dành cho Độc giả kèm nút "Thẻ Thư Viện" trên TopBar.', boxes: [{ x: 0, y: 0, w: 17.7, h: 100 }, { x: 17.7, y: 0, w: 82.3, h: 10.8 }] },
+          { key: 'ch4:2. Clear Entry Points', how: 'Nút "Khám phá kho sách" nổi bật ở trạng thái trống cùng nút "Thẻ Thư Viện" trên TopBar tạo lối vào rõ ràng cho bạn đọc mới.', boxes: [{ x: 53, y: 50.8, w: 11.4, h: 4 }, { x: 84.5, y: 2.8, w: 7.8, h: 4.8 }] },
+          { key: 'ch5:2. Center Stage', how: 'Vùng trung tâm hiển thị tình trạng sách đang mượn và lời kêu gọi "Khám phá kho sách" khi trống.', boxes: [{ x: 19.6, y: 24.5, w: 78, h: 33.7 }] },
+          { key: 'ch5:3. Titled Sections', how: 'Phân tách hai khu vực rõ ràng: "Sách bạn đang mượn" và "Sách mới nhập & Nổi bật".', boxes: [{ x: 19.6, y: 20.8, w: 78, h: 2.8 }, { x: 19.6, y: 62.5, w: 78, h: 4 }] },
+          { key: 'ch6:2. Hover Tools', how: 'Mỗi bìa sách ở băng chuyền bên dưới chỉ bật lớp phủ nút thao tác khi rê chuột vào.', boxes: [{ x: 19.5, y: 68, w: 78, h: 30 }] },
+          { key: 'ch5:1. Visual Framework', how: 'Bộ khung cố định toàn màn hình (Sidebar trái + TopBar trên + bảng màu hồng/kem, font Segoe UI và thẻ bo góc) giữ nhất quán xuyên suốt các trang, chỉ thay đổi phần nội dung vùng giữa.', boxes: [{ x: 0.4, y: 0.5, w: 99.2, h: 99 }] },
+          { key: 'ch8:5. Input Prompt', how: 'Thanh tìm kiếm toàn cục trên TopBar có chữ gợi ý "Tìm kiếm sách, tác giả, thể loại..." bên trong ô nhập.', boxes: [{ x: 31.8, y: 2.6, w: 51.3, h: 5.5 }] }
+        ]
+      },
+      {
+        id: 'v05', tab: 'Kho sách (Bảng)', title: 'Kho Sách — Tab Danh mục sách (BookCatalogView)',
+        sub: 'Kho sách → Tab 1 • Chế độ Bảng: tìm kiếm, lọc, sắp xếp & thao tác hàng loạt',
+        img: 'app_views/v05_catalog_books.png',
+        patterns: [
+          { key: 'ch4:1. Global Navigation', how: 'Sidebar cố định bên trái (mục Kho sách đang sáng) kết hợp TopBar toàn cục ở trên giữ nguyên xuyên suốt.', boxes: [{ x: 0, y: 0, w: 17.7, h: 100 }, { x: 17.7, y: 0, w: 82.3, h: 10.8 }] },
+          { key: 'ch5:1. Visual Framework', how: 'Bộ khung cố định toàn màn hình (Sidebar trái + TopBar trên + bảng màu hồng/kem, font Segoe UI và thẻ bo góc) giữ nhất quán xuyên suốt các trang, chỉ thay đổi phần nội dung vùng giữa.', boxes: [{ x: 0.4, y: 0.5, w: 99.2, h: 99 }] },
+          { key: 'ch5:2. Center Stage', how: 'Bảng danh mục sách chiếm trọn vùng trung tâm để thủ thư tra cứu và thao tác trực tiếp.', boxes: [{ x: 19.3, y: 31, w: 78.2, h: 61.5 }] },
+          { key: 'ch5:4. Card Stack (Tabs)', how: 'TabBar ngang chuyển đổi 3 màn hình con (Kho sách | Quản lý thể loại | Thùng rác & Khôi phục) ngay trong một vùng.', boxes: [{ x: 18.5, y: 11, w: 32, h: 6.6 }] },
+          { key: 'ch4:8. Breadcrumbs', how: 'Đường dẫn phân cấp "Trang chủ > Kho Sách" cho biết vị trí hiện tại và bấm quay về Trang chủ được.', boxes: [{ x: 19.5, y: 19.8, w: 11.5, h: 3.2 }] },
+          { key: 'ch6:5. Smart Menu Items', how: 'Nút "Xóa đã chọn (2)" tự động cập nhật số lượng đầu sách đang tích chọn trên bảng.', boxes: [{ x: 36, y: 33.8, w: 8.6, h: 4.6 }] },
+          { key: 'ch7:4. Dynamic Queries', how: 'Ô tìm kiếm debounce kết hợp 2 combobox lọc Thể loại & Tình trạng cập nhật bảng tức thì không cần nút Submit.', boxes: [{ x: 53.3, y: 33.3, w: 39.4, h: 5.5 }] },
+          { key: 'ch8:5. Input Prompt', how: 'Ô tìm kiếm trên TopBar và ô lọc bảng hiển thị gợi ý ngữ cảnh ("Tìm kiếm sách...", "Tìm theo tên sách, tác giả, mã...").', boxes: [{ x: 31.8, y: 2.6, w: 49.5, h: 5.5 }, { x: 53.3, y: 33.5, w: 17.2, h: 5 }] },
+          { key: 'ch8:9. Good Defaults', how: 'Hai bộ lọc mặc định ở "Tất cả thể loại", "Tất cả tình trạng" và bảng tự mở sẵn trang 1 (1–50 / 220 mục).', boxes: [{ x: 71, y: 33.5, w: 21.6, h: 5 }] },
+          { key: 'ch3:4. Alternative Views', how: 'Nút chuyển đổi góc phải lật cùng tập dữ liệu sách giữa chế độ Bảng và Lưới bìa sách.', boxes: [{ x: 93, y: 33.5, w: 2.8, h: 5 }] },
+          { key: 'ch7:8. Sortable Table', how: 'Bấm vào tiêu đề cột ("Tên sách ▲") để sắp xếp tăng/giảm dần kèm mũi tên chỉ chiều.', boxes: [{ x: 21, y: 40.2, w: 74.8, h: 4.5 }] },
+          { key: 'ch7:7. Row Striping', how: 'Tô nền xen kẽ trắng và hồng phấn nhạt giữa các hàng giúp dóng ngang bảng nhiều cột dễ dàng.', boxes: [{ x: 21, y: 44.7, w: 74.8, h: 39.5 }] },
+          { key: 'ch7:9. Jump to Item', how: 'Khi bảng đang được chọn, gõ nhanh ký tự đầu tên sách để nhảy thẳng con trỏ tới dòng tương ứng.', boxes: [{ x: 21, y: 44.7, w: 74.8, h: 13.8 }] },
+          { key: 'ch6:1. Button Groups', how: 'Cụm nút phân trang ở chân bảng và cặp nút biểu tượng Xóa / Sửa ở mỗi dòng thao tác được nhóm gọn cạnh nhau.', boxes: [{ x: 53.4, y: 86.8, w: 20.5, h: 4.4 }, { x: 90, y: 46.5, w: 4, h: 36 }] }
+        ]
+      },
+      {
+        id: 'v06', tab: 'Thể loại', title: 'Kho Sách — Tab Quản lý thể loại (CategoryManagementView)',
+        sub: 'Kho sách → Tab 2 • Quản lý danh mục thể loại sách',
+        img: 'app_views/v06_catalog_categories.png',
+        patterns: [
+          { key: 'ch4:1. Global Navigation', how: 'Sidebar trái và TopBar phía trên luôn cố định để chuyển nhanh sang các phân hệ khác.', boxes: [{ x: 0, y: 0, w: 17.7, h: 100 }, { x: 17.7, y: 0, w: 82.3, h: 10.8 }] },
+          { key: 'ch5:1. Visual Framework', how: 'Bộ khung cố định toàn màn hình (Sidebar trái + TopBar trên + bảng màu hồng/kem, font Segoe UI và thẻ bo góc) giữ nhất quán xuyên suốt các trang, chỉ thay đổi phần nội dung vùng giữa.', boxes: [{ x: 0.4, y: 0.5, w: 99.2, h: 99 }] },
+          { key: 'ch5:2. Center Stage', how: 'Bảng danh sách thể loại sách đặt tại trung tâm màn hình làm vùng tương tác chính.', boxes: [{ x: 19.5, y: 33.5, w: 77.8, h: 61.5 }] },
+          { key: 'ch5:4. Card Stack (Tabs)', how: 'Đang mở tab thứ 2 ("Quản lý thể loại") thuộc cụm Kho sách.', boxes: [{ x: 18.5, y: 11, w: 32, h: 6.6 }] },
+          { key: 'ch4:8. Breadcrumbs', how: 'Breadcrumbs hiển thị ngữ cảnh Trang chủ > Quản lý thể loại.', boxes: [{ x: 19.5, y: 19.8, w: 15, h: 3.2 }] },
+          { key: 'ch7:4. Dynamic Queries', how: 'Ô tìm kiếm tức thì lọc danh sách thể loại ngay khi gõ.', boxes: [{ x: 67.6, y: 20.1, w: 17, h: 5.1 }] },
+          { key: 'ch8:5. Input Prompt', how: 'Ô tìm kiếm TopBar và ô lọc "Lọc nhanh thể loại..." đều gắn chữ gợi ý mờ bên trong.', boxes: [{ x: 31.8, y: 2.6, w: 49.5, h: 5.5 }, { x: 67.6, y: 20.1, w: 17, h: 5.1 }] },
+          { key: 'ch7:7. Row Striping', how: 'Bảng thể loại tô sọc xen kẽ nhẹ nhàng.', boxes: [{ x: 21.2, y: 40.6, w: 74.5, h: 52.5 }] },
+          { key: 'ch7:8. Sortable Table', how: 'Tiêu đề cột bảng hỗ trợ nhấp để sắp xếp tăng/giảm.', boxes: [{ x: 21.2, y: 35.4, w: 74.5, h: 5.2 }] },
+          { key: 'ch7:9. Jump to Item', how: 'Gõ tên thể loại khi focus bảng để nhảy nhanh tới dòng khớp tiền tố.', boxes: [{ x: 21.2, y: 40.6, w: 74.5, h: 11.2 }] },
+          { key: 'ch6:1. Button Groups', how: 'Cặp nút biểu tượng Chỉnh sửa và Xóa được gom thành nhóm hành động gọn trong cột Thao tác mỗi hàng.', boxes: [{ x: 87.5, y: 41.5, w: 4.5, h: 51 }] }
+        ]
+      },
+      {
+        id: 'v07', tab: 'Thùng rác', title: 'Kho Sách — Tab Thùng rác & Khôi phục (TrashAndRestoreView)',
+        sub: 'Kho sách → Tab 3 • Khôi phục hoặc xóa vĩnh viễn đầu sách đã xóa mềm',
+        img: 'app_views/v07_catalog_trash.png',
+        patterns: [
+          { key: 'ch4:1. Global Navigation', how: 'Sidebar trái và TopBar trên giữ nguyên vị trí điều hướng toàn cục khi đang ở tab Thùng rác.', boxes: [{ x: 0, y: 0, w: 17.7, h: 100 }, { x: 17.7, y: 0, w: 82.3, h: 10.8 }] },
+          { key: 'ch5:1. Visual Framework', how: 'Bộ khung cố định toàn màn hình (Sidebar trái + TopBar trên + bảng màu hồng/kem, font Segoe UI và thẻ bo góc) giữ nhất quán xuyên suốt các trang, chỉ thay đổi phần nội dung vùng giữa.', boxes: [{ x: 0.4, y: 0.5, w: 99.2, h: 99 }] },
+          { key: 'ch5:4. Card Stack (Tabs)', how: 'Tab thứ 3 trong cụm Kho sách giữ nguyên thanh điều hướng phụ ở trên.', boxes: [{ x: 18.5, y: 11, w: 32, h: 6.6 }] },
+          { key: 'ch4:8. Breadcrumbs', how: 'Hiển thị đường dẫn phân cấp Trang chủ > Thùng rác & Khôi phục.', boxes: [{ x: 19.5, y: 19.8, w: 16, h: 3.2 }] },
+          { key: 'ch7:4. Dynamic Queries', how: 'Ô tìm kiếm tức thì lọc nhanh các đầu sách nằm trong thùng rác.', boxes: [{ x: 76.3, y: 20.1, w: 17.2, h: 5.1 }] },
+          { key: 'ch8:5. Input Prompt', how: 'Ô tìm kiếm TopBar và ô "Tìm sách đã xóa..." hiển thị văn bản gợi ý trước khi gõ.', boxes: [{ x: 31.8, y: 2.6, w: 49.5, h: 5.5 }, { x: 76.3, y: 20.1, w: 17.2, h: 5.1 }] },
+          { key: 'ch5:2. Center Stage', how: 'Vùng trung tâm dành trọn cho bảng đối chiếu & khôi phục sách đã xóa.', boxes: [{ x: 20, y: 30.3, w: 77.3, h: 64.7 }] }
+        ]
+      },
+      {
+        id: 'v08', tab: 'Bàn lưu hành (B2)', title: 'Mượn – Trả — Tab Bàn lưu hành Bước 2 (CirculationDeskView)',
+        sub: 'Mượn – Trả → Tab 1 • Quy trình Wizard 3 bước: Chọn hình thức mượn',
+        img: 'app_views/v08_circ_desk.png',
+        patterns: [
+          { key: 'ch4:1. Global Navigation', how: 'Sidebar trái (mục Mượn – Trả sáng) và TopBar trên luôn hiện diện xuyên suốt quy trình lập phiếu.', boxes: [{ x: 0, y: 0, w: 17.7, h: 100 }, { x: 17.7, y: 0, w: 82.3, h: 10.8 }] },
+          { key: 'ch5:1. Visual Framework', how: 'Bộ khung cố định toàn màn hình (Sidebar trái + TopBar trên + bảng màu hồng/kem, font Segoe UI và thẻ bo góc) giữ nhất quán xuyên suốt các trang, chỉ thay đổi phần nội dung vùng giữa.', boxes: [{ x: 0.4, y: 0.5, w: 99.2, h: 99 }] },
+          { key: 'ch5:2. Center Stage', how: 'Thẻ Wizard "Thông Tin Phiếu Mượn" chiếm trọn vùng trung tâm để nhân viên tập trung hoàn tất từng bước.', boxes: [{ x: 20, y: 36, w: 77.3, h: 59 }] },
+          { key: 'ch5:4. Card Stack (Tabs)', how: 'Chuyển đổi giữa 2 tác vụ lưu hành: Bàn lưu hành | Xử lý trả & Bồi hoàn.', boxes: [{ x: 18.5, y: 11, w: 22.5, h: 6.6 }] },
+          { key: 'ch4:7. Sequence Map', how: 'Thanh stepper ngang đánh dấu Bước 1 đã xong (tích xanh), Bước 2 đang làm (hồng), Bước 3 chờ.', boxes: [{ x: 20, y: 28, w: 77.3, h: 6.5 }] },
+          { key: 'ch3:5. Wizard', how: 'Chia tác vụ lập phiếu phức tạp thành 3 bước tuần tự với nút "← Quay lại" và "Tiếp tục →".', boxes: [{ x: 20, y: 36, w: 77.3, h: 59 }] },
+          { key: 'ch5:3. Titled Sections', how: 'Thẻ Wizard phân tách rõ tiêu đề khối "Thông Tin Phiếu Mượn" và khung tóm tắt dự kiến đóng khung bên dưới.', boxes: [{ x: 21.2, y: 38.5, w: 74.5, h: 6.5 }, { x: 21.2, y: 53.3, w: 74.5, h: 14 }] },
+          { key: 'ch8:8. Illustrated Choices', how: 'Hai nút chọn hình thức mượn ("Mang về nhà" / "Đọc tại chỗ") đi kèm biểu tượng sách và đồng hồ.', boxes: [{ x: 21.2, y: 46, w: 74.6, h: 6.2 }] },
+          { key: 'ch6:1. Button Groups', how: 'Nhóm 2 nút chọn loại hình mượn loại trừ lẫn nhau và cụm nút điều hướng bước ở chân thẻ.', boxes: [{ x: 21.2, y: 46, w: 74.6, h: 6.2 }, { x: 21, y: 88.5, w: 74.5, h: 6.2 }] },
+          { key: 'ch6:8. Cancelability', how: 'Nút làm mới/đặt lại (↻) ở chân Wizard cho phép hủy bỏ các thiết lập đang chọn dở để bắt đầu lại.', boxes: [{ x: 82, y: 89.2, w: 2.8, h: 4.8 }] },
+          { key: 'ch5:8. Diagonal Balance', how: 'Tiêu đề khối neo ở góc trên-trái đối xứng chéo với nút hành động chính "Tiếp tục →" ở góc dưới-phải thẻ.', boxes: [{ x: 21.2, y: 38.5, w: 22, h: 5 }, { x: 85.4, y: 89.2, w: 9.8, h: 4.8 }] },
+          { key: 'ch8:9. Good Defaults', how: 'Mặc định chọn sẵn "Mang về nhà (14 ngày)" và tính sẵn ngày lập / hạn trả dự kiến.', boxes: [{ x: 21.2, y: 53.3, w: 74.5, h: 14 }] },
+          { key: 'ch8:5. Input Prompt', how: 'Thanh tìm kiếm toàn cục trên TopBar hiển thị gợi ý "Tìm kiếm sách, tác giả, thể loại...".', boxes: [{ x: 31.8, y: 2.6, w: 49.5, h: 5.5 }] }
+        ]
+      },
+      {
+        id: 'v09', tab: 'Trả & Bồi hoàn', title: 'Mượn – Trả — Tab Xử lý trả & Bồi hoàn (ReturnAndCompensationView)',
+        sub: 'Mượn – Trả → Tab 2 • Tiếp nhận hoàn trả, đánh giá tình trạng & tính phí',
+        img: 'app_views/v09_circ_return.png',
+        patterns: [
+          { key: 'ch4:1. Global Navigation', how: 'Thanh điều hướng bên trái (sidebar) và thanh công cụ trên cùng (TopBar) giữ nguyên xuyên suốt toàn bộ ứng dụng.', boxes: [{ x: 0, y: 0, w: 17.7, h: 100 }, { x: 17.7, y: 0, w: 82.3, h: 10.8 }] },
+          { key: 'ch5:1. Visual Framework', how: 'Bộ khung cố định toàn màn hình (Sidebar trái + TopBar trên + bảng màu hồng/kem, font Segoe UI và thẻ bo góc) giữ nhất quán xuyên suốt các trang, chỉ thay đổi phần nội dung vùng giữa.', boxes: [{ x: 0.4, y: 0.5, w: 99.2, h: 99 }] },
+          { key: 'ch5:4. Card Stack (Tabs)', how: 'Tab thứ 2 trong cụm Mượn – Trả.', boxes: [{ x: 19.3, y: 12.2, w: 21, h: 5.3 }] },
+          { key: 'ch4:7. Sequence Map', how: 'Thanh Sequence Map hiển thị 3 bước: Bạn đọc → Chọn sách → Tình trạng.', boxes: [{ x: 19.1, y: 28, w: 77.8, h: 6.2 }] },
+          { key: 'ch3:5. Wizard', how: 'Điều phối quy trình nhận trả nhiều bước với nút "← Quay lại" và xác nhận hoàn tất.', boxes: [{ x: 19.1, y: 36, w: 33.4, h: 59.8 }] },
+          { key: 'ch5:3. Titled Sections', how: 'Phân tách rõ các khối bằng tiêu đề ("Tiếp Nhận Hoàn Trả", "Thông Tin Phiếu Mượn", "Nghĩa Vụ Tài Chính").', boxes: [{ x: 19.1, y: 36, w: 33.4, h: 59.8 }, { x: 54.5, y: 37, w: 41.7, h: 21 }, { x: 54.5, y: 59.5, w: 41.7, h: 15 }] },
+          { key: 'ch5:10. Responsive Disclosure', how: 'Khi đổi tình trạng cuốn sách sang "Mất sách", khung Nghĩa vụ tài chính lập tức mở chi tiết tiền phạt bồi thường.', boxes: [{ x: 54.5, y: 59.5, w: 41.7, h: 15 }] },
+          { key: 'ch6:6. Preview', how: 'Khung Thông tin phiếu mượn & Nghĩa vụ tài chính tính trước số tiền phải thu theo thời gian thực trước khi bấm xác nhận.', boxes: [{ x: 53.8, y: 36, w: 43.1, h: 39 }] },
+          { key: 'ch6:1. Button Groups', how: 'Cụm nút hành động ở góc dưới-phải gồm nút Làm mới và nút xác nhận thu phạt.', boxes: [{ x: 74.8, y: 87.8, w: 20.4, h: 5.6 }] },
+          { key: 'ch6:4. Prominent "Done" Button', how: 'Nút "THU PHẠT & XÁC NHẬN" màu hồng đậm nổi bật ở góc dưới-phải để chốt giao dịch.', boxes: [{ x: 78.5, y: 87.8, w: 16.7, h: 5.6 }] },
+          { key: 'ch6:5. Smart Menu Items', how: 'Nút hoàn tất đổi nhãn sang "THU PHẠT & XÁC NHẬN" (hoặc "XÁC NHẬN TRẢ SÁCH") tùy vào việc có phát sinh phí hay không.', boxes: [{ x: 78.5, y: 87.8, w: 16.7, h: 5.6 }] },
+          { key: 'ch6:8. Cancelability', how: 'Nút làm mới (↻) bên cạnh nút xác nhận cho phép đặt lại bản nháp kiểm tra trả sách trước khi lưu.', boxes: [{ x: 75, y: 88.2, w: 2.8, h: 4.8 }] },
+          { key: 'ch5:8. Diagonal Balance', how: 'Tiêu đề ở góc trên-trái và nút xác nhận hành động chính đặt ở góc dưới-phải.', boxes: [{ x: 19.5, y: 20, w: 28.5, h: 4.5 }, { x: 78.5, y: 87.8, w: 16.7, h: 5.6 }] },
+          { key: 'ch8:5. Input Prompt', how: 'Ô tìm kiếm toàn cục trên TopBar hiển thị gợi ý "Tìm kiếm sách, tác giả, thể loại...".', boxes: [{ x: 32.5, y: 5.5, w: 48.5, h: 4.8 }] }
+        ]
+      },
+      {
+        id: 'v10', tab: 'Độc giả & Thẻ', title: 'Hồ sơ độc giả & Quản lý thẻ (PatronManagementView)',
+        sub: 'Quản lý thông tin bạn đọc, gia hạn/khóa thẻ thư viện điện tử',
+        img: 'app_views/v10_patrons.png',
+        patterns: [
+          { key: 'ch4:1. Global Navigation', how: 'Sidebar điều hướng bên trái (đang chọn "Hồ sơ độc giả & Thẻ") và TopBar phía trên.', boxes: [{ x: 0, y: 0, w: 17.7, h: 100 }, { x: 17.7, y: 0, w: 82.3, h: 10.8 }] },
+          { key: 'ch5:1. Visual Framework', how: 'Bộ khung cố định toàn màn hình (Sidebar trái + TopBar trên + bảng màu hồng/kem, font Segoe UI và thẻ bo góc) giữ nhất quán xuyên suốt các trang, chỉ thay đổi phần nội dung vùng giữa.', boxes: [{ x: 0.4, y: 0.5, w: 99.2, h: 99 }] },
+          { key: 'ch4:8. Breadcrumbs', how: 'Đường dẫn Trang chủ > Hồ sơ độc giả & Quản lý thẻ.', boxes: [{ x: 19.5, y: 14.8, w: 18.5, h: 2.8 }] },
+          { key: 'ch7:4. Dynamic Queries', how: 'Ô tìm kiếm debounce 300ms kết hợp bộ lọc trạng thái thẻ cập nhật bảng ngay lập tức.', boxes: [{ x: 67, y: 15, w: 29.9, h: 5.8 }] },
+          { key: 'ch8:5. Input Prompt', how: 'Văn bản gợi ý trong ô tìm kiếm toàn cục và ô tìm độc giả ("Tìm theo tên, email, số thẻ...").', boxes: [{ x: 32.5, y: 5.5, w: 48.5, h: 4.8 }, { x: 67.3, y: 15.5, w: 18.5, h: 4.8 }] },
+          { key: 'ch8:9. Good Defaults', how: 'Bộ lọc trạng thái mặc định chọn sẵn "Tất cả thẻ" để hiển thị đầy đủ danh sách ngay khi mở màn hình.', boxes: [{ x: 86, y: 15.5, w: 10.6, h: 4.8 }] },
+          { key: 'ch7:8. Sortable Table', how: 'Cho phép bấm tiêu đề cột để sắp xếp danh sách bạn đọc.', boxes: [{ x: 19.1, y: 30, w: 77.8, h: 5.2 }] },
+          { key: 'ch7:7. Row Striping', how: 'Các hàng thông tin bạn đọc được tô sọc xen kẽ nhẹ nhàng.', boxes: [{ x: 19.1, y: 35.2, w: 77.8, h: 58.3 }] },
+          { key: 'ch7:9. Jump to Item', how: 'Gõ ký tự tên bạn đọc khi focus vào bảng để nhảy nhanh tới dòng khớp.', boxes: [{ x: 19.1, y: 35.2, w: 77.8, h: 11.8 }] },
+          { key: 'ch6:1. Button Groups', how: 'Cụm nút thao tác trên mỗi dòng bạn đọc (Sửa, Cấp/Gia hạn thẻ, Khóa/Mở).', boxes: [{ x: 83.5, y: 35.5, w: 9, h: 57.5 }] }
+        ]
+      },
+      {
+        id: 'v11', tab: 'Thống kê (Hover)', title: 'Báo Cáo & Thống Kê Định Kỳ (ReportsDashboardView)',
+        sub: 'Biểu đồ xu hướng 7 ngày (Datatips), bộ lọc nâng cao & xuất Excel/In',
+        img: 'app_views/v11_reports.png',
+        patterns: [
+          { key: 'ch4:1. Global Navigation', how: 'Sidebar điều hướng (đang chọn "Thống kê thư viện") và TopBar cố định.', boxes: [{ x: 0, y: 0, w: 17.7, h: 100 }, { x: 17.7, y: 0, w: 82.3, h: 10.8 }] },
+          { key: 'ch5:1. Visual Framework', how: 'Bộ khung cố định toàn màn hình (Sidebar trái + TopBar trên + bảng màu hồng/kem, font Segoe UI và thẻ bo góc) giữ nhất quán xuyên suốt các trang, chỉ thay đổi phần nội dung vùng giữa.', boxes: [{ x: 0.4, y: 0.5, w: 99.2, h: 99 }] },
+          { key: 'ch4:8. Breadcrumbs', how: 'Hiển thị đường dẫn Trang chủ > Thống kê thư viện.', boxes: [{ x: 19.5, y: 14.8, w: 14.5, h: 2.8 }] },
+          { key: 'ch5:3. Titled Sections', how: 'Khối biểu đồ có tiêu đề rõ ràng "XU HƯỚNG MƯỢN SÁCH & DOANH THU PHẠT" kèm chú giải.', boxes: [{ x: 49, y: 22.5, w: 47.9, h: 21.3 }] },
+          { key: 'ch7:12. Multi-Y Graph', how: 'TrendChartPanel dùng chung trục X (ngày) với 2 trục Y: trái là Lượt mượn (cột), phải là Tiền phạt (đường).', boxes: [{ x: 49, y: 22.5, w: 47.9, h: 21.3 }] },
+          { key: 'ch7:2. Datatips', how: 'Khi rê chuột lên cột ngày, hộp nổi tối màu hiện chi tiết Ngày, Lượt mượn và Tiền phạt.', boxes: [{ x: 85.2, y: 28.8, w: 8.6, h: 7.7 }] },
+          { key: 'ch7:3. Data Spotlight', how: 'Cột ngày 24/12 đang trỏ được làm nổi bật rõ nét trong khi các cột còn lại tự làm mờ đi.', boxes: [{ x: 52, y: 28, w: 41.8, h: 15 }] },
+          { key: 'ch3:6. Extras on Demand', how: 'Nút "Bộ lọc nâng cao" cho phép ẩn/hiện dải bộ lọc phụ bên dưới.', boxes: [{ x: 49.2, y: 45.6, w: 8.8, h: 5 }] },
+          { key: 'ch5:10. Responsive Disclosure', how: 'Đổi loại báo cáo ở dropdown sẽ tự động thay đổi các trường lọc phù hợp ngay tại chỗ.', boxes: [{ x: 19.1, y: 52, w: 61.8, h: 5.8 }] },
+          { key: 'ch7:4. Dynamic Queries', how: 'Dải bộ lọc kết hợp ô tìm kiếm, dropdown hình thức/trạng thái và khoảng ngày cập nhật bảng tức thì.', boxes: [{ x: 19.1, y: 52, w: 61.8, h: 5.8 }] },
+          { key: 'ch6:8. Cancelability', how: 'Nút "Đặt lại" cho phép xóa nhanh toàn bộ điều kiện lọc đang áp dụng.', boxes: [{ x: 75.3, y: 52.5, w: 5.2, h: 4.6 }] },
+          { key: 'ch6:1. Button Groups', how: 'Cụm 3 nút hành động bên phải thanh lọc: Cập nhật trạng thái, Xuất Excel (.xlsx), In báo cáo.', boxes: [{ x: 87.3, y: 45.6, w: 9.6, h: 5 }] },
+          { key: 'ch7:8. Sortable Table', how: 'Tiêu đề các cột bảng thống kê hỗ trợ nhấp để sắp xếp dữ liệu.', boxes: [{ x: 19.1, y: 59.5, w: 77.8, h: 4.3 }] },
+          { key: 'ch7:7. Row Striping', how: 'Bảng dữ liệu thống kê tô sọc xen kẽ giúp đọc ngang qua nhiều cột ngày/trạng thái.', boxes: [{ x: 19.1, y: 63.8, w: 77.8, h: 32 }] },
+          { key: 'ch8:5. Input Prompt', how: 'Gợi ý nhập liệu trên ô tìm kiếm TopBar, ô tìm phiếu ("Bạn đọc, mã phiếu...") và trường ngày.', boxes: [{ x: 32.5, y: 5.5, w: 48.5, h: 4.8 }, { x: 24.5, y: 52.5, w: 13.5, h: 4.6 }, { x: 60.5, y: 52.5, w: 14.3, h: 4.6 }] },
+          { key: 'ch8:7. Dropdown Chooser', how: 'Ô khoảng ngày gắn DatePicker xổ ra bảng lịch trực quan để chọn ngày bắt đầu và kết thúc.', boxes: [{ x: 60.5, y: 52.5, w: 14.3, h: 4.6 }] },
+          { key: 'ch8:9. Good Defaults', how: 'Mặc định chọn sẵn "1. Thống kê lượt mượn - trả" và bộ lọc "Tất cả" khi vừa vào trang.', boxes: [{ x: 26.2, y: 45.8, w: 18.2, h: 4.6 }] }
+        ]
+      },
+      {
+        id: 'v12', tab: 'Phân quyền', title: 'Quản trị hệ thống — Tab Tài khoản & Phân quyền (UserRoleManagementView)',
+        sub: 'Quản trị → Tab 1 • Quản lý tài khoản nhân viên & RBAC (chỉ Admin)',
+        img: 'app_views/v12_admin_rbac.png',
+        patterns: [
+          { key: 'ch4:1. Global Navigation', how: 'Sidebar điều hướng (đang chọn "Quản trị hệ thống") và TopBar cố định.', boxes: [{ x: 0, y: 0, w: 17.7, h: 100 }, { x: 17.7, y: 0, w: 82.3, h: 10.8 }] },
+          { key: 'ch5:1. Visual Framework', how: 'Bộ khung cố định toàn màn hình (Sidebar trái + TopBar trên + bảng màu hồng/kem, font Segoe UI và thẻ bo góc) giữ nhất quán xuyên suốt các trang, chỉ thay đổi phần nội dung vùng giữa.', boxes: [{ x: 0.4, y: 0.5, w: 99.2, h: 99 }] },
+          { key: 'ch5:4. Card Stack (Tabs)', how: 'TabBar chuyển đổi giữa Tài khoản & Phân quyền (RBAC) và Cài đặt quy định.', boxes: [{ x: 19.5, y: 12.2, w: 27, h: 5.3 }] },
+          { key: 'ch4:8. Breadcrumbs', how: 'Breadcrumbs chỉ đường Trang chủ > Tài khoản & Phân quyền.', boxes: [{ x: 19.5, y: 20, w: 21.5, h: 2.8 }] },
+          { key: 'ch7:4. Dynamic Queries', how: 'Tìm kiếm tên/email và lọc theo vai trò cập nhật bảng tài khoản tức thì.', boxes: [{ x: 21, y: 43.5, w: 41.5, h: 5.3 }] },
+          { key: 'ch8:5. Input Prompt', how: 'Gợi ý tìm kiếm trên TopBar và ô lọc tài khoản ("Tìm kiếm theo tên đăng nhập, họ tên, email, SĐT...").', boxes: [{ x: 32.5, y: 5.5, w: 48.5, h: 4.8 }, { x: 21.2, y: 43.8, w: 26.2, h: 4.7 }] },
+          { key: 'ch8:9. Good Defaults', how: 'Mặc định chọn sẵn "Tất cả vai trò" để hiển thị toàn bộ danh sách tài khoản.', boxes: [{ x: 47.8, y: 43.8, w: 14.4, h: 4.7 }] },
+          { key: 'ch7:8. Sortable Table', how: 'Hàng tiêu đề cột (Vai trò, Tên đăng nhập, Họ và tên...) hỗ trợ sắp xếp bảng.', boxes: [{ x: 21, y: 50.5, w: 74, h: 5 }] },
+          { key: 'ch7:7. Row Striping', how: 'Bảng danh sách nhân viên tô màu xen kẽ rõ ràng.', boxes: [{ x: 21, y: 55.5, w: 74, h: 38 }] },
+          { key: 'ch6:1. Button Groups', how: 'Nhóm nút thao tác nhanh trên từng dòng tài khoản (Đổi quyền, Đặt lại mật khẩu, Khóa).', boxes: [{ x: 85, y: 56, w: 8.5, h: 37.5 }] }
+        ]
+      },
+      {
+        id: 'v13', tab: 'Cài đặt QĐ', title: 'Quản trị hệ thống — Tab Cài đặt quy định (SystemSettingsView)',
+        sub: 'Quản trị → Tab 2 • Chỉnh sửa tham số nghiệp vụ thư viện trực tiếp',
+        img: 'app_views/v13_admin_settings.png',
+        patterns: [
+          { key: 'ch4:1. Global Navigation', how: 'Sidebar điều hướng (đang chọn "Quản trị hệ thống") và TopBar cố định.', boxes: [{ x: 0, y: 0, w: 17.7, h: 100 }, { x: 17.7, y: 0, w: 82.3, h: 10.8 }] },
+          { key: 'ch5:1. Visual Framework', how: 'Bộ khung cố định toàn màn hình (Sidebar trái + TopBar trên + bảng màu hồng/kem, font Segoe UI và thẻ bo góc) giữ nhất quán xuyên suốt các trang, chỉ thay đổi phần nội dung vùng giữa.', boxes: [{ x: 0.4, y: 0.5, w: 99.2, h: 99 }] },
+          { key: 'ch5:4. Card Stack (Tabs)', how: 'Đang ở tab thứ 2 ("Cài đặt quy định") của khu vực Quản trị hệ thống.', boxes: [{ x: 18, y: 11, w: 30, h: 6.6 }] },
+          { key: 'ch4:8. Breadcrumbs', how: 'Hiển thị đường dẫn Trang chủ > Cài đặt quy định.', boxes: [{ x: 19.5, y: 19.5, w: 23, h: 3.5 }] },
+          { key: 'ch5:9. Property Sheet', how: 'Bảng cấu hình 3 cột (Mã Tham Số | Giá Trị Quy Định | Mô Tả Nghiệp Vụ) cho phép sửa giá trị trực tiếp trên dòng.', boxes: [{ x: 19, y: 31, w: 78, h: 64.5 }] },
+          { key: 'ch7:8. Sortable Table', how: 'Hàng tiêu đề cột (Mã Tham Số, Giá Trị Quy Định, Mô Tả Nghiệp Vụ) hỗ trợ sắp xếp.', boxes: [{ x: 19.3, y: 31.5, w: 77.5, h: 5 }] },
+          { key: 'ch7:7. Row Striping', how: 'Các dòng tham số cấu hình tô nền xen kẽ trắng và xanh nhạt giúp dóng ngang chính xác.', boxes: [{ x: 19.3, y: 36.5, w: 77.5, h: 58.5 }] },
+          { key: 'ch6:1. Button Groups', how: 'Gom nhóm 3 nút điều khiển cấu hình: Hủy Thay Đổi, Tải lại, Lưu Thay Đổi.', boxes: [{ x: 73.5, y: 20, w: 23.5, h: 5.5 }] },
+          { key: 'ch6:8. Cancelability', how: 'Nút "Hủy Thay Đổi" cho phép khôi phục ngay toàn bộ giá trị gốc nếu người dùng đổi ý.', boxes: [{ x: 73.8, y: 20, w: 9.2, h: 5.5 }] },
+          { key: 'ch6:4. Prominent "Done" Button', how: 'Nút "Lưu Thay Đổi" màu chủ đạo nổi bật ở cuối cụm thao tác.', boxes: [{ x: 86.5, y: 20, w: 10.2, h: 5.5 }] },
+          { key: 'ch8:4. Input Hints', how: 'Dòng hướng dẫn thao tác ngay dưới tiêu đề: "Nhấp đúp vào cột Giá Trị Quy Định để sửa hàng loạt, sau đó nhấn Lưu Thay Đổi".', boxes: [{ x: 19.5, y: 27.2, w: 38, h: 2.5 }] },
+          { key: 'ch8:5. Input Prompt', how: 'Gợi ý nhập liệu trong ô tìm kiếm toàn cục trên TopBar.', boxes: [{ x: 32.5, y: 5.5, w: 48.5, h: 4.8 }] }
+        ]
+      },
+      {
+        id: 'v14', tab: 'Hộp thư góp ý', title: 'Hộp Thư Góp Ý & Đánh Giá Dịch Vụ (FeedbackManagementView)',
+        sub: 'Xem danh sách góp ý song song chi tiết và xử lý nhanh',
+        img: 'app_views/v14_feedback.png',
+        patterns: [
+          { key: 'ch4:1. Global Navigation', how: 'Sidebar điều hướng (đang chọn "Hộp thư góp ý") và TopBar cố định.', boxes: [{ x: 0, y: 0, w: 17.7, h: 100 }, { x: 17.7, y: 0, w: 82.3, h: 10.8 }] },
+          { key: 'ch5:1. Visual Framework', how: 'Bộ khung cố định toàn màn hình (Sidebar trái + TopBar trên + bảng màu hồng/kem, font Segoe UI và thẻ bo góc) giữ nhất quán xuyên suốt các trang, chỉ thay đổi phần nội dung vùng giữa.', boxes: [{ x: 0.4, y: 0.5, w: 99.2, h: 99 }] },
+          { key: 'ch4:8. Breadcrumbs', how: 'Đường dẫn Trang chủ > Hộp thư góp ý.', boxes: [{ x: 19.5, y: 14.5, w: 23, h: 3.5 }] },
+          { key: 'ch3:1. Two-Panel Selector', how: 'Hiển thị đồng thời bảng danh sách góp ý bên trái và nội dung chi tiết góp ý đang chọn bên phải.', boxes: [{ x: 19, y: 30, w: 78, h: 65.5 }] },
+          { key: 'ch5:6. Movable Panels', how: 'Thanh chia JSplitPane ở giữa cho phép người dùng kéo-thả thay đổi độ rộng giữa hai khung.', boxes: [{ x: 65, y: 30, w: 2, h: 65.5 }] },
+          { key: 'ch7:4. Dynamic Queries', how: 'Tìm kiếm theo tiêu đề/nội dung và lọc trạng thái cập nhật danh sách góp ý tức thì.', boxes: [{ x: 19.5, y: 25, w: 35, h: 5 }] },
+          { key: 'ch7:8. Sortable Table', how: 'Hàng tiêu đề cột (Mã, Bạn Đọc, Tiêu Đề...) hỗ trợ nhấp để sắp xếp danh sách.', boxes: [{ x: 19.5, y: 32, w: 45.5, h: 4.5 }] },
+          { key: 'ch7:7. Row Striping', how: 'Bảng danh sách góp ý bên trái tô sọc xen kẽ trắng và tím nhạt.', boxes: [{ x: 19.5, y: 36.5, w: 45.5, h: 24.5 }] },
+          { key: 'ch6:4. Prominent "Done" Button', how: 'Nút "Đánh Dấu Đã Xử Lý #3" màu chủ đạo nổi bật ở đáy khung chi tiết để hoàn tất xử lý góp ý.', boxes: [{ x: 67.5, y: 88, w: 28.5, h: 5.5 }] },
+          { key: 'ch6:5. Smart Menu Items', how: 'Nút xử lý tự đổi nhãn theo đúng mã góp ý đang chọn: "Đánh Dấu Đã Xử Lý #3".', boxes: [{ x: 67.5, y: 88, w: 28.5, h: 5.5 }] },
+          { key: 'ch5:8. Diagonal Balance', how: 'Tiêu đề màn hình ở trên-trái và nút xử lý chính đặt ở góc dưới-phải.', boxes: [{ x: 19.5, y: 17.8, w: 28.5, h: 4 }, { x: 67.5, y: 88, w: 28.5, h: 5.5 }] },
+          { key: 'ch8:5. Input Prompt', how: 'Văn bản gợi ý trong ô tìm kiếm TopBar và ô lọc góp ý ("Tìm tiêu đề, bạn đọc, nội dung...").', boxes: [{ x: 32.5, y: 5.5, w: 48.5, h: 4.8 }, { x: 19.8, y: 26, w: 21.5, h: 4.2 }] },
+          { key: 'ch8:9. Good Defaults', how: 'Mặc định lọc "Tất cả trạng thái" và chọn sẵn dòng đầu tiên (#3) để hiển thị ngay nội dung chi tiết.', boxes: [{ x: 41.6, y: 26, w: 12.6, h: 4.2 }, { x: 67, y: 32, w: 29.5, h: 55 }] }
+        ]
+      },
+      {
+        id: 'v15', tab: 'Phiếu của tôi', title: 'Phiếu Mượn Của Tôi (ReaderMyLoansView)',
+        sub: 'Phiếu mượn của tôi → Tab 1 • Theo dõi hạn trả, gia hạn hoặc nộp phạt',
+        img: 'app_views/v15_reader_loans.png',
+        patterns: [
+          { key: 'ch4:1. Global Navigation', how: 'Sidebar rút gọn dành cho Độc giả (đang chọn "Phiếu mượn của tôi") và TopBar kèm nút "Thẻ Thư Viện".', boxes: [{ x: 0, y: 0, w: 17.7, h: 100 }, { x: 17.7, y: 0, w: 82.3, h: 10.8 }] },
+          { key: 'ch5:1. Visual Framework', how: 'Bộ khung cố định toàn màn hình (Sidebar trái + TopBar trên + bảng màu hồng/kem, font Segoe UI và thẻ bo góc) giữ nhất quán xuyên suốt các trang, chỉ thay đổi phần nội dung vùng giữa.', boxes: [{ x: 0.4, y: 0.5, w: 99.2, h: 99 }] },
+          { key: 'ch5:4. Card Stack (Tabs)', how: 'TabBar của Độc giả chuyển qua lại giữa "Phiếu mượn đang giữ" và "Đăng ký mượn mới".', boxes: [{ x: 18, y: 11, w: 26, h: 6.6 }] },
+          { key: 'ch4:8. Breadcrumbs', how: 'Hiển thị đường dẫn Trang chủ > Phiếu mượn của tôi.', boxes: [{ x: 19.5, y: 19.5, w: 15, h: 3.5 }] },
+          { key: 'ch7:4. Dynamic Queries', how: 'Ô tìm kiếm mã phiếu/tên sách và bộ lọc trạng thái cập nhật bảng tức thì.', boxes: [{ x: 67, y: 20, w: 27, h: 5 }] },
+          { key: 'ch8:5. Input Prompt', how: 'Gợi ý nhập liệu trên TopBar và ô lọc phiếu ("Tìm mã phiếu hoặc tên sách...").', boxes: [{ x: 32.5, y: 5.5, w: 48.5, h: 4.8 }, { x: 67.3, y: 20.3, w: 15.5, h: 4.4 }] },
+          { key: 'ch8:9. Good Defaults', how: 'Mặc định chọn "Tất cả" để hiển thị toàn bộ lịch sử phiếu mượn của độc giả.', boxes: [{ x: 83.2, y: 20.3, w: 10.5, h: 4.4 }] },
+          { key: 'ch7:7. Row Striping', how: 'Bảng phiếu mượn tô sọc xen kẽ trắng và hồng nhạt.', boxes: [{ x: 21, y: 40.5, w: 74.8, h: 12.5 }] },
+          { key: 'ch7:8. Sortable Table', how: 'Hỗ trợ nhấp vào tiêu đề cột để sắp xếp theo ngày mượn / hạn trả.', boxes: [{ x: 21, y: 35.5, w: 74.8, h: 5 }] }
+        ]
+      },
+      {
+        id: 'v16', tab: 'Đăng ký mượn', title: 'Đăng Ký Mượn Sách Online (ReaderBorrowRegistrationView)',
+        sub: 'Phiếu mượn của tôi → Tab 2 • Chọn sách & hình thức mượn để giữ sách',
+        img: 'app_views/v16_reader_borrow.png',
+        patterns: [
+          { key: 'ch4:1. Global Navigation', how: 'Sidebar Độc giả và TopBar cố định xuyên suốt.', boxes: [{ x: 0, y: 0, w: 17.7, h: 100 }, { x: 17.7, y: 0, w: 82.3, h: 10.8 }] },
+          { key: 'ch5:1. Visual Framework', how: 'Bộ khung cố định toàn màn hình (Sidebar trái + TopBar trên + bảng màu hồng/kem, font Segoe UI và thẻ bo góc) giữ nhất quán xuyên suốt các trang, chỉ thay đổi phần nội dung vùng giữa.', boxes: [{ x: 0.4, y: 0.5, w: 99.2, h: 99 }] },
+          { key: 'ch5:4. Card Stack (Tabs)', how: 'Tab thứ 2 trong khu vực Phiếu mượn của tôi.', boxes: [{ x: 18, y: 11, w: 26, h: 6.6 }] },
+          { key: 'ch3:1. Two-Panel Selector', how: 'Chia đôi 2 cột đồng thời: bên trái chọn đầu sách từ danh sách tìm kiếm, bên phải xem chi tiết & xác nhận đăng ký.', boxes: [{ x: 19, y: 25, w: 78, h: 70 }] },
+          { key: 'ch5:3. Titled Sections', how: 'Chia rõ hai phần được đánh số và đặt tiêu đề: "1. Tìm & Chọn đầu sách muốn mượn" và "2. Thông tin đăng ký & Xác nhận".', boxes: [{ x: 19.5, y: 28.5, w: 38, h: 4.5 }, { x: 59.5, y: 28.5, w: 37, h: 4.5 }] },
+          { key: 'ch5:8. Diagonal Balance', how: 'Thông tin độc giả ở góc trên-trái tạo thế cân bằng chéo với nút xác nhận chính ở góc dưới-phải.', boxes: [{ x: 19, y: 19.5, w: 20, h: 4 }, { x: 60, y: 90.5, w: 35.5, h: 4.5 }] },
+          { key: 'ch7:4. Dynamic Queries', how: 'Gõ tên sách/tác giả vào ô tìm kiếm bên trái để lọc danh sách ngay lập tức.', boxes: [{ x: 20.5, y: 33, w: 36, h: 5 }] },
+          { key: 'ch7:7. Row Striping', how: 'Danh sách đầu sách bên trái tô màu nền xen kẽ trắng và xám nhạt giữa các hàng.', boxes: [{ x: 20.5, y: 39.5, w: 36, h: 55.5 }] },
+          { key: 'ch8:5. Input Prompt', how: 'Gợi ý trong ô tìm kiếm TopBar, ô tìm sách và ô ghi chú.', boxes: [{ x: 32.5, y: 5.5, w: 48.5, h: 4.8 }, { x: 20.8, y: 33.5, w: 35.4, h: 4.3 }, { x: 60.3, y: 75.2, w: 35.8, h: 3.8 }] },
+          { key: 'ch8:8. Illustrated Choices', how: 'Nút chọn "Mượn về nhà" và "Đọc tại chỗ" có biểu tượng trực quan đi kèm.', boxes: [{ x: 60, y: 57.5, w: 27, h: 5 }] },
+          { key: 'ch6:1. Button Groups', how: 'Nhóm 2 nút chọn loại trừ lẫn nhau ("Về nhà (14 ngày)" và "Tại chỗ (Trong ngày)").', boxes: [{ x: 60, y: 57.5, w: 27, h: 5 }] },
+          { key: 'ch8:9. Good Defaults', how: 'Chọn sẵn đầu sách đầu tiên, mã cuốn khả dụng đầu tiên ("MS0221-C01") và hình thức mặc định "Về nhà (14 ngày)".', boxes: [{ x: 60.3, y: 50.5, w: 36, h: 12 }] },
+          { key: 'ch6:6. Preview', how: 'Hiển thị trước ngày mượn và hạn trả dự kiến ngay trên khung xác nhận bên phải.', boxes: [{ x: 60, y: 63.5, w: 35.5, h: 9.5 }] },
+          { key: 'ch8:10. Same-Page Error Messages', how: 'Cảnh báo lỗi trạng thái thẻ hiển thị trực tiếp bằng chữ đỏ ngay trên nút xác nhận kèm huy hiệu "Chưa Có Thẻ".', boxes: [{ x: 60, y: 87.8, w: 36, h: 2.5 }, { x: 76.5, y: 20, w: 5.6, h: 2.8 }] },
+          { key: 'ch6:4. Prominent "Done" Button', how: 'Nút "XÁC NHẬN ĐĂNG KÝ MƯỢN" nổi bật ở đáy cột phải.', boxes: [{ x: 60, y: 90.5, w: 35.5, h: 4.5 }] }
+        ]
+      },
+      {
+        id: 'v17', tab: 'Kho sách (Lưới)', title: 'Kho Sách — Chế độ Lưới & Liquid Layout (BookCatalogView)',
+        sub: 'Kho sách → Tab 1 • Bố cục lưới bìa sách co giãn theo cửa sổ & Hover Tools',
+        img: 'app_views/v17_catalog_grid.png',
+        patterns: [
+          { key: 'ch5:1. Visual Framework', how: 'Bộ khung cố định toàn màn hình (Sidebar trái + TopBar trên + bảng màu hồng/kem, font Segoe UI và thẻ bo góc) giữ nhất quán xuyên suốt các trang, chỉ thay đổi phần nội dung vùng giữa.', boxes: [{ x: 0.4, y: 0.5, w: 99.2, h: 99 }] },
+          { key: 'ch4:1. Global Navigation', how: 'Thanh điều hướng dọc cố định bên trái và TopBar trên cùng giữ nguyên xuyên suốt toàn ứng dụng.', boxes: [{ x: 0, y: 0, w: 17.7, h: 100 }, { x: 17.7, y: 0, w: 82.3, h: 10.8 }] },
+          { key: 'ch5:4. Card Stack (Tabs)', how: 'Thanh thẻ chuyển đổi giữa Kho sách, Quản lý thể loại và Thùng rác & Khôi phục.', boxes: [{ x: 19.5, y: 12, w: 29.5, h: 5.5 }] },
+          { key: 'ch4:8. Breadcrumbs', how: 'Đường dẫn phân cấp "Trang chủ > Kho Sách" giúp định vị vị trí hiện tại.', boxes: [{ x: 19.8, y: 20.2, w: 11.5, h: 2.2 }] },
+          { key: 'ch5:3. Titled Sections', how: 'Khu vực "Tất cả sách (220 đầu sách)" được đóng khung rõ ràng với tiêu đề, thanh công cụ lọc và lưới bìa sách.', boxes: [{ x: 18.8, y: 31.5, w: 79.5, h: 60.5 }] },
+          { key: 'ch6:5. Smart Menu Items', how: 'Nút "Xóa đã chọn (2)" tự động cập nhật số lượng mục đang được chọn theo ngữ cảnh.', boxes: [{ x: 35.8, y: 34.3, w: 8.6, h: 3.8 }] },
+          { key: 'ch7:4. Dynamic Queries', how: 'Thanh tìm kiếm và bộ lọc tức thì theo tên/tác giả/mã, thể loại và tình trạng.', boxes: [{ x: 53, y: 34, w: 39.2, h: 4.2 }] },
+          { key: 'ch3:4. Alternative Views', how: 'Nút chuyển đổi chế độ hiển thị giữa dạng Danh sách (List) và dạng Lưới bìa sách (Grid).', boxes: [{ x: 92.6, y: 34, w: 2.6, h: 4 }] },
+          { key: 'ch5:11. Liquid Layout', how: 'Lưới thẻ bìa sách 6 cột tự co giãn (wrap & reflow), lấp đầy không gian ngang khả dụng của vùng làm việc.', boxes: [{ x: 20, y: 41.5, w: 76, h: 42.5 }] },
+          { key: 'ch6:2. Hover Tools', how: 'Khi di chuột vào thẻ sách đầu tiên ("Đế Chế Đệ Nhị"), lớp phủ hiện ra hai nút thao tác nhanh "Xem chi tiết" và "Mượn sách" ngay trên bìa.', boxes: [{ x: 22.8, y: 42.5, w: 9.2, h: 21.5 }] }
+        ]
+      },
+      {
+        id: 'v18', tab: 'Modal Chi tiết sách', title: 'Modal Chi Tiết Sách (BookDetailModalPanel)',
+        sub: 'Hộp thoại xem chi tiết sách • Khám phá nhánh liên quan (Intriguing Branches)',
+        img: 'app_views/v18_book_detail_modal.png',
+        patterns: [
+          { key: 'ch4:6. Modal Panel', how: 'Hộp thoại nổi "Chi Tiết Sách" nằm giữa màn hình trên nền mờ, khóa tương tác bên ngoài để tập trung vào đầu sách đang xem.', boxes: [{ x: 22.5, y: 5.5, w: 55, h: 93.5 }] },
+          { key: 'ch4:10. Escape Hatch', how: 'Nút đóng "×" ở góc trên bên phải hộp thoại bị khóa điều hướng cho phép thoát an toàn về Kho sách.', boxes: [{ x: 72.8, y: 7.8, w: 2.4, h: 3.8 }] },
+          { key: 'ch3:7. Intriguing Branches', how: 'Khu vực "Khám phá thêm:" với hai nhãn gợi ý "Cùng tác giả: Isaac Asimov" và "Cùng thể loại: Khoa học viễn tưởng" dẫn sang các nhánh tra cứu liên quan.', boxes: [{ x: 24.5, y: 80.2, w: 38.5, h: 3.8 }] },
+          { key: 'ch5:4. Card Stack (Tabs)', how: 'Ba thẻ nội dung "Tóm tắt nội dung", "Vị trí Kệ sách & Tồn kho" và "Đánh giá & Bình luận" giúp phân tách thông tin chi tiết gọn gàng.', boxes: [{ x: 24, y: 35, w: 35.5, h: 4.5 }] },
+          { key: 'ch5:3. Titled Sections', how: 'Khối nội dung có tiêu đề "Tóm tắt nội dung tác phẩm:" tách biệt rõ ràng bên trong thẻ đang mở.', boxes: [{ x: 24.2, y: 40.5, w: 51.5, h: 15 }] },
+          { key: 'ch6:4. Prominent "Done" Button', how: 'Nút hành động chính "Lập Phiếu Mượn" màu hồng nổi bật ở góc dưới bên phải hộp thoại.', boxes: [{ x: 58.3, y: 85.5, w: 16.5, h: 4.8 }] }
+        ]
+      },
+      {
+        id: 'v19', tab: 'Modal Thêm/Sửa sách', title: 'Modal Thêm / Sửa Sách (BookFormModalPanel)',
+        sub: 'Hộp thoại biểu mẫu nhập liệu • Căn lề Trái/Phải & Giá trị mặc định hợp lý',
+        img: 'app_views/v19_book_form_modal.png',
+        patterns: [
+          { key: 'ch4:6. Modal Panel', how: 'Hộp thoại biểu mẫu "+ Thêm Sách Mới" đặt giữa màn hình trên nền làm mờ, khóa thao tác bên ngoài.', boxes: [{ x: 30.2, y: 18.8, w: 39.6, h: 65 }] },
+          { key: 'ch4:10. Escape Hatch', how: 'Nút đóng "×" ở góc trên phải và nút "Cancel" cho phép thoát khỏi hộp thoại modal an toàn.', boxes: [{ x: 65.2, y: 21.8, w: 2.2, h: 3.5 }, { x: 61.8, y: 78, w: 5.4, h: 3.2 }] },
+          { key: 'ch6:8. Cancelability', how: 'Nút "Cancel" và nút "×" cho phép hủy bỏ thao tác thêm/sửa sách đang nhập dở mà không lưu thay đổi.', boxes: [{ x: 65.2, y: 21.8, w: 2.2, h: 3.5 }, { x: 61.8, y: 78, w: 5.4, h: 3.2 }] },
+          { key: 'ch5:7. Right/Left Alignment', how: 'Nhãn trường căn lề phải ("Tên đầu sách (*):", "Thể loại:", "Tác giả (*):", ...) thẳng trục với các ô nhập liệu căn lề trái.', boxes: [{ x: 40.5, y: 28, w: 28, h: 47.5 }] },
+          { key: 'ch8:5. Input Prompt', how: 'Gợi ý mẫu trực tiếp bên trong ô nhập liệu ("VD: Lập trình Java căn bản" và "Tên tác giả chính").', boxes: [{ x: 50.3, y: 28.2, w: 18, h: 14.5 }] },
+          { key: 'ch8:7. Dropdown Chooser', how: 'Ô "Ngày nhập kho" gắn DatePicker xổ xuống bảng lịch trực quan để chọn ngày.', boxes: [{ x: 50.3, y: 70.6, w: 18, h: 4.5 }] },
+          { key: 'ch8:9. Good Defaults', how: 'Điền sẵn các giá trị mặc định hợp lý gồm Giá bìa 150000, Số lượng 3, tiền tố ISBN 978-604- và Ngày nhập kho.', boxes: [{ x: 50.3, y: 55.2, w: 18, h: 19.8 }] },
+          { key: 'ch6:1. Button Groups', how: 'Cặp nút xác nhận "Ok" và hủy "Cancel" được nhóm cạnh nhau ở góc dưới bên phải biểu mẫu.', boxes: [{ x: 55.8, y: 77.8, w: 11.6, h: 3.5 }] },
+          { key: 'ch6:4. Prominent "Done" Button', how: 'Nút "Ok" được nhấn viền hồng nổi bật để phân biệt hành động hoàn tất chính với nút "Cancel".', boxes: [{ x: 55.9, y: 77.9, w: 5.5, h: 3.2 }] }
+        ]
+      },
+      {
+        id: 'v20', tab: 'Bàn lưu hành (B3)', title: 'Mượn – Trả — Tab Bàn lưu hành Bước 3 (Autocompletion)',
+        sub: 'Mượn – Trả → Tab 1 Bước 3 • Gợi ý tự động mã vạch / tên sách tức thì',
+        img: 'app_views/v20_circ_step3_auto.png',
+        patterns: [
+          { key: 'ch5:1. Visual Framework', how: 'Bộ khung cố định toàn màn hình (Sidebar trái + TopBar trên + bảng màu hồng/kem, font Segoe UI và thẻ bo góc) giữ nhất quán xuyên suốt các trang, chỉ thay đổi phần nội dung vùng giữa.', boxes: [{ x: 0.4, y: 0.5, w: 99.2, h: 99 }] },
+          { key: 'ch4:1. Global Navigation', how: 'Thanh điều hướng dọc bên trái đánh dấu mục "Mượn – Trả" và TopBar cố định.', boxes: [{ x: 0, y: 0, w: 17.7, h: 100 }, { x: 17.7, y: 0, w: 82.3, h: 10.8 }] },
+          { key: 'ch5:4. Card Stack (Tabs)', how: 'Hai thẻ chuyển đổi giữa "Bàn lưu hành" và "Xử lý trả & Bồi hoàn".', boxes: [{ x: 19.8, y: 12.2, w: 21.5, h: 5.2 }] },
+          { key: 'ch4:7. Sequence Map', how: 'Thanh tiến trình 3 bước (✓ Thẻ bạn đọc → ✓ Hình thức → 3 Chọn sách) cho biết vị trí hiện tại.', boxes: [{ x: 19.8, y: 29.2, w: 77.5, h: 5.2 }] },
+          { key: 'ch3:5. Wizard', how: 'Toàn bộ quy trình lập phiếu mượn từng bước gồm thanh bước, khu vực thao tác bước 3 và thanh nút điều hướng.', boxes: [{ x: 19.8, y: 29.2, w: 77.5, h: 65.5 }] },
+          { key: 'ch5:3. Titled Sections', how: 'Hai thẻ nội dung có tiêu đề rõ ràng đặt song song: "Thông Tin Phiếu Mượn" và "Sách Chuẩn Bị Mượn 0 cuốn".', boxes: [{ x: 19.8, y: 36.2, w: 77.5, h: 50.5 }] },
+          { key: 'ch8:6. Autocompletion', how: 'Khi gõ "ms" vào ô Bước 3, danh sách gợi ý tự động thả xuống hiển thị các đầu sách khớp kèm số lượng khả dụng.', boxes: [{ x: 21.2, y: 46.2, w: 27.3, h: 30 }] },
+          { key: 'ch8:4. Input Hints', how: 'Dòng hướng dẫn thao tác "Nhập tên hoặc mã sách ở Bước 3 bên trái rồi nhấn Enter..." và lưu ý giới hạn sách.', boxes: [{ x: 58, y: 64.5, w: 32, h: 3 }, { x: 52.5, y: 83.2, w: 29, h: 2.2 }] },
+          { key: 'ch6:1. Button Groups', how: 'Nhóm nút hành động ở góc dưới bên phải gồm nút làm mới (↻) và nút "✓ XÁC NHẬN".', boxes: [{ x: 80.2, y: 88.8, w: 15.2, h: 5.8 }] },
+          { key: 'ch6:4. Prominent "Done" Button', how: 'Nút "✓ XÁC NHẬN" màu hồng kích thước lớn ở góc dưới bên phải nổi bật hơn hẳn các nút phụ.', boxes: [{ x: 84, y: 89.2, w: 11.2, h: 5 }] },
+          { key: 'ch5:8. Diagonal Balance', how: 'Tiêu đề khối nhập liệu ở góc trên-trái đối xứng chéo với nút "✓ XÁC NHẬN" ở góc dưới-phải.', boxes: [{ x: 21, y: 38, w: 22, h: 5 }, { x: 84, y: 89.2, w: 11.2, h: 5 }] },
+          { key: 'ch6:8. Cancelability', how: 'Nút làm mới/đặt lại (↻) cho phép hủy bỏ bản nháp phiếu mượn đang soạn để nhập lại từ đầu.', boxes: [{ x: 80.5, y: 89.2, w: 2.8, h: 4.8 }] }
+        ]
+      },
+      {
+        id: 'v21', tab: 'Modal Xác nhận mượn', title: 'Modal Xác Nhận Phiếu Mượn (BorrowConfirmModal)',
+        sub: 'Hộp thoại tóm tắt & xem trước thông tin phiếu trước khi lưu',
+        img: 'app_views/v21_circ_confirm_modal.png',
+        patterns: [
+          { key: 'ch4:6. Modal Panel', how: 'Hộp thoại nổi "Xác Nhận Thông Tin Phiếu Mượn" phủ nền mờ ở giữa màn hình, khóa tương tác nền để kiểm tra trước khi lưu.', boxes: [{ x: 28.4, y: 19.2, w: 43.2, h: 64.1 }] },
+          { key: 'ch6:6. Preview', how: 'Khối xem trước toàn bộ thông tin phiếu mượn (bạn đọc, mã thẻ, hình thức, ngày lập/hạn trả và danh sách sách).', boxes: [{ x: 28.4, y: 26.8, w: 43.2, h: 45.4 }] },
+          { key: 'ch8:9. Good Defaults', how: 'Hiển thị sẵn giá trị mặc định hợp lý cho Hình thức mượn (14 ngày) và Ngày lập / Hạn trả.', boxes: [{ x: 50, y: 34, w: 12.5, h: 5.5 }] },
+          { key: 'ch5:3. Titled Sections', how: 'Tiêu đề phân mục "Danh sách sách (0 cuốn):" tách biệt phần thông tin độc giả phía trên với bảng sách bên dưới.', boxes: [{ x: 29.5, y: 42.2, w: 41, h: 30 }] },
+          { key: 'ch6:4. Prominent "Done" Button', how: 'Nút hành động chính "Xác nhận" màu hồng đậm nổi bật ở góc dưới bên phải modal.', boxes: [{ x: 61.1, y: 74.5, w: 9.5, h: 4.6 }] },
+          { key: 'ch4:10. Escape Hatch', how: 'Nút "Hủy" (cùng nút "×" ở góc trên phải) giúp thoát khỏi hộp thoại modal bị khóa điều hướng.', boxes: [{ x: 53.1, y: 74.5, w: 7, h: 4.6 }] },
+          { key: 'ch6:8. Cancelability', how: 'Nút "Hủy" cho phép ngắt ngang thao tác xác nhận lưu phiếu mượn để quay lại chỉnh sửa.', boxes: [{ x: 53.1, y: 74.5, w: 7, h: 4.6 }] },
+          { key: 'ch6:1. Button Groups', how: 'Nhóm 2 nút "Hủy" và "Xác nhận" đặt cạnh nhau ở chân modal.', boxes: [{ x: 53.1, y: 74.5, w: 17.5, h: 4.6 }] }
+        ]
+      },
+      {
+        id: 'v22', tab: 'Thống kê (Brushing)', title: 'Thống Kê — Data Brushing & Lọc Đồng Bộ (ReportsDashboardView)',
+        sub: 'Chọn cột ngày 24/12 trên biểu đồ để lọc đồng bộ bảng chi tiết bên dưới',
+        img: 'app_views/v22_reports_brushing.png',
+        patterns: [
+          { key: 'ch4:1. Global Navigation', how: 'Thanh điều hướng dọc bên trái với mục "Thống kê thư viện" được tô sáng và TopBar cố định.', boxes: [{ x: 0, y: 0, w: 17.7, h: 100 }, { x: 17.7, y: 0, w: 82.3, h: 10.8 }] },
+          { key: 'ch5:1. Visual Framework', how: 'Bộ khung cố định toàn màn hình (Sidebar trái + TopBar trên + bảng màu hồng/kem, font Segoe UI và thẻ bo góc) giữ nhất quán xuyên suốt các trang, chỉ thay đổi phần nội dung vùng giữa.', boxes: [{ x: 0.4, y: 0.5, w: 99.2, h: 99 }] },
+          { key: 'ch4:8. Breadcrumbs', how: 'Đường dẫn phân cấp "Trang chủ > Thống kê thư viện" ngay phía trên tiêu đề báo cáo.', boxes: [{ x: 19.9, y: 15, w: 13.5, h: 2.3 }] },
+          { key: 'ch5:2. Center Stage', how: 'Vùng làm việc chính bên phải sidebar hiển thị toàn bộ thẻ KPI, biểu đồ xu hướng và bảng chi tiết.', boxes: [{ x: 19.8, y: 14.5, w: 78.2, h: 72 }] },
+          { key: 'ch7:3. Data Spotlight', how: 'Trên biểu đồ, cột ngày 24/12 đang chọn được làm nổi bật rõ nét trong khi các cột ngày khác làm mờ nhẹ để giữ bối cảnh so sánh.', boxes: [{ x: 52, y: 28, w: 41.8, h: 15 }] },
+          { key: 'ch7:12. Multi-Y Graph', how: 'Biểu đồ XU HƯỚNG MƯỢN SÁCH & DOANH THU PHẠT kết hợp 2 trục tung (Lượt mượn và Tiền phạt).', boxes: [{ x: 49.5, y: 23, w: 48, h: 21.8 }] },
+          { key: 'ch5:3. Titled Sections', how: 'Khối biểu đồ và các vùng chức năng được đóng khung với tiêu đề rõ ràng.', boxes: [{ x: 49.5, y: 23, w: 48, h: 21.8 }] },
+          { key: 'ch7:5. Data Brushing', how: 'Chọn cột 24/12 trên biểu đồ (highlight nền hồng) làm nổi bật dữ liệu ngày đó và đồng bộ lọc bảng bên dưới.', boxes: [{ x: 20, y: 28, w: 77.5, h: 32.5 }] },
+          { key: 'ch8:7. Dropdown Chooser', how: 'Ô khoảng ngày gắn DatePicker xổ ra bảng lịch trực quan để chọn ngày lọc báo cáo.', boxes: [{ x: 60.5, y: 52.5, w: 14.3, h: 4.6 }] },
+          { key: 'ch8:9. Good Defaults', how: 'Đặt sẵn báo cáo mặc định ("1. Thống kê lượt mượn - trả") và các bộ lọc ở trạng thái Tất cả.', boxes: [{ x: 27.6, y: 46.1, w: 18.2, h: 4.1 }] },
+          { key: 'ch3:6. Extras on Demand', how: 'Nút "Bộ lọc nâng cao" bật/tắt hàng bộ lọc chi tiết chỉ khi người dùng có nhu cầu lọc sâu.', boxes: [{ x: 49.4, y: 45.9, w: 9.9, h: 4.5 }] },
+          { key: 'ch6:1. Button Groups', how: 'Nhóm 3 nút công cụ tác vụ đặt sát nhau ở góc phải thanh điều khiển.', boxes: [{ x: 86.7, y: 45.9, w: 10.1, h: 4.5 }] },
+          { key: 'ch7:4. Dynamic Queries', how: 'Hàng Bộ lọc gồm ô tìm kiếm, 2 dropdown, bộ chọn khoảng ngày và nút Đặt lại cập nhật bảng kết quả tức thì.', boxes: [{ x: 20, y: 51.8, w: 61.5, h: 5.5 }] },
+          { key: 'ch8:5. Input Prompt', how: 'Chữ gợi ý mờ "Bạn đọc, mã phiếu..." bên trong ô nhập tìm kiếm của bộ lọc.', boxes: [{ x: 25, y: 52.5, w: 12.8, h: 3.9 }] },
+          { key: 'ch7:7. Row Striping', how: 'Bảng dữ liệu tô nền xen kẽ trắng và hồng nhạt giữa các dòng phiếu mượn.', boxes: [{ x: 20, y: 60.4, w: 77.5, h: 25.5 }] }
+        ]
+      },
+      {
+        id: 'v23', tab: 'Modal Hồ sơ', title: 'Modal Thông Tin Tài Khoản & Đổi Mật Khẩu (UserProfileModal)',
+        sub: 'Hộp thoại hồ sơ cá nhân • Căn lề Trái/Phải & Phân mục rõ ràng',
+        img: 'app_views/v23_user_profile_modal.png',
+        patterns: [
+          { key: 'ch4:6. Modal Panel', how: 'Hộp thoại nổi "Thông Tin Tài Khoản" nằm trên lớp phủ tối ở giữa màn hình, khóa thao tác bên ngoài.', boxes: [{ x: 32.3, y: 16.5, w: 35.4, h: 70.3 }] },
+          { key: 'ch5:3. Titled Sections', how: 'Tiêu đề "Đổi Mật Khẩu Tài Khoản" tách biệt phần thông tin định danh ở trên với biểu mẫu mật khẩu ở dưới.', boxes: [{ x: 33.5, y: 39.8, w: 33, h: 31.8 }] },
+          { key: 'ch5:7. Right/Left Alignment', how: 'Biểu mẫu căn lề phải cho các nhãn ("Mật khẩu hiện tại:", "Mật khẩu mới:", ...) và căn thẳng lề trái cho 3 ô nhập liệu.', boxes: [{ x: 37.5, y: 50.8, w: 26.8, h: 15 }] },
+          { key: 'ch8:5. Input Prompt', how: 'Văn bản gợi ý mờ bên trong 3 trường nhập ("Mật khẩu đang dùng", "Tối thiểu 8 ký tự", "Nhập lại mật khẩu mới").', boxes: [{ x: 46.2, y: 50.8, w: 18.1, h: 15 }] },
+          { key: 'ch6:4. Prominent "Done" Button', how: 'Nút "Cập Nhật Mật Khẩu" nổi bật bên dưới biểu mẫu để xác nhận lưu mật khẩu mới.', boxes: [{ x: 53.3, y: 67.3, w: 11, h: 3.7 }] },
+          { key: 'ch4:10. Escape Hatch', how: 'Nút "Đóng" (cùng nút "×" ở góc trên phải) cho phép thoát hộp thoại modal bị khóa điều hướng an toàn.', boxes: [{ x: 50.4, y: 81.2, w: 15.7, h: 4.1 }] },
+          { key: 'ch6:8. Cancelability', how: 'Nút "Đóng" cho phép hủy thao tác đổi mật khẩu đang nhập dở mà không lưu thay đổi.', boxes: [{ x: 50.4, y: 81.2, w: 15.7, h: 4.1 }] },
+          { key: 'ch6:1. Button Groups', how: 'Cặp nút "Đăng Xuất" và "Đóng" đặt ngang hàng ở chân modal.', boxes: [{ x: 33.8, y: 81.2, w: 32.4, h: 4.1 }] }
+        ]
+      },
+      {
+        id: 'v24', tab: 'Modal VietQR', title: 'Modal Thanh Toán Phí Phạt Qua VietQR (VietQrModal)',
+        sub: 'Hộp thoại thanh toán QR • Chỉ báo tiến trình chờ đối soát & Xem trước CK',
+        img: 'app_views/v24_vietqr_modal.png',
+        patterns: [
+          { key: 'ch4:6. Modal Panel', how: 'Hộp thoại nổi "Thanh Toán Phí Phạt Qua VietQR" đặt trên nền mờ tối ở giữa màn hình, khóa tương tác bên ngoài.', boxes: [{ x: 30.6, y: 7.7, w: 38.8, h: 86.2 }] },
+          { key: 'ch6:6. Preview', how: 'Hiển thị trước số tiền cần thu (50.000 đ), mã QR MB Bank và đầy đủ thông tin chuyển khoản đối soát trước khi xác nhận.', boxes: [{ x: 32.5, y: 17.5, w: 35, h: 65.5 }] },
+          { key: 'ch6:7. Progress Indicator', how: 'Dòng trạng thái "Chế độ quầy: Thủ thư đối soát và xác nhận thu tiền." báo hiệu bước chờ đối soát giao dịch tại quầy.', boxes: [{ x: 39.8, y: 83.4, w: 20.4, h: 2.1 }] },
+          { key: 'ch6:4. Prominent "Done" Button', how: 'Nút "Ok" có viền hồng đậm nổi bật để xác nhận hoàn tất thu tiền phạt.', boxes: [{ x: 55.5, y: 89.2, w: 5.5, h: 2.8 }] },
+          { key: 'ch4:10. Escape Hatch', how: 'Nút "Cancel" (cùng nút "×" ở góc trên phải) giúp thoát hộp thoại thanh toán bị khóa điều hướng.', boxes: [{ x: 61.5, y: 89.2, w: 5.5, h: 2.8 }] },
+          { key: 'ch6:8. Cancelability', how: 'Nút "Cancel" cho phép ngắt ngang quy trình chờ đối soát thanh toán và đóng modal an toàn.', boxes: [{ x: 61.5, y: 89.2, w: 5.5, h: 2.8 }] },
+          { key: 'ch6:1. Button Groups', how: 'Cặp nút "Ok" và "Cancel" đặt cạnh nhau ở góc dưới bên phải modal.', boxes: [{ x: 55.5, y: 89.2, w: 11.5, h: 2.8 }] }
+        ]
+      }
+    ];
+
+    const xrayImg = document.getElementById('xrayImg');
+    const xrayOverlay = document.getElementById('xrayOverlay');
+    const xrayPatList = document.getElementById('xrayPatList');
+    const xrayDetail = document.getElementById('xrayDetail');
+    const xrayViewTabs = document.getElementById('xrayViewTabs');
+    let xrayViewIdx = 0;
+    let xrayPinnedIdx = 0;
+    let xrayHoverIdx = -1;
+    let xrayShowAll = false;
+
+    function getXrayDisplayIdx() {
+      return xrayHoverIdx >= 0 ? xrayHoverIdx : xrayPinnedIdx;
+    }
+
+    function updateXrayHighlight() {
+      const v = XIMILIB_VIEWS[xrayViewIdx];
+      const activeIdx = getXrayDisplayIdx();
+      xrayOverlay.querySelectorAll('.xray-box').forEach(b => {
+        b.classList.toggle('is-active', Number(b.dataset.pidx) === activeIdx);
+      });
+      xrayPatList.querySelectorAll('.xray-pat-btn').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.pidx) === activeIdx);
+      });
+      renderXrayDetail(v.patterns[activeIdx]);
+    }
+
+    function renderXrayDetail(item) {
+      if (!item) { xrayDetail.innerHTML = ''; return; }
+      const p = PATTERNS.find(x => `${x.ch}:${x.name}` === item.key);
+      if (!p) return;
+      const chObj = CHAPTERS.find(c => c.id === p.ch);
+      const cleanTitle = p.name.replace(/^\d+\.\s*/, '');
+
+      xrayDetail.innerHTML = `
+        <div class="xray-detail-head">
+          <div>
+            <div class="row" style="margin-bottom:4px">
+              <span class="card-group">${chObj ? chObj.short : p.ch}</span>
+              <span class="card-group">${p.group}</span>
+            </div>
+            <h4 class="xray-detail-title">${cleanTitle}</h4>
+          </div>
+        </div>
+        <div class="xray-detail-how"><strong>Trong màn hình này:</strong> ${item.how}</div>
+        <p class="xray-detail-txt"><strong>Lý thuyết:</strong> ${p.desc}</p>
+        <p class="xray-detail-txt"><strong>Lưu ý phân biệt:</strong> ${p.confusion}</p>
+        <div class="row" style="justify-content:flex-end;margin-top:2px">
+          <button type="button" id="xrayJumpCardBtn" class="btn-sm btn-primary">Xem thẻ &amp; demo gốc →</button>
+        </div>
+      `;
+
+      document.getElementById('xrayJumpCardBtn').onclick = () => {
+        jumpToPattern(item.key);
+      };
+    }
+
+    function renderXrayPatList() {
+      const v = XIMILIB_VIEWS[xrayViewIdx];
+      const activeIdx = getXrayDisplayIdx();
+      xrayPatList.innerHTML = v.patterns.map((item, idx) => {
+        const p = PATTERNS.find(x => `${x.ch}:${x.name}` === item.key);
+        const cleanTitle = p ? p.name.replace(/^\d+\.\s*/, '') : item.key;
+        const chTag = item.key.split(':')[0].replace('ch', 'C');
+        return `<button type="button" class="xray-pat-btn ${idx === activeIdx ? 'active' : ''}" data-pidx="${idx}">${chTag} · ${cleanTitle}</button>`;
+      }).join('');
+
+      xrayPatList.querySelectorAll('.xray-pat-btn').forEach(btn => {
+        const idx = Number(btn.dataset.pidx);
+        btn.onmouseenter = () => { xrayHoverIdx = idx; updateXrayHighlight(); };
+        btn.onmouseleave = () => { xrayHoverIdx = -1; updateXrayHighlight(); };
+        btn.onclick = () => { xrayPinnedIdx = idx; xrayHoverIdx = -1; updateXrayHighlight(); };
+      });
+    }
+
+    function renderXrayView() {
+      const v = XIMILIB_VIEWS[xrayViewIdx];
+      xrayPinnedIdx = 0;
+      xrayHoverIdx = -1;
+
+      const uniqueXrayCount = new Set(XIMILIB_VIEWS.flatMap(view => view.patterns.map(pt => pt.key))).size;
+      const totalAppRefs = Object.keys(XIMILIB_REFS).length;
+      document.getElementById('xrayMainTitle').textContent = `Soi App XimiLib — ${XIMILIB_VIEWS.length} màn hình · ${uniqueXrayCount} / ${totalAppRefs} patterns`;
+      document.getElementById('xrayViewCounter').textContent = `${xrayViewIdx + 1} / ${XIMILIB_VIEWS.length}`;
+      document.getElementById('xrayViewTitle').textContent = v.title;
+      document.getElementById('xrayViewSub').textContent = `${v.sub} • ${v.patterns.length} patterns`;
+      xrayImg.src = v.img;
+      xrayImg.alt = v.title;
+
+      xrayViewTabs.innerHTML = XIMILIB_VIEWS.map((item, i) =>
+        `<button type="button" class="xray-view-tab ${i === xrayViewIdx ? 'active' : ''}" data-vidx="${i}">${i + 1}. ${item.tab}</button>`
+      ).join('');
+      xrayViewTabs.querySelectorAll('.xray-view-tab').forEach(t => {
+        t.onclick = () => { xrayViewIdx = Number(t.dataset.vidx); renderXrayView(); };
+      });
+
+      xrayOverlay.classList.toggle('show-all', xrayShowAll);
+      const sortedBoxes = v.patterns.flatMap((item, idx) => {
+        const p = PATTERNS.find(x => `${x.ch}:${x.name}` === item.key);
+        const cleanTitle = p ? p.name.replace(/^\d+\.\s*/, '') : item.key;
+        return item.boxes.map(b => ({ idx, cleanTitle, b, area: b.w * b.h }));
+      }).sort((a, b) => b.area - a.area);
+      xrayOverlay.innerHTML = sortedBoxes.map(({ idx, cleanTitle, b }, rank) =>
+        `<div class="xray-box" data-pidx="${idx}" data-near-top="${b.y < 8 ? 'true' : 'false'}" style="left:${b.x}%;top:${b.y}%;width:${b.w}%;height:${b.h}%;z-index:${10 + rank}"><span class="xray-box-tag">${cleanTitle}</span></div>`
+      ).join('');
+
+      xrayOverlay.querySelectorAll('.xray-box').forEach(box => {
+        const idx = Number(box.dataset.pidx);
+        box.onmouseenter = () => { xrayHoverIdx = idx; updateXrayHighlight(); };
+        box.onmouseleave = () => { xrayHoverIdx = -1; updateXrayHighlight(); };
+        box.onclick = () => { xrayPinnedIdx = idx; xrayHoverIdx = -1; updateXrayHighlight(); };
+      });
+
+      renderXrayPatList();
+      updateXrayHighlight();
+    }
+
+    document.getElementById('xrayBtn').onclick = () => {
+      setPageMode(pageMode === 'xray' ? 'patterns' : 'xray');
+    };
+    document.getElementById('xrayBackBtn').onclick = () => setPageMode('patterns');
+    document.getElementById('xrayPrev').onclick = () => {
+      xrayViewIdx = (xrayViewIdx - 1 + XIMILIB_VIEWS.length) % XIMILIB_VIEWS.length;
+      renderXrayView();
+    };
+    document.getElementById('xrayNext').onclick = () => {
+      xrayViewIdx = (xrayViewIdx + 1) % XIMILIB_VIEWS.length;
+      renderXrayView();
+    };
+    const xrayShowAllBtn = document.getElementById('xrayShowAll');
+    xrayShowAllBtn.onclick = () => {
+      xrayShowAll = !xrayShowAll;
+      xrayShowAllBtn.classList.toggle('btn-primary', xrayShowAll);
+      xrayShowAllBtn.textContent = xrayShowAll ? 'Đang hiện tất cả khung' : 'Hiện tất cả khung';
+      xrayOverlay.classList.toggle('show-all', xrayShowAll);
+    };
+
     document.addEventListener('keydown', (e) => {
-      if (fcModal.classList.contains('open')) {
-        if (e.key === 'Escape') { closeFlashcard(); return; }
-        if (e.key === ' ' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
-          e.preventDefault();
-          if (!fcFlipped) flipFlashcard();
-          return;
-        }
-        if (fcFlipped && (e.key === '1' || e.key === 'ArrowLeft')) { e.preventDefault(); gradeFlashcard(false); return; }
-        if (fcFlipped && (e.key === '2' || e.key === 'ArrowRight')) { e.preventDefault(); gradeFlashcard(true); return; }
-        return;
+      if (pageMode === 'xray' && !settingsModal.classList.contains('open') && !lightbox.classList.contains('open')) {
+        if (e.key === 'Escape') { setPageMode('patterns'); return; }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); document.getElementById('xrayPrev').click(); return; }
+        if (e.key === 'ArrowRight') { e.preventDefault(); document.getElementById('xrayNext').click(); return; }
       }
       if (e.key === 'Escape' && settingsModal.classList.contains('open')) {
         closeSettings();

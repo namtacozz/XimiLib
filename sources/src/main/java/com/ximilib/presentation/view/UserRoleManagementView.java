@@ -337,7 +337,7 @@ public class UserRoleManagementView extends BaseViewPanel {
             "CREATE_STAFF_MODAL",
             "Cấp Tài Khoản Nhân Viên Thư Viện Mới",
             wrap,
-            SimpleModalBorder.OK_CANCEL_OPTION,
+            UiModalHelper.cancelConfirmOptions("Hủy", "Tạo tài khoản"),
             (controller, action) -> {
                 if (action == SimpleModalBorder.OK_OPTION) {
                     String username = txtUser.getText().trim();
@@ -395,7 +395,7 @@ public class UserRoleManagementView extends BaseViewPanel {
             "CHANGE_ROLE_MODAL",
             "Phân Quyền Vai Trò RBAC",
             p,
-            SimpleModalBorder.OK_CANCEL_OPTION,
+            UiModalHelper.cancelConfirmOptions("Hủy", "Lưu vai trò"),
             (controller, action) -> {
                 if (action == SimpleModalBorder.OK_OPTION) {
                     int sel = cmb.getSelectedIndex();
@@ -423,6 +423,8 @@ public class UserRoleManagementView extends BaseViewPanel {
             this,
             "Xác nhận thay đổi trạng thái",
             "Bạn có chắc muốn " + actionPrompt + " tài khoản [" + user.getUsername() + "] không?",
+            "Hủy",
+            actionPrompt,
             () -> {
                 try {
                     authService.toggleUserStatus(user.getUserId(), nextState);
@@ -468,7 +470,7 @@ public class UserRoleManagementView extends BaseViewPanel {
             "RESET_PASS_MODAL",
             "Đặt Lại Mật Khẩu",
             p,
-            SimpleModalBorder.OK_CANCEL_OPTION,
+            UiModalHelper.cancelConfirmOptions("Hủy", "Đặt lại mật khẩu"),
             (controller, action) -> {
                 if (action == SimpleModalBorder.OK_OPTION) {
                     String pass = new String(txtNewPass.getPassword()).trim();

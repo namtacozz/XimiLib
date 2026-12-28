@@ -772,6 +772,8 @@ public class BookCatalogView extends BaseViewPanel {
             this,
             "Xác Nhận Xóa Sách",
             "Bạn có chắc chắn muốn chuyển sách \"" + book.getTitle() + "\" vào Thùng rác (Xóa mềm)?",
+            "Hủy",
+            "Xóa sách",
             () -> {
                 SwingWorker<Void, Void> deleteWorker = new SwingWorker<>() {
                     @Override
@@ -827,6 +829,8 @@ public class BookCatalogView extends BaseViewPanel {
             this,
             "Xác Nhận Xóa Hàng Loạt",
             "Bạn có chắc chắn muốn xóa mềm " + selectedBookIds.size() + " đầu sách đã chọn không?",
+            "Hủy",
+            "Xóa đã chọn",
             () -> {
                 List<String> toDelete = new ArrayList<>(selectedBookIds);
                 SwingWorker<Integer, Void> bulkWorker = new SwingWorker<>() {

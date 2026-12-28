@@ -196,7 +196,7 @@ public class TrashAndRestoreView extends BaseViewPanel {
     }
 
     private void handleRestore(BookSummaryDto book) {
-        UiModalHelper.showConfirm(this, "Khôi phục sách", "Khôi phục đầu sách \"" + book.getTitle() + "\" về Kho sách hoạt động?", () -> {
+        UiModalHelper.showConfirm(this, "Khôi phục sách", "Khôi phục đầu sách \"" + book.getTitle() + "\" về Kho sách hoạt động?", "Hủy", "Khôi phục", () -> {
             try {
                 bookCatalogService.restoreBook(book.getBookId());
                 loadTrashDataAsync();

@@ -53,3 +53,6 @@ desktop.ini
 $RECYCLE.BIN/
 
 ~$*.docx
+
+# Large reference ebook (>50MB)
+docs/ui/HCI/Livro - Designing Interfaces, 2nd Edition, 2010.pdf

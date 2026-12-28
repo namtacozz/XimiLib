@@ -1037,7 +1037,7 @@ public class ReportsDashboardView extends BaseViewPanel {
         raven.modal.component.SimpleModalBorder border = new raven.modal.component.SimpleModalBorder(
             panel,
             "Cập Nhật Trạng Thái Phiếu Mượn",
-            raven.modal.component.SimpleModalBorder.OK_CANCEL_OPTION,
+            UiModalHelper.cancelConfirmOptions("Hủy", "Cập nhật"),
             (controller, action) -> {
                 if (action == raven.modal.component.SimpleModalBorder.OK_OPTION) {
                     controller.close();

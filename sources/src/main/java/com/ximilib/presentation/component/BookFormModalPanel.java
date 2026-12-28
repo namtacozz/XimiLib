@@ -41,7 +41,7 @@ public class BookFormModalPanel extends JPanel {
         SimpleModalBorder border = new SimpleModalBorder(
             panel,
             title,
-            SimpleModalBorder.OK_CANCEL_OPTION,
+            UiModalHelper.cancelConfirmOptions("Hủy", (book == null) ? "Thêm sách" : "Lưu thay đổi"),
             (controller, action) -> {
                 if (action == SimpleModalBorder.OK_OPTION) {
                     if (panel.validateForm()) {

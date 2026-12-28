@@ -157,7 +157,7 @@ public class PatronManagementView extends BaseViewPanel {
         String newStatus = isLocked ? "HOAT_DONG" : "KHOA";
         String prompt = isLocked ? ("Mở khóa thẻ " + patron.getCardNumber() + "?") : ("Khóa thẻ " + patron.getCardNumber() + "?");
 
-        UiModalHelper.showConfirm(this, "Xác nhận", prompt, () -> {
+        UiModalHelper.showConfirm(this, "Xác nhận", prompt, "Hủy", isLocked ? "Mở khóa" : "Khóa thẻ", () -> {
             try {
                 authService.updateCardStatus(patron.getCardNumber(), newStatus);
                 UiModalHelper.showToastSuccess(this, "Đã cập nhật trạng thái thẻ thành công!");
@@ -169,7 +169,7 @@ public class PatronManagementView extends BaseViewPanel {
     }
 
     private void extendCard(PatronDto patron) {
-        UiModalHelper.showConfirm(this, "Gia hạn thẻ", "Gia hạn thẻ " + patron.getCardNumber() + " thêm 365 ngày?", () -> {
+        UiModalHelper.showConfirm(this, "Gia hạn thẻ", "Gia hạn thẻ " + patron.getCardNumber() + " thêm 365 ngày?", "Hủy", "Gia hạn", () -> {
             try {
                 authService.extendCardValidity(patron.getCardNumber(), 365);
                 UiModalHelper.showToastSuccess(this, "Đã gia hạn thẻ thêm 365 ngày thành công!");
@@ -208,7 +208,7 @@ public class PatronManagementView extends BaseViewPanel {
         JButton btnDelete = UITheme.createPillButton("Vô hiệu hóa hồ sơ", UITheme.DANGER_BG, UITheme.DANGER_TEXT);
         btnDelete.addActionListener(e -> {
             UiModalHelper.closeModal("PATRON_EDIT");
-            UiModalHelper.showConfirm(this, "Xác nhận", "Vô hiệu hóa bạn đọc " + patron.getFullName() + "?", () -> {
+            UiModalHelper.showConfirm(this, "Xác nhận", "Vô hiệu hóa bạn đọc " + patron.getFullName() + "?", "Hủy", "Vô hiệu hóa", () -> {
                 try {
                     authService.toggleUserStatus(patron.getUserId(), false);
                     UiModalHelper.showToastSuccess(this, "Đã cập nhật trạng thái hồ sơ!");

@@ -53,7 +53,50 @@ public class UiModalHelper {
         runOnEdt(() -> Toast.show(parent, Toast.Type.INFO, message));
     }
 
+    public static SimpleModalBorder.Option[] cancelConfirmOptions(String cancelText, String confirmText) {
+        return new SimpleModalBorder.Option[] {
+            new SimpleModalBorder.Option(cancelText, SimpleModalBorder.CANCEL_OPTION),
+            new SimpleModalBorder.Option(confirmText, SimpleModalBorder.OK_OPTION)
+        };
+    }
+
+    public static SimpleModalBorder.Option[] singleActionOption(String text, int actionType) {
+        return new SimpleModalBorder.Option[] {
+            new SimpleModalBorder.Option(text, actionType)
+        };
+    }
+
+    private static SimpleModalBorder.Option[] resolveDefaultOptions(int optionType) {
+        if (optionType == SimpleModalBorder.DEFAULT_OPTION) {
+            return null;
+        }
+        if (optionType == SimpleModalBorder.CLOSE_OPTION) {
+            return singleActionOption("Đóng", SimpleModalBorder.CLOSE_OPTION);
+        }
+        if (optionType == SimpleModalBorder.OK_CANCEL_OPTION) {
+            return cancelConfirmOptions("Hủy", "Xác nhận");
+        }
+        if (optionType == SimpleModalBorder.YES_NO_OPTION) {
+            return new SimpleModalBorder.Option[] {
+                new SimpleModalBorder.Option("Hủy", SimpleModalBorder.NO_OPTION),
+                new SimpleModalBorder.Option("Xác nhận", SimpleModalBorder.YES_OPTION)
+            };
+        }
+        if (optionType == SimpleModalBorder.YES_NO_CANCEL_OPTION) {
+            return new SimpleModalBorder.Option[] {
+                new SimpleModalBorder.Option("Hủy", SimpleModalBorder.CANCEL_OPTION),
+                new SimpleModalBorder.Option("Không", SimpleModalBorder.NO_OPTION),
+                new SimpleModalBorder.Option("Xác nhận", SimpleModalBorder.YES_OPTION)
+            };
+        }
+        return null;
+    }
+
     public static void showConfirm(Component parent, String title, String message, Runnable onConfirm) {
+        showConfirm(parent, title, message, "Hủy", "Xác nhận", onConfirm);
+    }
+
+    public static void showConfirm(Component parent, String title, String message, String cancelText, String confirmText, Runnable onConfirm) {
         runOnEdt(() -> {
             JLabel lblMessage = new JLabel("<html><body style='width: 280px; padding: 4px;'>" + message + "</body></html>");
             lblMessage.setFont(new Font("Segoe UI", Font.PLAIN, 13));
@@ -61,9 +104,9 @@ public class UiModalHelper {
             SimpleModalBorder border = new SimpleModalBorder(
                 lblMessage,
                 title,
-                SimpleModalBorder.YES_NO_OPTION,
+                cancelConfirmOptions(cancelText, confirmText),
                 (controller, action) -> {
-                    if (action == SimpleModalBorder.YES_OPTION) {
+                    if (action == SimpleModalBorder.OK_OPTION || action == SimpleModalBorder.YES_OPTION) {
                         controller.close();
                         if (onConfirm != null) {
                             onConfirm.run();
@@ -81,8 +124,12 @@ public class UiModalHelper {
     }
 
     public static void showCustomModal(Component parent, String id, String title, Component content, int optionType, ModalCallback callback) {
+        showCustomModal(parent, id, title, content, resolveDefaultOptions(optionType), callback);
+    }
+
+    public static void showCustomModal(Component parent, String id, String title, Component content, SimpleModalBorder.Option[] options, ModalCallback callback) {
         runOnEdt(() -> {
-            SimpleModalBorder border = new SimpleModalBorder(content, title, optionType, callback);
+            SimpleModalBorder border = new SimpleModalBorder(content, title, options, callback);
             Option option = ModalDialog.createOption();
             option.setBackgroundClickType(Option.BackgroundClickType.BLOCK);
             if (content.getPreferredSize() != null && content.getPreferredSize().width > 0) {
@@ -98,11 +145,16 @@ public class UiModalHelper {
 
     public static void showModal(Component parent, String title, Component content) {
         runOnEdt(() -> {
-            SimpleModalBorder border = new SimpleModalBorder(content, title, SimpleModalBorder.CLOSE_OPTION, (controller, action) -> {
-                if (action == SimpleModalBorder.CLOSE_OPTION || action == SimpleModalBorder.CANCEL_OPTION || action == SimpleModalBorder.OK_OPTION) {
-                    controller.close();
+            SimpleModalBorder border = new SimpleModalBorder(
+                content,
+                title,
+                singleActionOption("Đóng", SimpleModalBorder.CLOSE_OPTION),
+                (controller, action) -> {
+                    if (action == SimpleModalBorder.CLOSE_OPTION || action == SimpleModalBorder.CANCEL_OPTION || action == SimpleModalBorder.OK_OPTION) {
+                        controller.close();
+                    }
                 }
-            });
+            );
             Option option = ModalDialog.createOption();
             option.setBackgroundClickType(Option.BackgroundClickType.CLOSE_MODAL);
             ModalDialog.showModal(parent, border, option);
@@ -116,7 +168,7 @@ public class UiModalHelper {
             SimpleModalBorder border = new SimpleModalBorder(
                 lblMessage,
                 title,
-                SimpleModalBorder.CLOSE_OPTION,
+                singleActionOption("Đóng", SimpleModalBorder.CLOSE_OPTION),
                 (controller, action) -> {
                     if (action == SimpleModalBorder.CLOSE_OPTION || action == SimpleModalBorder.CANCEL_OPTION || action == SimpleModalBorder.OK_OPTION) {
                         controller.close();

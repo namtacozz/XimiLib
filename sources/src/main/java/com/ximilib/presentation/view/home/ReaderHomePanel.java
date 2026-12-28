@@ -290,7 +290,7 @@ public class ReaderHomePanel extends JPanel {
             "FINE_DETAIL_MODAL",
             "Chi Tiết Nợ Phạt Thư Viện",
             p,
-            SimpleModalBorder.OK_CANCEL_OPTION,
+            UiModalHelper.cancelConfirmOptions("Đóng", "Thanh toán VietQR"),
             (controller, action) -> {
                 if (action == SimpleModalBorder.OK_OPTION) {
                     controller.close();
@@ -593,6 +593,8 @@ public class ReaderHomePanel extends JPanel {
             this,
             "Xác nhận gia hạn mượn sách",
             "Bạn có muốn gia hạn thêm 14 ngày cho cuốn sách '" + loan.bookTitle() + "' không?\n(Mỗi phiếu chỉ được gia hạn tối đa 1 lần).",
+            "Hủy",
+            "Gia hạn",
             () -> {
                 new SwingWorker<Void, Void>() {
                     @Override
